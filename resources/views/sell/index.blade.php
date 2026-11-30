@@ -14,16 +14,15 @@
         :root {
             --navy: #192e50;
             --navy-dark: #172b4b;
-            --navy-light: #304565;
             --gold: #e5ad20;
+            --gold-dark: #c9930d;
             --cream: #f8f7f2;
-            --white: #ffffff;
             --text: #263248;
             --muted: #8992a1;
             --border: #e9e8e2;
             --green: #21875a;
             --red: #d94b4b;
-            --shadow: 0 5px 20px rgba(23, 36, 59, .05);
+            --shadow: 0 5px 20px rgba(23,36,59,.05);
         }
 
         * {
@@ -52,7 +51,7 @@
             min-height: 100vh;
         }
 
-        /* SIDEBAR - ORIGINAL DESIGN */
+        /* SIDEBAR */
 
         .sidebar {
             width: 260px;
@@ -77,16 +76,13 @@
             margin-bottom: 35px;
         }
 
-        /* UPDATED LOGO WITH WHITE BACKGROUND */
-
         .brand img {
             width: 46px;
             height: 46px;
             object-fit: contain;
             border-radius: 12px;
-            background: #ffffff;
+            background: white;
             padding: 5px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, .18);
             flex-shrink: 0;
         }
 
@@ -95,7 +91,6 @@
             font-weight: 900;
             letter-spacing: -.7px;
             color: white;
-            white-space: nowrap;
         }
 
         .brand-name span {
@@ -126,8 +121,8 @@
             color: #e0e6f0;
             font-size: 13px;
             font-weight: 600;
-            transition: .2s;
             border-left: 2px solid transparent;
+            transition: .2s;
         }
 
         .nav-link i {
@@ -144,11 +139,9 @@
         .nav-link.active {
             background: #344968;
             color: white;
-            border-left: 2px solid var(--gold);
+            border-left-color: var(--gold);
             font-weight: 800;
         }
-
-        /* SIDEBAR BOTTOM */
 
         .sidebar-bottom {
             margin-top: auto;
@@ -175,10 +168,6 @@
             justify-content: center;
             font-size: 15px;
             font-weight: 900;
-        }
-
-        .profile-info {
-            min-width: 0;
         }
 
         .profile-name {
@@ -269,10 +258,6 @@
         /* PAGE HEADER */
 
         .page-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 20px;
             margin-bottom: 27px;
         }
 
@@ -281,7 +266,6 @@
             font-size: 10px;
             font-weight: 900;
             letter-spacing: 2px;
-            text-transform: uppercase;
             margin-bottom: 9px;
         }
 
@@ -298,27 +282,26 @@
             margin-top: 8px;
         }
 
-        .cart-button {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--navy-dark);
-            color: white;
-            padding: 13px 19px;
-            border-radius: 10px;
+        /* ALERTS */
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 18px;
             font-size: 12px;
-            font-weight: 800;
-            transition: .2s;
-            white-space: nowrap;
+            font-weight: 600;
         }
 
-        .cart-button:hover {
-            background: #304565;
-            transform: translateY(-2px);
+        .alert-success {
+            background: #e8f7ef;
+            color: #187548;
+            border: 1px solid #c6ead6;
         }
 
-        .cart-button i {
-            color: var(--gold);
+        .alert-error {
+            background: #fff0ef;
+            color: #b93636;
+            border: 1px solid #f2cfcb;
         }
 
         /* SUMMARY CARDS */
@@ -336,6 +319,12 @@
             border-radius: 13px;
             padding: 19px 20px;
             box-shadow: var(--shadow);
+            transition: .2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 25px rgba(23,36,59,.08);
         }
 
         .summary-top {
@@ -360,42 +349,18 @@
             border-radius: 9px;
             background: #f8f0d9;
             color: #b48a20;
-            font-size: 14px;
         }
 
         .summary-value {
             font-size: 25px;
             font-weight: 900;
             color: var(--navy);
-            letter-spacing: -.7px;
         }
 
         .summary-note {
             font-size: 10px;
             color: var(--muted);
             margin-top: 5px;
-        }
-
-        /* ALERTS */
-
-        .alert {
-            padding: 13px 16px;
-            border-radius: 9px;
-            margin-bottom: 18px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .alert-success {
-            background: #e8f7ef;
-            color: #187548;
-            border: 1px solid #c6ead6;
-        }
-
-        .alert-error {
-            background: #fff0ef;
-            color: #b93636;
-            border: 1px solid #f2cfcb;
         }
 
         /* PRODUCT SECTION */
@@ -459,35 +424,44 @@
             box-shadow: 0 0 0 3px rgba(217,169,40,.1);
         }
 
-        /* PRODUCT ROWS */
+        /* PRODUCT LIST */
 
         .product-list {
-            padding: 0 24px;
+            padding: 12px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .product-row {
             display: flex;
             align-items: center;
-            gap: 17px;
-            padding: 18px 0;
-            border-bottom: 1px solid #f0f0ec;
+            gap: 13px;
+            padding: 12px;
+            min-height: 70px;
+            background: #fff;
+            border: 1px solid #f0d28a;
+            border-radius: 15px;
+            transition: .2s;
         }
 
-        .product-row:last-child {
-            border-bottom: none;
+        .product-row:hover {
+            border-color: var(--gold);
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            transform: translateY(-1px);
         }
 
         .product-icon {
-            width: 49px;
-            height: 49px;
-            flex-shrink: 0;
-            border-radius: 12px;
-            background: #f8f2e3;
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 13px;
+            background: #f8f4e9;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #b48a20;
-            font-size: 19px;
+            font-size: 17px;
         }
 
         .product-info {
@@ -496,63 +470,105 @@
         }
 
         .product-name {
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 12px;
+            font-weight: 900;
             color: var(--navy);
-            margin-bottom: 6px;
-        }
-
-        .product-category {
-            font-size: 10px;
-            color: var(--muted);
-        }
-
-        .product-stock {
-            margin-top: 7px;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .stock-normal {
-            color: var(--green);
-        }
-
-        .stock-low {
-            color: #c28b16;
-        }
-
-        .stock-out {
-            color: var(--red);
-        }
-
-        .product-price {
-            min-width: 110px;
-            text-align: right;
-        }
-
-        .price-label {
-            font-size: 9px;
-            color: var(--muted);
-            font-weight: 700;
             margin-bottom: 5px;
         }
 
-        .price-value {
+        .product-price-inline {
+            font-size: 10px;
+            color: var(--navy);
+            font-weight: 700;
+        }
+
+        .add-form {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: auto;
+            gap: 10px;
+        }
+
+        /* QUANTITY CONTROL */
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 3px;
+            border: 1px solid #ededed;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.03);
+        }
+
+        .quantity-control form {
+            display: flex;
+            margin: 0;
+        }
+
+        .quantity-btn {
+            width: 29px;
+            height: 29px;
+            border: 1px solid #ededed;
+            background: white;
+            color: var(--navy);
+            border-radius: 50%;
             font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: .2s;
+        }
+
+        .quantity-btn:hover:not(:disabled) {
+            background: #fff5d9;
+            border-color: var(--gold);
+        }
+
+        .quantity-btn:disabled {
+            color: #c8c8c8;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .quantity-number {
+            width: 27px;
+            text-align: center;
+            font-size: 12px;
             font-weight: 900;
             color: var(--navy);
         }
 
-        .add-form {
-            min-width: 125px;
-            text-align: right;
+        /* REMOVE PRODUCT BUTTON */
+
+        .remove-product-button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: #e34b4b;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: .2s;
         }
+
+        .remove-product-button:hover {
+            background: #fff0ef;
+        }
+
+        /* ADD BUTTON */
 
         .add-button {
             border: none;
             background: var(--gold);
             color: var(--navy-dark);
-            padding: 11px 15px;
+            padding: 10px 13px;
             border-radius: 8px;
             font-size: 10px;
             font-weight: 900;
@@ -569,8 +585,9 @@
             background: #e7e7e3;
             color: #999;
             cursor: not-allowed;
-            transform: none;
         }
+
+        /* EMPTY PRODUCT STATE */
 
         .empty-state {
             padding: 60px 20px;
@@ -598,6 +615,144 @@
             display: none;
         }
 
+        /* CART SUMMARY - GOLD DESIGN */
+
+        .cart-section {
+            margin-top: 25px;
+            scroll-margin-top: 20px;
+        }
+
+        .cart-bottom {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #fff4c7 0%, #ffedaa 48%, #ffe28a 100%);
+            border: 1px solid #f2cd57;
+            border-left: 6px solid var(--gold);
+            border-radius: 16px;
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 8px 24px rgba(194,145,20,.13);
+        }
+
+        .cart-bottom::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            right: 25%;
+            top: -125px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.20);
+            pointer-events: none;
+        }
+
+        .cart-summary {
+            display: flex;
+            align-items: center;
+            gap: 45px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cart-summary-item {
+            min-width: 135px;
+        }
+
+        .cart-total-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 10px;
+            color: #82620d;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .cart-total-value {
+            color: var(--navy-dark);
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: -.7px;
+        }
+
+        .cart-summary-item:first-child .cart-total-value::after {
+            content: " items";
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0;
+            color: #8d741e;
+        }
+
+        .cart-bottom-actions {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cart-bottom-actions form {
+            margin: 0;
+        }
+
+        .clear-cart-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(25,46,80,.18);
+            background: rgba(255,255,255,.65);
+            color: var(--navy);
+            padding: 13px 17px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .clear-cart-button:hover {
+            background: white;
+            color: var(--red);
+            border-color: #e9b9b5;
+            transform: translateY(-2px);
+        }
+
+        .checkout-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--navy-dark);
+            color: white;
+            padding: 14px 21px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 900;
+            box-shadow: 0 4px 10px rgba(23,43,75,.18);
+            transition: .2s;
+        }
+
+        .checkout-button:hover {
+            background: #304565;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(23,43,75,.22);
+        }
+
+        .checkout-button i {
+            transition: transform .2s;
+        }
+
+        .checkout-button:hover i {
+            transform: translateX(4px);
+        }
+
+        /* FOOTER */
+
         .footer-note {
             text-align: center;
             color: #a0a4aa;
@@ -605,7 +760,7 @@
             margin-top: 22px;
         }
 
-        /* MOBILE */
+        /* MOBILE MENU */
 
         .mobile-menu-button {
             display: none;
@@ -616,18 +771,33 @@
             height: 39px;
             border-radius: 9px;
             cursor: pointer;
-            font-size: 16px;
         }
 
         .sidebar-overlay {
             display: none;
         }
 
+        /* TABLET */
+
         @media (max-width: 1000px) {
             .main {
                 padding: 28px 25px;
             }
+
+            .cart-summary {
+                gap: 25px;
+            }
+
+            .cart-summary-item {
+                min-width: 115px;
+            }
+
+            .cart-bottom {
+                padding: 22px;
+            }
         }
+
+        /* MOBILE */
 
         @media (max-width: 760px) {
             .sidebar {
@@ -662,11 +832,6 @@
                 display: block;
             }
 
-            .page-heading {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
             .page-heading h1 {
                 font-size: 25px;
             }
@@ -685,32 +850,57 @@
             }
 
             .product-list {
-                padding: 0 15px;
+                padding: 12px;
             }
 
             .product-row {
-                flex-wrap: wrap;
-                gap: 12px;
+                gap: 9px;
+                padding: 10px;
             }
 
             .product-info {
-                width: calc(100% - 65px);
-                flex: none;
-            }
-
-            .product-price {
-                text-align: left;
                 flex: 1;
-                min-width: 90px;
-                padding-left: 61px;
+                width: auto;
             }
 
             .add-form {
                 min-width: auto;
+                gap: 5px;
             }
 
-            .add-button {
-                padding: 10px 12px;
+            .quantity-control {
+                gap: 2px;
+            }
+
+            .cart-bottom {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 22px;
+                padding: 22px;
+            }
+
+            .cart-summary {
+                justify-content: space-between;
+                gap: 15px;
+            }
+
+            .cart-summary-item {
+                min-width: 0;
+            }
+
+            .cart-bottom-actions {
+                width: 100%;
+            }
+
+            .cart-bottom-actions form,
+            .checkout-button {
+                flex: 1;
+            }
+
+            .clear-cart-button,
+            .checkout-button {
+                width: 100%;
+                min-height: 44px;
             }
         }
 
@@ -719,8 +909,40 @@
                 display: none;
             }
 
-            .product-price {
-                padding-left: 0;
+            .product-icon {
+                width: 38px;
+                height: 38px;
+                min-width: 38px;
+            }
+
+            .quantity-btn {
+                width: 26px;
+                height: 26px;
+            }
+
+            .quantity-number {
+                width: 22px;
+            }
+
+            .cart-summary {
+                gap: 10px;
+            }
+
+            .cart-total-value {
+                font-size: 22px;
+            }
+
+            .cart-total-label {
+                font-size: 9px;
+            }
+
+            .cart-bottom-actions {
+                flex-direction: column;
+            }
+
+            .cart-bottom-actions form,
+            .checkout-button {
+                width: 100%;
             }
         }
     </style>
@@ -733,7 +955,6 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
-        <!-- LOGO -->
         <div class="brand">
             <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
 
@@ -742,7 +963,6 @@
             </div>
         </div>
 
-        <!-- MAIN MENU -->
         <div class="menu-heading">MAIN MENU</div>
 
         <nav class="nav-menu">
@@ -774,11 +994,9 @@
 
         </nav>
 
-        <!-- PROFILE AND LOGOUT -->
         <div class="sidebar-bottom">
 
             <div class="profile">
-
                 <div class="profile-avatar">S</div>
 
                 <div class="profile-info">
@@ -788,7 +1006,6 @@
                         {{ auth()->user()->store_name ?? 'Susan Store' }}
                     </div>
                 </div>
-
             </div>
 
             <form method="POST" action="{{ url('/logout') }}">
@@ -801,7 +1018,6 @@
             </form>
 
         </div>
-
     </aside>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -809,7 +1025,6 @@
     <!-- MAIN CONTENT -->
     <main class="main">
 
-        <!-- TOPBAR -->
         <div class="topbar">
 
             <button class="mobile-menu-button" id="mobileMenuButton" type="button">
@@ -826,27 +1041,18 @@
                 <div class="top-avatar">S</div>
 
             </div>
-
         </div>
 
         <!-- PAGE HEADER -->
         <div class="page-heading">
 
-            <div>
-                <div class="eyebrow">SALES MANAGEMENT</div>
+            <div class="eyebrow">SALES MANAGEMENT</div>
 
-                <h1>Sell Products</h1>
+            <h1>Sell Products</h1>
 
-                <p>
-                    Select products from your inventory and add them to your cart.
-                </p>
-            </div>
-
-            <a href="{{ url('/sell/cart') }}" class="cart-button">
-                <i class="fa-solid fa-cart-shopping"></i>
-                View Cart
-                <i class="fa-solid fa-arrow-right"></i>
-            </a>
+            <p>
+                Select products from your inventory and add them to your sale.
+            </p>
 
         </div>
 
@@ -855,6 +1061,14 @@
             <div class="alert alert-success">
                 <i class="fa-solid fa-circle-check"></i>
                 {{ session('success') }}
+
+                @if(session()->has('amount_received') && (float) session('amount_received') > 0)
+                    <div style="margin-top:6px;font-weight:700;">
+                        Received: ₱{{ number_format((float) session('amount_received'), 2) }}
+                        &nbsp;·&nbsp;
+                        Change: ₱{{ number_format((float) session('change', 0), 2) }}
+                    </div>
+                @endif
             </div>
         @endif
 
@@ -878,49 +1092,74 @@
             $productCount = $products->count();
 
             $totalStock = $products->sum(function ($product) {
-                return (int) $product->stock_quantity;
+                return (float) $product->stock_quantity;
             });
 
             $lowStockCount = $products->filter(function ($product) {
-                return (int) $product->stock_quantity > 0
-                    && (int) $product->stock_quantity <= (int) ($product->low_stock_threshold ?? 5);
+                return (float) $product->stock_quantity > 0
+                    && (float) $product->stock_quantity <= (float) ($product->low_stock_threshold ?? 5);
             })->count();
 
             $outOfStockCount = $products->filter(function ($product) {
-                return (int) $product->stock_quantity <= 0;
+                return (float) $product->stock_quantity <= 0;
             })->count();
+
+            $cart = $cart ?? [];
+            $total = $total ?? 0;
+
+            $cartQuantity = collect($cart)->sum(function ($item) {
+                return (float) ($item['quantity'] ?? 0);
+            });
         @endphp
 
         <!-- SUMMARY CARDS -->
         <div class="summary-grid">
 
             <div class="summary-card">
+
                 <div class="summary-top">
                     <span class="summary-label">Available Products</span>
+
                     <div class="summary-icon">
                         <i class="fa-solid fa-box"></i>
                     </div>
                 </div>
 
-                <div class="summary-value">{{ number_format($productCount) }}</div>
-                <div class="summary-note">Products in your inventory</div>
+                <div class="summary-value">
+                    {{ number_format($productCount) }}
+                </div>
+
+                <div class="summary-note">
+                    Products in your inventory
+                </div>
+
             </div>
 
             <div class="summary-card">
+
                 <div class="summary-top">
                     <span class="summary-label">Total Stock</span>
+
                     <div class="summary-icon">
                         <i class="fa-solid fa-cubes-stacked"></i>
                     </div>
                 </div>
 
-                <div class="summary-value">{{ number_format($totalStock) }}</div>
-                <div class="summary-note">Total available item quantities</div>
+                <div class="summary-value">
+                    {{ number_format($totalStock) }}
+                </div>
+
+                <div class="summary-note">
+                    Total available item quantities
+                </div>
+
             </div>
 
             <div class="summary-card">
+
                 <div class="summary-top">
                     <span class="summary-label">Low / Out of Stock</span>
+
                     <div class="summary-icon">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
@@ -931,8 +1170,10 @@
                 </div>
 
                 <div class="summary-note">
-                    {{ $lowStockCount }} low stock · {{ $outOfStockCount }} out of stock
+                    {{ $lowStockCount }} low stock ·
+                    {{ $outOfStockCount }} out of stock
                 </div>
+
             </div>
 
         </div>
@@ -954,7 +1195,6 @@
                         type="text"
                         id="productSearch"
                         placeholder="Search product name or category..."
-                        value="{{ request('q') }}"
                         autocomplete="off"
                     >
                 </div>
@@ -966,19 +1206,13 @@
                 @forelse($products as $product)
 
                     @php
-                        $stock = (int) $product->stock_quantity;
-                        $threshold = (int) ($product->low_stock_threshold ?? 5);
+                        $stock = (float) $product->stock_quantity;
 
-                        if ($stock <= 0) {
-                            $stockClass = 'stock-out';
-                            $stockText = 'Out of stock';
-                        } elseif ($stock <= $threshold) {
-                            $stockClass = 'stock-low';
-                            $stockText = 'Low stock';
-                        } else {
-                            $stockClass = 'stock-normal';
-                            $stockText = 'In stock';
-                        }
+                        $cartItem = $cart[$product->id] ?? null;
+
+                        $cartItemQuantity = $cartItem
+                            ? (float) $cartItem['quantity']
+                            : 0;
                     @endphp
 
                     <div
@@ -986,66 +1220,135 @@
                         data-search="{{ strtolower($product->name . ' ' . ($product->category ?? '')) }}"
                     >
 
+                        <!-- PRODUCT ICON -->
                         <div class="product-icon">
-                            <i class="fa-solid fa-box-open"></i>
+                            <i class="fa-solid fa-cube"></i>
                         </div>
 
+                        <!-- PRODUCT NAME AND PRICE -->
                         <div class="product-info">
 
                             <div class="product-name">
+                                @if($cartItem)
+                                    {{ number_format($cartItemQuantity, 0) }}
+                                @endif
                                 {{ $product->name }}
                             </div>
 
-                            <div class="product-category">
-                                {{ $product->category ?? 'Uncategorized' }}
-                                ·
-                                {{ $product->unit ?? 'piece' }}
-                            </div>
-
-                            <div class="product-stock {{ $stockClass }}">
-                                <i class="fa-solid fa-circle" style="font-size:7px;"></i>
-                                {{ $stockText }}
-                                ·
-                                {{ number_format($stock) }}
-                                {{ $product->unit ?? 'pcs' }}
-                            </div>
-
-                        </div>
-
-                        <div class="product-price">
-                            <div class="price-label">SELLING PRICE</div>
-
-                            <div class="price-value">
+                            <div class="product-price-inline">
                                 ₱{{ number_format((float) $product->item_price, 2) }}
+                                / {{ $product->unit ?? 'Piece' }}
                             </div>
+
                         </div>
 
+                        <!-- PRODUCT ACTIONS -->
                         <div class="add-form">
 
-                            <form
-                                action="{{ route('sell.cart.add', $product->id) }}"
-                                method="POST"
-                            >
-                                @csrf
+                            @if($cartItem)
 
-                                <input type="hidden" name="quantity" value="1">
-                                <input type="hidden" name="mode" value="item">
+                                <!-- QUANTITY CONTROL -->
+                                <div class="quantity-control">
 
-                                <button
-                                    type="submit"
-                                    class="add-button"
-                                    {{ $stock <= 0 ? 'disabled' : '' }}
+                                    <!-- DECREASE -->
+                                    <form
+                                        action="{{ route('sell.cart.update', $product->id) }}"
+                                        method="POST"
+                                    >
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input
+                                            type="hidden"
+                                            name="quantity"
+                                            value="{{ max(1, $cartItemQuantity - 1) }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="quantity-btn"
+                                            title="Decrease quantity"
+                                            {{ $cartItemQuantity <= 1 ? 'disabled' : '' }}
+                                        >
+                                            −
+                                        </button>
+                                    </form>
+
+                                    <span class="quantity-number">
+                                        {{ number_format($cartItemQuantity, 0) }}
+                                    </span>
+
+                                    <!-- INCREASE -->
+                                    <form
+                                        action="{{ route('sell.cart.update', $product->id) }}"
+                                        method="POST"
+                                    >
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <input
+                                            type="hidden"
+                                            name="quantity"
+                                            value="{{ $cartItemQuantity + 1 }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="quantity-btn"
+                                            title="Increase quantity"
+                                            {{ $cartItemQuantity >= $stock ? 'disabled' : '' }}
+                                        >
+                                            +
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                                <!-- REMOVE PRODUCT -->
+                                <form
+                                    action="{{ route('sell.cart.remove', $product->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Remove this product from the sale?')"
                                 >
-                                    @if($stock <= 0)
-                                        <i class="fa-solid fa-ban"></i>
-                                        Unavailable
-                                    @else
-                                        <i class="fa-solid fa-plus"></i>
-                                        Add to Cart
-                                    @endif
-                                </button>
+                                    @csrf
+                                    @method('DELETE')
 
-                            </form>
+                                    <button
+                                        type="submit"
+                                        class="remove-product-button"
+                                        title="Remove product"
+                                    >
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+
+                            @else
+
+                                <!-- ADD TO CART -->
+                                <form
+                                    action="{{ route('sell.cart.add', $product->id) }}"
+                                    method="POST"
+                                >
+                                    @csrf
+
+                                    <input type="hidden" name="quantity" value="1">
+                                    <input type="hidden" name="mode" value="item">
+
+                                    <button
+                                        type="submit"
+                                        class="add-button"
+                                        {{ $stock <= 0 ? 'disabled' : '' }}
+                                    >
+                                        @if($stock <= 0)
+                                            Unavailable
+                                        @else
+                                            <i class="fa-solid fa-plus"></i>
+                                            Add
+                                        @endif
+                                    </button>
+                                </form>
+
+                            @endif
 
                         </div>
 
@@ -1055,7 +1358,9 @@
 
                     <div class="empty-state">
                         <i class="fa-solid fa-box-open"></i>
+
                         <h3>No Products Found</h3>
+
                         <p>
                             Add products to your inventory before making a sale.
                         </p>
@@ -1063,16 +1368,94 @@
 
                 @endforelse
 
+                <!-- SEARCH EMPTY STATE -->
                 <div class="empty-state no-results" id="noResults">
+
                     <i class="fa-solid fa-magnifying-glass"></i>
+
                     <h3>No Matching Products</h3>
-                    <p>Try searching using another product name or category.</p>
+
+                    <p>
+                        Try searching using another product name or category.
+                    </p>
+
                 </div>
 
             </div>
 
         </section>
 
+        <!-- CART TOTAL SUMMARY ONLY -->
+        <section class="cart-section" id="cart-section">
+
+            @if(count($cart) > 0)
+
+                <div class="cart-bottom">
+
+                    <!-- TOTALS -->
+                    <div class="cart-summary">
+
+                        <div class="cart-summary-item">
+
+                            <div class="cart-total-label">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                                TOTAL QUANTITY
+                            </div>
+
+                            <div class="cart-total-value">
+                                {{ number_format($cartQuantity, 0) }}
+                            </div>
+
+                        </div>
+
+                        <div class="cart-summary-item">
+
+                            <div class="cart-total-label">
+                                <i class="fa-solid fa-peso-sign"></i>
+                                TOTAL AMOUNT
+                            </div>
+
+                            <div class="cart-total-value">
+                                ₱{{ number_format((float) $total, 2) }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CART ACTION BUTTONS -->
+                    <div class="cart-bottom-actions">
+
+                        <!-- CLEAR CART -->
+                        <form
+                            action="{{ route('sell.cart.clear') }}"
+                            method="POST"
+                            onsubmit="return confirm('Are you sure you want to clear the cart?')"
+                        >
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit" class="clear-cart-button">
+                                <i class="fa-solid fa-trash"></i>
+                                Clear Cart
+                            </button>
+                        </form>
+
+                        <!-- CHECKOUT (opens modal) -->
+                        <button type="button" class="checkout-button" id="openCheckoutModal">
+                            Proceed to Checkout
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            @endif
+
+        </section>
+
+        <!-- FOOTER -->
         <div class="footer-note">
             Track&Tally &copy; {{ date('Y') }} · Sales and Inventory Management
         </div>
@@ -1080,6 +1463,11 @@
     </main>
 
 </div>
+
+<!-- CHECKOUT MODAL (resources/views/sell/checkout.blade.php) -->
+@if(count($cart) > 0)
+    @include('sell.checkout')
+@endif
 
 <script>
     // MOBILE SIDEBAR
@@ -1126,7 +1514,6 @@
     }
 
     searchInput.addEventListener('input', searchProducts);
-    searchProducts();
 </script>
 
 </body>

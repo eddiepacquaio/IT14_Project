@@ -1,969 +1,706 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>Checkout | Track&Tally</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-
-    <style>
-        :root {
-            --navy: #17233D;
-            --navy-light: #253653;
-            --gold: #D9A928;
-            --gold-light: #F6E8B9;
-            --cream: #F5F2E8;
-            --white: #FFFFFF;
-            --text: #202A3B;
-            --muted: #7B8494;
-            --border: #E7E9EE;
-            --green: #15966B;
-            --red: #D84B4B;
-            --shadow: 0 12px 35px rgba(23, 35, 61, .08);
-            --radius: 20px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            min-height: 100vh;
-            background: var(--cream);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        .topbar {
-            width: 100%;
-            background: var(--navy);
-            color: white;
-            padding: 17px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 5px 20px rgba(0,0,0,.12);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 21px;
-            font-weight: 900;
-            letter-spacing: -.7px;
-        }
-
-        .brand-icon {
-            width: 42px;
-            height: 42px;
-            background: var(--gold);
-            color: var(--navy);
-            border-radius: 13px;
-            display: grid;
-            place-items: center;
-        }
-
-        .brand span {
-            color: var(--gold);
-        }
-
-        .back-link {
-            color: white;
-            text-decoration: none;
-            font-weight: 700;
-            display: flex;
-            gap: 9px;
-            align-items: center;
-            padding: 11px 16px;
-            border-radius: 12px;
-            transition: .2s;
-        }
-
-        .back-link:hover {
-            background: rgba(255,255,255,.1);
-            color: var(--gold);
-        }
-
-        .page {
-            max-width: 1250px;
-            width: 92%;
-            margin: 38px auto 70px;
-        }
-
-        .page-heading {
-            margin-bottom: 27px;
-        }
-
-        .eyebrow {
-            color: #A77B11;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-size: 11px;
-            font-weight: 900;
-            margin-bottom: 9px;
-        }
-
-        .page-heading h1 {
-            font-size: clamp(27px, 4vw, 36px);
-            color: var(--navy);
-            font-weight: 900;
-            letter-spacing: -1.2px;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            margin-top: 9px;
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-        .checkout-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1.5fr) minmax(310px, .85fr);
-            gap: 25px;
-            align-items: start;
-        }
-
-        .left-column,
-        .right-column {
-            display: grid;
-            gap: 22px;
-        }
-
-        .panel {
-            background: var(--white);
-            border: 1px solid rgba(23,35,61,.05);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-
-        .panel-header {
-            padding: 22px 25px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .panel-title {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--navy);
-            font-size: 16px;
-            font-weight: 900;
-        }
-
-        .panel-title i {
-            color: var(--gold);
-            font-size: 18px;
-        }
-
-        .panel-body {
-            padding: 24px 25px;
-        }
-
-        .item-count {
-            background: var(--gold-light);
-            color: #805D09;
-            padding: 7px 11px;
-            border-radius: 30px;
-            font-size: 11px;
-            font-weight: 900;
-        }
-
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            padding: 17px 0;
-            border-bottom: 1px solid #F0F1F4;
-        }
-
-        .cart-item:first-child {
-            padding-top: 0;
-        }
-
-        .cart-item:last-child {
-            border-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .item-info {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            min-width: 0;
-        }
-
-        .item-icon {
-            width: 49px;
-            height: 49px;
-            flex-shrink: 0;
-            display: grid;
-            place-items: center;
-            background: #F4F1E7;
-            color: var(--navy);
-            border-radius: 14px;
-            font-size: 19px;
-        }
-
-        .item-name {
-            color: var(--navy);
-            font-weight: 800;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        .item-meta {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 6px;
-        }
-
-        .item-total {
-            font-size: 14px;
-            font-weight: 900;
-            color: var(--navy);
-            white-space: nowrap;
-        }
-
-        .payment-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .payment-option {
-            position: relative;
-        }
-
-        .payment-option input {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .payment-card {
-            display: flex;
-            align-items: flex-start;
-            gap: 13px;
-            min-height: 112px;
-            padding: 18px;
-            border: 2px solid var(--border);
-            border-radius: 16px;
-            cursor: pointer;
-            transition: .2s ease;
-            background: white;
-        }
-
-        .payment-card:hover {
-            border-color: var(--gold);
-            transform: translateY(-2px);
-            box-shadow: 0 7px 18px rgba(217,169,40,.12);
-        }
-
-        .payment-option input:checked + .payment-card {
-            border-color: var(--gold);
-            background: #FFFCF3;
-            box-shadow: 0 0 0 3px rgba(217,169,40,.12);
-        }
-
-        .payment-icon {
-            width: 43px;
-            height: 43px;
-            display: grid;
-            place-items: center;
-            border-radius: 13px;
-            background: var(--navy);
-            color: var(--gold);
-            flex-shrink: 0;
-            font-size: 17px;
-        }
-
-        .payment-option input[value="credit"]:checked + .payment-card .payment-icon {
-            background: #FFF0D8;
-            color: #A66B0B;
-        }
-
-        .payment-name {
-            color: var(--navy);
-            font-size: 14px;
-            font-weight: 900;
-            margin-top: 2px;
-        }
-
-        .payment-description {
-            color: var(--muted);
-            font-size: 11px;
-            line-height: 1.5;
-            margin-top: 7px;
-        }
-
-        .check-icon {
-            margin-left: auto;
-            color: var(--gold);
-            opacity: 0;
-        }
-
-        .payment-option input:checked + .payment-card .check-icon {
-            opacity: 1;
-        }
-
-        .debtor-section {
-            display: none;
-            margin-top: 23px;
-            padding: 20px;
-            background: #FFFAEF;
-            border: 1px solid #F1DFAD;
-            border-radius: 15px;
-        }
-
-        .debtor-section.show {
-            display: block;
-            animation: fadeIn .25s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(7px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .field-label {
-            display: block;
-            color: var(--navy);
-            font-size: 12px;
-            font-weight: 900;
-            margin-bottom: 10px;
-        }
-
-        .required {
-            color: var(--red);
-        }
-
-        .select-wrap {
-            position: relative;
-        }
-
-        .select-wrap i {
-            position: absolute;
-            right: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--muted);
-            pointer-events: none;
-        }
-
-        .debtor-select {
-            width: 100%;
-            appearance: none;
-            border: 1px solid #E8D8AF;
-            background: white;
-            padding: 15px 42px 15px 15px;
-            border-radius: 12px;
-            outline: none;
-            color: var(--navy);
-            font-weight: 600;
-            font-size: 13px;
-            transition: .2s;
-        }
-
-        .debtor-select:focus {
-            border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(217,169,40,.13);
-        }
-
-        .debtor-note {
-            font-size: 11px;
-            color: #876A2A;
-            margin-top: 10px;
-            line-height: 1.5;
-        }
-
-        .summary-panel {
-            position: sticky;
-            top: 20px;
-        }
-
-        .summary-body {
-            padding: 24px;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 17px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .summary-row strong {
-            color: var(--navy);
-            font-weight: 800;
-        }
-
-        .summary-divider {
-            border: 0;
-            border-top: 1px dashed #D9DDE4;
-            margin: 21px 0;
-        }
-
-        .total-row {
-            align-items: flex-end;
-            margin-bottom: 0;
-        }
-
-        .total-row span {
-            color: var(--navy);
-            font-weight: 900;
-            font-size: 14px;
-        }
-
-        .total-amount {
-            font-size: 27px;
-            color: var(--navy);
-            font-weight: 900;
-            letter-spacing: -1px;
-        }
-
-        .secure-note {
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-            background: #F1F8F4;
-            color: #277653;
-            border-radius: 12px;
-            padding: 13px;
-            margin-top: 23px;
-            font-size: 11px;
-            line-height: 1.5;
-        }
-
-        .secure-note i {
-            margin-top: 2px;
-        }
-
-        .complete-btn {
-            width: 100%;
-            margin-top: 22px;
-            border: 0;
-            background: var(--gold);
-            color: var(--navy);
-            padding: 17px;
-            border-radius: 13px;
-            font-weight: 900;
-            font-size: 14px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 11px;
-            transition: .2s ease;
-            box-shadow: 0 7px 18px rgba(217,169,40,.25);
-        }
-
-        .complete-btn:hover {
-            background: #E9BB3D;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(217,169,40,.32);
-        }
-
-        .complete-btn:active {
-            transform: scale(.99);
-        }
-
-        .complete-btn:disabled {
-            opacity: .65;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .cancel-btn {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 9px;
-            margin-top: 11px;
-            padding: 14px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            color: var(--muted);
-            background: white;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 800;
-            transition: .2s;
-        }
-
-        .cancel-btn:hover {
-            border-color: var(--navy);
-            color: var(--navy);
-            background: #F8F9FB;
-        }
-
-        .alert {
-            padding: 15px 18px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-        }
-
-        .alert-error {
-            background: #FFF0F0;
-            border: 1px solid #F3CACA;
-            color: #A52E2E;
-        }
-
-        .alert-success {
-            background: #EFFAF4;
-            border: 1px solid #C9EBD7;
-            color: #24754B;
-        }
-
-        .empty-debtors {
-            color: #A66B0B;
-            font-size: 12px;
-            line-height: 1.5;
-            margin-top: 10px;
-        }
-
-        .footer-note {
-            text-align: center;
-            color: #9299A5;
-            font-size: 11px;
-            margin-top: 30px;
-        }
-
-        @media (max-width: 850px) {
-            .checkout-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .summary-panel {
-                position: static;
-            }
-        }
-
-        @media (max-width: 550px) {
-            .topbar {
-                padding: 13px 4%;
-            }
-
-            .brand {
-                font-size: 17px;
-            }
-
-            .brand-icon {
-                width: 36px;
-                height: 36px;
-            }
-
-            .back-link {
-                font-size: 12px;
-                padding: 9px;
-            }
-
-            .page {
-                width: 92%;
-                margin-top: 27px;
-            }
-
-            .panel-header {
-                padding: 18px;
-            }
-
-            .panel-body {
-                padding: 19px;
-            }
-
-            .payment-options {
-                grid-template-columns: 1fr;
-            }
-
-            .payment-card {
-                min-height: auto;
-            }
-
-            .total-amount {
-                font-size: 24px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<header class="topbar">
-    <div class="brand">
-        <div class="brand-icon">
-            <i class="fa-solid fa-store"></i>
+{{--
+    resources/views/sell/checkout.blade.php  (checkout MODAL partial)
+    Included by sell/index.blade.php with:  @include('sell.checkout')
+--}}
+
+
+<style>
+    .checkout-button {
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .co-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(15, 25, 45, .55);
+        backdrop-filter: blur(2px);
+        padding: 24px 16px;
+        overflow-y: auto;
+    }
+
+    .co-overlay.show {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    .co-modal {
+        width: 100%;
+        max-width: 920px;
+        margin: auto;
+        background: #f8f7f2;
+        border-radius: 18px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, .3);
+        animation: coPop .22s ease;
+    }
+
+    @keyframes coPop {
+        from { opacity: 0; transform: translateY(14px) scale(.98); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .co-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 26px;
+        background: var(--navy-dark);
+        color: white;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .co-header h2 {
+        font-size: 17px;
+        font-weight: 900;
+        letter-spacing: -.4px;
+    }
+
+    .co-header h2 i { color: var(--gold); margin-right: 9px; }
+
+    .co-close {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, .1);
+        color: white;
+        font-size: 15px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .co-close:hover { background: rgba(255, 255, 255, .2); color: var(--gold); }
+
+    .co-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(280px, .9fr);
+        gap: 20px;
+        padding: 22px 26px 26px;
+        align-items: start;
+    }
+
+    .co-col { display: grid; gap: 18px; }
+
+    .co-panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .co-panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        font-weight: 900;
+        color: var(--navy);
+    }
+
+    .co-panel-head i { color: var(--gold); margin-right: 8px; }
+
+    .co-count {
+        background: #f6e8b9;
+        color: #805d09;
+        padding: 5px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 900;
+    }
+
+    .co-panel-body { padding: 16px 18px; }
+
+    .co-items { max-height: 260px; overflow-y: auto; }
+
+    .co-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f1f4;
+    }
+
+    .co-item:first-child { padding-top: 0; }
+    .co-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .co-item-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .co-item-icon {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: #f4f1e7;
+        color: var(--navy);
+        border-radius: 11px;
+        font-size: 15px;
+    }
+
+    .co-item-name { font-size: 12px; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
+    .co-item-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .co-item-total { font-size: 12px; font-weight: 900; color: var(--navy); white-space: nowrap; }
+
+    /* PAYMENT TYPE */
+    .co-pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .co-pay-option { position: relative; }
+    .co-pay-option input { position: absolute; opacity: 0; pointer-events: none; }
+
+    .co-pay-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        min-height: 92px;
+        padding: 14px;
+        border: 2px solid var(--border);
+        border-radius: 13px;
+        background: white;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .co-pay-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+
+    .co-pay-option input:checked + .co-pay-card {
+        border-color: var(--gold);
+        background: #fffcf3;
+        box-shadow: 0 0 0 3px rgba(217, 169, 40, .12);
+    }
+
+    .co-pay-icon {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--navy);
+        color: var(--gold);
+        font-size: 14px;
+    }
+
+    .co-pay-name { font-size: 12px; font-weight: 900; color: var(--navy); }
+    .co-pay-desc { font-size: 10px; color: var(--muted); line-height: 1.5; margin-top: 5px; }
+
+    /* CASH / DEBTOR SECTIONS */
+    .co-section {
+        display: none;
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .co-section.show { display: block; animation: coPop .22s ease; }
+    .co-cash { background: #f1f8f4; border: 1px solid #cfe9da; }
+    .co-debtor { background: #fffaef; border: 1px solid #f1dfad; }
+
+    .co-label { display: block; font-size: 11px; font-weight: 900; color: var(--navy); margin-bottom: 9px; }
+    .co-label span { color: var(--red); }
+
+    .co-money-wrap { position: relative; }
+
+    .co-money-wrap .co-peso {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-weight: 900;
+        color: var(--navy);
+        font-size: 15px;
+    }
+
+    .co-input,
+    .co-select {
+        width: 100%;
+        border: 1px solid #d8e6dd;
+        background: white;
+        border-radius: 10px;
+        outline: none;
+        color: var(--navy);
+        font-family: inherit;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .co-input { padding: 13px 14px 13px 32px; font-size: 16px; }
+    .co-select { padding: 13px 14px; font-size: 12px; border-color: #e8d8af; }
+
+    .co-input:focus,
+    .co-select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(217, 169, 40, .13);
+    }
+
+    .co-quick { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .co-quick button {
+        border: 1px solid #cfe0d6;
+        background: white;
+        color: var(--navy);
+        padding: 7px 11px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        font-family: inherit;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .co-quick button:hover { border-color: var(--gold); background: #fff5d9; }
+
+    .co-change-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        padding: 12px 14px;
+        background: white;
+        border: 1px dashed #b9d9c7;
+        border-radius: 10px;
+    }
+
+    .co-change-label { font-size: 11px; font-weight: 800; color: #277653; }
+    .co-change-value { font-size: 20px; font-weight: 900; color: #187548; letter-spacing: -.5px; }
+
+    .co-change-box.short { border-color: #f0b9b5; background: #fff7f6; }
+    .co-change-box.short .co-change-label,
+    .co-change-box.short .co-change-value { color: var(--red); }
+
+    .co-hint { font-size: 10px; margin-top: 8px; color: #876a2a; line-height: 1.5; }
+
+    /* SUMMARY */
+    .co-summary { position: sticky; top: 0; }
+    .co-sum-body { padding: 18px; }
+
+    .co-sum-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 13px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .co-sum-row strong { color: var(--navy); font-weight: 800; }
+    .co-sum-divider { border: 0; border-top: 1px dashed #d9dde4; margin: 16px 0; }
+    .co-total-row { margin-bottom: 0; align-items: flex-end; }
+    .co-total-row > span { color: var(--navy); font-weight: 900; font-size: 13px; }
+    .co-total-amount { font-size: 24px !important; font-weight: 900; letter-spacing: -1px; }
+
+    .co-complete {
+        width: 100%;
+        margin-top: 18px;
+        border: 0;
+        background: var(--gold);
+        color: var(--navy-dark);
+        padding: 15px;
+        border-radius: 11px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 900;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(217, 169, 40, .25);
+        transition: .2s;
+    }
+
+    .co-complete:hover:not(:disabled) { background: #edc04d; transform: translateY(-2px); }
+    .co-complete:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+
+    .co-cancel {
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: white;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .co-cancel:hover { border-color: var(--navy); color: var(--navy); }
+
+    @media (max-width: 800px) {
+        .co-body { grid-template-columns: 1fr; padding: 16px; }
+        .co-summary { position: static; }
+        .co-header { padding: 16px 18px; }
+    }
+
+    @media (max-width: 520px) {
+        .co-pay-options { grid-template-columns: 1fr; }
+        .co-pay-card { min-height: auto; }
+    }
+</style>
+
+<!-- CHECKOUT MODAL -->
+<div class="co-overlay" id="checkoutModal" aria-hidden="true">
+    <div class="co-modal" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+
+        <div class="co-header">
+            <h2 id="coTitle"><i class="fa-solid fa-receipt"></i> Complete Your Checkout</h2>
+            <button type="button" class="co-close" id="closeCheckoutModal" title="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
         </div>
-        Track<span>&Tally</span>
-    </div>
 
-    <a href="{{ route('sell.cart') }}" class="back-link">
-        <i class="fa-solid fa-arrow-left"></i>
-        Back to Cart
-    </a>
-</header>
+        <form action="{{ route('sell.complete') }}" method="POST" id="checkoutForm">
+            @csrf
 
-<main class="page">
+            <div class="co-body">
 
-    <div class="page-heading">
-        <div class="eyebrow">Track&Tally Store Management</div>
-        <h1>Complete Your Checkout</h1>
-        <p>Review your items, select your payment method, and complete your transaction.</p>
-    </div>
+                <!-- LEFT -->
+                <div class="co-col">
 
-    @if(session('error'))
-        <div class="alert alert-error">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
-
-    @if(session('success'))
-        <div class="alert alert-success">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-error">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <div>
-                <strong>Please check the following:</strong>
-                <ul style="margin:8px 0 0 18px;">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
-    <form action="{{ route('sell.complete') }}" method="POST" id="checkoutForm">
-        @csrf
-
-        <div class="checkout-layout">
-
-            <div class="left-column">
-
-                <!-- ORDER ITEMS -->
-                <section class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">
-                            <i class="fa-solid fa-bag-shopping"></i>
-                            Order Items
+                    <!-- ORDER ITEMS -->
+                    <section class="co-panel">
+                        <div class="co-panel-head">
+                            <span><i class="fa-solid fa-bag-shopping"></i> Order Items</span>
+                            <span class="co-count">
+                                {{ count($cart) }} {{ count($cart) === 1 ? 'ITEM' : 'ITEMS' }}
+                            </span>
                         </div>
 
-                        <span class="item-count">
-                            {{ count($cart) }} {{ count($cart) === 1 ? 'ITEM' : 'ITEMS' }}
-                        </span>
-                    </div>
-
-                    <div class="panel-body">
-                        @foreach($cart as $item)
-                            <div class="cart-item">
-                                <div class="item-info">
-                                    <div class="item-icon">
-                                        <i class="fa-solid fa-box"></i>
+                        <div class="co-panel-body co-items">
+                            @foreach($cart as $item)
+                                <div class="co-item">
+                                    <div class="co-item-info">
+                                        <div class="co-item-icon"><i class="fa-solid fa-box"></i></div>
+                                        <div>
+                                            <div class="co-item-name">{{ $item['name'] ?? 'Product' }}</div>
+                                            <div class="co-item-meta">
+                                                {{ number_format((float) ($item['quantity'] ?? 0), 0) }}
+                                                {{ $item['unit'] ?? 'pcs' }}
+                                                × ₱{{ number_format((float) ($item['price'] ?? 0), 2) }}
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div>
-                                        <div class="item-name">
-                                            {{ $item['name'] ?? 'Product' }}
-                                        </div>
-
-                                        <div class="item-meta">
-                                            {{ number_format((float)($item['quantity'] ?? 0), 2) }}
-                                            {{ $item['unit'] ?? 'pcs' }}
-                                            × ₱{{ number_format((float)($item['price'] ?? 0), 2) }}
-                                        </div>
+                                    <div class="co-item-total">
+                                        ₱{{ number_format((float) ($item['price'] ?? 0) * (float) ($item['quantity'] ?? 0), 2) }}
                                     </div>
                                 </div>
+                            @endforeach
+                        </div>
+                    </section>
 
-                                <div class="item-total">
-                                    ₱{{ number_format((float)($item['price'] ?? 0) * (float)($item['quantity'] ?? 0), 2) }}
+                    <!-- PAYMENT METHOD -->
+                    <section class="co-panel">
+                        <div class="co-panel-head">
+                            <span><i class="fa-solid fa-wallet"></i> Payment Method</span>
+                        </div>
+
+                        <div class="co-panel-body">
+
+                            <div class="co-pay-options">
+
+                                <label class="co-pay-option">
+                                    <input type="radio" name="payment_type" value="cash"
+                                        {{ old('payment_type', 'cash') === 'cash' ? 'checked' : '' }} required>
+                                    <div class="co-pay-card">
+                                        <div class="co-pay-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                                        <div>
+                                            <div class="co-pay-name">Cash Payment</div>
+                                            <div class="co-pay-desc">Customer pays the full amount immediately.</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="co-pay-option">
+                                    <input type="radio" name="payment_type" value="credit"
+                                        {{ old('payment_type') === 'credit' ? 'checked' : '' }} required>
+                                    <div class="co-pay-card">
+                                        <div class="co-pay-icon"><i class="fa-solid fa-handshake"></i></div>
+                                        <div>
+                                            <div class="co-pay-name">Utang / Credit</div>
+                                            <div class="co-pay-desc">Record the transaction under a debtor's account.</div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                            </div>
+
+                            <!-- CASH: AMOUNT RECEIVED + CHANGE -->
+                            <div class="co-section co-cash" id="cashSection">
+                                <label for="amount_received" class="co-label">
+                                    Amount Received <span>*</span>
+                                </label>
+
+                                <div class="co-money-wrap">
+                                    <span class="co-peso">₱</span>
+                                    <input
+                                        type="number"
+                                        name="amount_received"
+                                        id="amount_received"
+                                        class="co-input"
+                                        min="0"
+                                        step="0.01"
+                                        inputmode="decimal"
+                                        placeholder="0.00"
+                                        value="{{ old('amount_received') }}"
+                                        autocomplete="off"
+                                    >
+                                </div>
+
+                                <div class="co-quick">
+                                    <button type="button" data-quick="exact">Exact</button>
+                                    <button type="button" data-quick="50">₱50</button>
+                                    <button type="button" data-quick="100">₱100</button>
+                                    <button type="button" data-quick="500">₱500</button>
+                                    <button type="button" data-quick="1000">₱1,000</button>
+                                </div>
+
+                                <div class="co-change-box" id="changeBox">
+                                    <span class="co-change-label" id="changeLabel">Change</span>
+                                    <span class="co-change-value" id="changeValue">₱0.00</span>
                                 </div>
                             </div>
-                        @endforeach
-                    </div>
-                </section>
 
-                <!-- PAYMENT METHOD -->
-                <section class="panel">
-                    <div class="panel-header">
-                        <div class="panel-title">
-                            <i class="fa-solid fa-wallet"></i>
-                            Payment Method
-                        </div>
-                    </div>
+                            <!-- CREDIT: DEBTOR -->
+                            <div class="co-section co-debtor" id="debtorSection">
+                                <label for="debtor_id" class="co-label">
+                                    Select Debtor <span>*</span>
+                                </label>
 
-                    <div class="panel-body">
-
-                        <div class="payment-options">
-
-                            <label class="payment-option">
-                                <input
-                                    type="radio"
-                                    name="payment_type"
-                                    value="cash"
-                                    {{ old('payment_type', 'cash') === 'cash' ? 'checked' : '' }}
-                                    required
-                                >
-
-                                <div class="payment-card">
-                                    <div class="payment-icon">
-                                        <i class="fa-solid fa-money-bill-wave"></i>
-                                    </div>
-
-                                    <div>
-                                        <div class="payment-name">Cash Payment</div>
-                                        <div class="payment-description">
-                                            Customer pays the full amount immediately.
-                                        </div>
-                                    </div>
-
-                                    <i class="fa-solid fa-circle-check check-icon"></i>
-                                </div>
-                            </label>
-
-                            <label class="payment-option">
-                                <input
-                                    type="radio"
-                                    name="payment_type"
-                                    value="credit"
-                                    {{ old('payment_type') === 'credit' ? 'checked' : '' }}
-                                    required
-                                >
-
-                                <div class="payment-card">
-                                    <div class="payment-icon">
-                                        <i class="fa-solid fa-handshake"></i>
-                                    </div>
-
-                                    <div>
-                                        <div class="payment-name">Utang / Credit</div>
-                                        <div class="payment-description">
-                                            Record the transaction under a debtor's account.
-                                        </div>
-                                    </div>
-
-                                    <i class="fa-solid fa-circle-check check-icon"></i>
-                                </div>
-                            </label>
-
-                        </div>
-
-                        <!-- DEBTOR SELECT -->
-                        <div class="debtor-section" id="debtorSection">
-
-                            <label for="debtor_id" class="field-label">
-                                Select Debtor <span class="required">*</span>
-                            </label>
-
-                            <div class="select-wrap">
-                                <select
-                                    name="debtor_id"
-                                    id="debtor_id"
-                                    class="debtor-select"
-                                >
+                                <select name="debtor_id" id="debtor_id" class="co-select">
                                     <option value="">Choose a debtor...</option>
 
                                     @foreach($debtors as $debtor)
-                                        <option
-                                            value="{{ $debtor->id }}"
-                                            {{ (string)old('debtor_id') === (string)$debtor->id ? 'selected' : '' }}
-                                        >
+                                        <option value="{{ $debtor->id }}"
+                                            {{ (string) old('debtor_id') === (string) $debtor->id ? 'selected' : '' }}>
                                             {{ $debtor->full_name }}
                                         </option>
                                     @endforeach
                                 </select>
 
-                                <i class="fa-solid fa-chevron-down"></i>
+                                @if(count($debtors) === 0)
+                                    <div class="co-hint">No debtors found. Add a debtor before completing an Utang transaction.</div>
+                                @else
+                                    <div class="co-hint">
+                                        <i class="fa-solid fa-circle-info"></i>
+                                        Select the customer whose account will receive this credit transaction.
+                                    </div>
+                                @endif
                             </div>
 
-                            @if(count($debtors) === 0)
-                                <div class="empty-debtors">
-                                    No debtors found. Add a debtor before completing an Utang transaction.
-                                </div>
-                            @else
-                                <div class="debtor-note">
-                                    <i class="fa-solid fa-circle-info"></i>
-                                    Select the customer whose account will receive this credit transaction.
-                                </div>
-                            @endif
+                        </div>
+                    </section>
+                </div>
 
+                <!-- RIGHT: SUMMARY -->
+                <div class="co-col">
+                    <section class="co-panel co-summary">
+                        <div class="co-panel-head">
+                            <span><i class="fa-solid fa-receipt"></i> Order Summary</span>
                         </div>
 
-                    </div>
-                </section>
+                        <div class="co-sum-body">
+
+                            <div class="co-sum-row">
+                                <span>Subtotal</span>
+                                <strong>₱{{ number_format((float) $total, 2) }}</strong>
+                            </div>
+
+                            <div class="co-sum-row">
+                                <span>Discount</span>
+                                <strong>₱0.00</strong>
+                            </div>
+
+                            <hr class="co-sum-divider">
+
+                            <div class="co-sum-row co-total-row">
+                                <span>Total Amount</span>
+                                <strong class="co-total-amount">₱{{ number_format((float) $total, 2) }}</strong>
+                            </div>
+
+                            <div class="co-sum-row" id="sumReceivedRow" style="margin-top:16px;">
+                                <span>Amount Received</span>
+                                <strong id="sumReceived">₱0.00</strong>
+                            </div>
+
+                            <div class="co-sum-row" id="sumChangeRow" style="margin-bottom:0;">
+                                <span>Change</span>
+                                <strong id="sumChange">₱0.00</strong>
+                            </div>
+
+                            <button type="submit" class="co-complete" id="completeButton">
+                                <i class="fa-solid fa-circle-check"></i>
+                                Complete Transaction
+                            </button>
+
+                            <button type="button" class="co-cancel" id="cancelCheckoutModal">
+                                <i class="fa-solid fa-arrow-left"></i> Back to Sale
+                            </button>
+                        </div>
+                    </section>
+                </div>
 
             </div>
-
-            <!-- ORDER SUMMARY -->
-            <div class="right-column">
-
-                <section class="panel summary-panel">
-
-                    <div class="panel-header">
-                        <div class="panel-title">
-                            <i class="fa-solid fa-receipt"></i>
-                            Order Summary
-                        </div>
-                    </div>
-
-                    <div class="summary-body">
-
-                        <div class="summary-row">
-                            <span>Subtotal</span>
-                            <strong>₱{{ number_format($total, 2) }}</strong>
-                        </div>
-
-                        <div class="summary-row">
-                            <span>Discount</span>
-                            <strong>₱0.00</strong>
-                        </div>
-
-                        <hr class="summary-divider">
-
-                        <div class="summary-row total-row">
-                            <span>Total Amount</span>
-                            <strong class="total-amount">
-                                ₱{{ number_format($total, 2) }}
-                            </strong>
-                        </div>
-
-                        <div class="secure-note">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            <span>
-                                Your transaction will be recorded in Track&Tally.
-                                Please verify your order before completing checkout.
-                            </span>
-                        </div>
-
-                        <button type="submit" class="complete-btn" id="completeButton">
-                            <i class="fa-solid fa-circle-check"></i>
-                            Complete Transaction
-                        </button>
-
-                        <a href="{{ route('sell.cart') }}" class="cancel-btn">
-                            <i class="fa-solid fa-arrow-left"></i>
-                            Return to Cart
-                        </a>
-
-                    </div>
-                </section>
-
-            </div>
-
-        </div>
-    </form>
-
-    <div class="footer-note">
-        © {{ date('Y') }} Track&Tally · Store Management System
+        </form>
     </div>
-
-</main>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    const paymentInputs = document.querySelectorAll(
-        'input[name="payment_type"]'
-    );
+    const TOTAL = Number(@json((float) $total));
 
+    const modal         = document.getElementById('checkoutModal');
+    const openBtn       = document.getElementById('openCheckoutModal');
+    const closeBtn      = document.getElementById('closeCheckoutModal');
+    const cancelBtn     = document.getElementById('cancelCheckoutModal');
+    const form          = document.getElementById('checkoutForm');
+    const completeBtn   = document.getElementById('completeButton');
+
+    const cashSection   = document.getElementById('cashSection');
     const debtorSection = document.getElementById('debtorSection');
-    const debtorSelect = document.getElementById('debtor_id');
-    const checkoutForm = document.getElementById('checkoutForm');
-    const completeButton = document.getElementById('completeButton');
+    const amountInput   = document.getElementById('amount_received');
+    const debtorSelect  = document.getElementById('debtor_id');
 
-    function updatePaymentDisplay() {
-        const selectedPayment = document.querySelector(
-            'input[name="payment_type"]:checked'
-        );
+    const changeBox     = document.getElementById('changeBox');
+    const changeLabel   = document.getElementById('changeLabel');
+    const changeValue   = document.getElementById('changeValue');
 
-        const paymentType = selectedPayment
-            ? selectedPayment.value
-            : 'cash';
+    const sumReceivedRow = document.getElementById('sumReceivedRow');
+    const sumChangeRow   = document.getElementById('sumChangeRow');
+    const sumReceived    = document.getElementById('sumReceived');
+    const sumChange      = document.getElementById('sumChange');
 
-        if (paymentType === 'credit') {
-            debtorSection.classList.add('show');
-            debtorSelect.required = true;
+    const peso = function (n) {
+        return '₱' + Number(n).toLocaleString('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    };
+
+    const paymentType = function () {
+        const checked = document.querySelector('input[name="payment_type"]:checked');
+        return checked ? checked.value : 'cash';
+    };
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        refresh();
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    function refresh() {
+        const type = paymentType();
+        const isCash = type === 'cash';
+
+        cashSection.classList.toggle('show', isCash);
+        debtorSection.classList.toggle('show', !isCash);
+        sumReceivedRow.style.display = isCash ? 'flex' : 'none';
+        sumChangeRow.style.display   = isCash ? 'flex' : 'none';
+
+        amountInput.required = isCash;
+        debtorSelect.required = !isCash;
+
+        if (isCash) {
+            const received = parseFloat(amountInput.value) || 0;
+            const diff = Math.round((received - TOTAL) * 100) / 100;
+            const enough = received >= TOTAL && received > 0;
+
+            sumReceived.textContent = peso(received);
+
+            if (received === 0) {
+                changeBox.classList.remove('short');
+                changeLabel.textContent = 'Change';
+                changeValue.textContent = peso(0);
+                sumChange.textContent = peso(0);
+            } else if (enough) {
+                changeBox.classList.remove('short');
+                changeLabel.textContent = 'Change';
+                changeValue.textContent = peso(diff);
+                sumChange.textContent = peso(diff);
+            } else {
+                changeBox.classList.add('short');
+                changeLabel.textContent = 'Insufficient — short by';
+                changeValue.textContent = peso(Math.abs(diff));
+                sumChange.textContent = peso(0);
+            }
+
+            completeBtn.disabled = !enough;
         } else {
-            debtorSection.classList.remove('show');
-            debtorSelect.required = false;
-            debtorSelect.setCustomValidity('');
+            completeBtn.disabled = false;
         }
     }
 
-    paymentInputs.forEach(function (input) {
-        input.addEventListener('change', updatePaymentDisplay);
+    // Open / close
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
     });
 
-    debtorSelect.addEventListener('change', function () {
-        if (debtorSelect.value !== '') {
-            debtorSelect.setCustomValidity('');
-        }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
     });
 
-    checkoutForm.addEventListener('submit', function (event) {
+    // Payment type + inputs
+    document.querySelectorAll('input[name="payment_type"]').forEach(function (r) {
+        r.addEventListener('change', refresh);
+    });
 
-        const selectedPayment = document.querySelector(
-            'input[name="payment_type"]:checked'
-        );
+    amountInput.addEventListener('input', refresh);
 
-        if (!selectedPayment) {
-            event.preventDefault();
-            alert('Please select a payment method.');
-            return;
-        }
+    document.querySelectorAll('[data-quick]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const v = btn.dataset.quick;
+            amountInput.value = v === 'exact'
+                ? TOTAL.toFixed(2)
+                : (parseFloat(amountInput.value || 0) + parseFloat(v)).toFixed(2);
+            refresh();
+        });
+    });
 
-        if (
-            selectedPayment.value === 'credit' &&
-            debtorSelect.value === ''
-        ) {
-            event.preventDefault();
-            debtorSelect.setCustomValidity('Please select a debtor.');
+    // Submit
+    form.addEventListener('submit', function (e) {
+        if (paymentType() === 'cash') {
+            const received = parseFloat(amountInput.value) || 0;
+            if (received < TOTAL) {
+                e.preventDefault();
+                amountInput.focus();
+                return;
+            }
+        } else if (debtorSelect.value === '') {
+            e.preventDefault();
             debtorSelect.reportValidity();
             return;
         }
 
-        completeButton.disabled = true;
-        completeButton.innerHTML =
-            '<i class="fa-solid fa-spinner fa-spin"></i> Processing Transaction...';
+        completeBtn.disabled = true;
+        completeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing Transaction...';
     });
 
-    updatePaymentDisplay();
+    refresh();
+
+    // Reopen the modal if the server sent back validation errors
+    @if($errors->any() && session()->hasOldInput())
+        openModal();
+    @endif
 });
 </script>
-
-</body>
-</html>

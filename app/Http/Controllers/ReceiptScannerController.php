@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -36,7 +35,7 @@ class ReceiptScannerController extends Controller
     }
 
     /**
-     * Scan uploaded receipt.
+     * Scan uploaded or captured receipt.
      */
     public function scan(Request $request)
     {
@@ -45,8 +44,15 @@ class ReceiptScannerController extends Controller
         }
 
         $request->validate([
-            'receipt' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120'
+            'receipt' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120'
+            ]
         ]);
+
+        $path = null;
 
         try {
             $file = $request->file('receipt');
@@ -68,7 +74,10 @@ class ReceiptScannerController extends Controller
             if (trim($text) === '') {
                 return redirect()
                     ->route('receipt.index')
-                    ->with('error', 'No readable text was found. Please upload a clearer receipt.');
+                    ->with(
+                        'error',
+                        'No readable text was found. Please upload a clearer receipt.'
+                    );
             }
 
             $rows = $this->extractProducts($text);
@@ -76,7 +85,10 @@ class ReceiptScannerController extends Controller
             if (empty($rows)) {
                 return redirect()
                     ->route('receipt.index')
-                    ->with('error', 'No products could be detected. Please enter products manually.')
+                    ->with(
+                        'error',
+                        'No products could be detected. Please enter products manually.'
+                    )
                     ->with('receipt_ocr_text', $text);
             }
 
@@ -87,12 +99,27 @@ class ReceiptScannerController extends Controller
 
             return redirect()
                 ->route('receipt.index')
-                ->with('success', 'Receipt scanned successfully! Review the detected products before importing.');
+                ->with(
+                    'success',
+                    'Receipt scanned successfully! Review the detected products before importing.'
+                );
 
         } catch (\Throwable $e) {
+
+            report($e);
+
             return redirect()
                 ->route('receipt.index')
-                ->with('error', 'Receipt scanning failed: ' . $e->getMessage());
+                ->with(
+                    'error',
+                    'Receipt scanning failed. Please check your Tesseract installation and try again.'
+                );
+
+        } finally {
+
+            if ($path) {
+                Storage::disk('local')->delete($path);
+            }
         }
     }
 
@@ -106,6 +133,7 @@ class ReceiptScannerController extends Controller
         $lines = preg_split('/\r\n|\r|\n/', $text);
 
         foreach ($lines as $line) {
+
             $line = trim($line);
 
             if ($line === '' || strlen($line) < 3) {
@@ -140,7 +168,9 @@ class ReceiptScannerController extends Controller
             $pattern = '/^(.+?)\s+(\d+(?:\.\d+)?)\s*(?:x|×)?\s*[₱P]?\s*([\d,]+(?:\.\d{1,2})?)$/iu';
 
             if (preg_match($pattern, $line, $matches)) {
+
                 $name = trim($matches[1]);
+
                 $quantity = (float) $matches[2];
 
                 $price = (float) str_replace(
@@ -150,6 +180,7 @@ class ReceiptScannerController extends Controller
                 );
 
             } else {
+
                 /*
                  * Pattern 2:
                  * Product Name 100.00
@@ -162,6 +193,7 @@ class ReceiptScannerController extends Controller
                 }
 
                 $name = trim($matches[1]);
+
                 $quantity = 1;
 
                 $price = (float) str_replace(
@@ -172,6 +204,7 @@ class ReceiptScannerController extends Controller
             }
 
             $name = preg_replace('/\s+/', ' ', $name);
+
             $name = trim($name, " \t\n\r\0\x0B-:");
 
             // Reject invalid product names.
@@ -219,11 +252,14 @@ class ReceiptScannerController extends Controller
         if (empty($products)) {
             return redirect()
                 ->route('receipt.index')
-                ->with('error', 'There are no scanned products to import.');
+                ->with(
+                    'error',
+                    'There are no scanned products to import.'
+                );
         }
 
-        // Validate submitted product details.
         $validator = Validator::make($request->all(), [
+
             'products' => 'required|array|min:1',
 
             'products.*.name' => 'required|string|max:255',
@@ -241,6 +277,7 @@ class ReceiptScannerController extends Controller
             'products.*.quantity' => 'required|numeric|min:0',
 
             'products.*.low_stock_threshold' => 'required|integer|min:0',
+
         ]);
 
         if ($validator->fails()) {
@@ -251,6 +288,7 @@ class ReceiptScannerController extends Controller
         }
 
         try {
+
             $imported = 0;
             $updated = 0;
 
@@ -260,6 +298,7 @@ class ReceiptScannerController extends Controller
                 &$imported,
                 &$updated
             ) {
+
                 foreach ($request->input('products') as $item) {
 
                     $name = trim($item['name']);
@@ -268,9 +307,9 @@ class ReceiptScannerController extends Controller
 
                     $sellingPrice = (float) $item['selling_price'];
 
-                    // Use selling price if package price is blank.
-                    $packagePrice = isset($item['package_price'])
-                        && $item['package_price'] !== ''
+                    $packagePrice =
+                        isset($item['package_price']) &&
+                        $item['package_price'] !== ''
                             ? (float) $item['package_price']
                             : $sellingPrice;
 
@@ -281,12 +320,13 @@ class ReceiptScannerController extends Controller
                     $unit = $item['unit'] ?? 'Piece';
 
                     $measurementValue =
-                        isset($item['measurement_value'])
-                        && $item['measurement_value'] !== ''
+                        isset($item['measurement_value']) &&
+                        $item['measurement_value'] !== ''
                             ? (float) $item['measurement_value']
                             : null;
 
-                    $lowStockThreshold = (int) $item['low_stock_threshold'];
+                    $lowStockThreshold =
+                        (int) $item['low_stock_threshold'];
 
                     // Find existing product owned by this user.
                     $product = DB::table('products')
@@ -298,7 +338,7 @@ class ReceiptScannerController extends Controller
 
                     if ($product) {
 
-                        // Add the newly scanned quantity to existing stock.
+                        // Add scanned quantity to existing stock.
                         DB::table('products')
                             ->where('id', $product->id)
                             ->where('user_id', $userId)
@@ -308,15 +348,17 @@ class ReceiptScannerController extends Controller
                                 'measurement_value' => $measurementValue,
                                 'unit_price' => $sellingPrice,
                                 'item_price' => $packagePrice,
-                                'stock_quantity' => (float) $product->stock_quantity + $quantity,
-                                'low_stock_threshold' => $lowStockThreshold
+                                'stock_quantity' =>
+                                    (float) $product->stock_quantity + $quantity,
+                                'low_stock_threshold' => $lowStockThreshold,
+                                'updated_at' => now()
                             ]);
 
                         $updated++;
 
                     } else {
 
-                        // Add a new product.
+                        // Insert new product.
                         DB::table('products')->insert([
                             'user_id' => $userId,
                             'name' => $name,
@@ -327,7 +369,8 @@ class ReceiptScannerController extends Controller
                             'item_price' => $packagePrice,
                             'stock_quantity' => $quantity,
                             'low_stock_threshold' => $lowStockThreshold,
-                            'created_at' => now()
+                            'created_at' => now(),
+                            'updated_at' => now()
                         ]);
 
                         $imported++;
@@ -335,7 +378,7 @@ class ReceiptScannerController extends Controller
                 }
             });
 
-            // Clear scanned receipt data after successful import.
+            // Clear scanned receipt data.
             session()->forget([
                 'receipt_products',
                 'receipt_ocr_text'
@@ -349,11 +392,14 @@ class ReceiptScannerController extends Controller
                 );
 
         } catch (\Throwable $e) {
+
+            report($e);
+
             return redirect()
                 ->route('receipt.index')
                 ->with(
                     'error',
-                    'Import failed: ' . $e->getMessage()
+                    'Import failed. Please check your inventory database columns.'
                 );
         }
     }

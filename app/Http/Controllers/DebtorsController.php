@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
@@ -118,7 +119,6 @@ class DebtorsController extends Controller
         }
 
         // Validate form fields.
-        // These fields match the columns in your SQLite table.
         $validated = $request->validate([
             'full_name' => [
                 'required',
@@ -130,6 +130,12 @@ class DebtorsController extends Controller
                 'nullable',
                 'string',
                 'max:30',
+            ],
+
+            'id_number' => [
+                'nullable',
+                'string',
+                'max:100',
             ],
 
             'address' => [
@@ -150,6 +156,15 @@ class DebtorsController extends Controller
                 'min:0',
             ],
 
+            // Optional password. Needs password_confirmation in the form.
+            'password' => [
+                'nullable',
+                'string',
+                'min:6',
+                'max:100',
+                'confirmed',
+            ],
+
             'profile_photo' => [
                 'nullable',
                 'image',
@@ -163,6 +178,9 @@ class DebtorsController extends Controller
                 'mimes:jpg,jpeg,png,webp',
                 'max:4096',
             ],
+        ], [
+            'password.min' => 'The password must be at least 6 characters.',
+            'password.confirmed' => 'The password confirmation does not match.',
         ]);
 
         $profilePhotoPath = null;
@@ -245,10 +263,10 @@ class DebtorsController extends Controller
             }
 
             // ======================================
-            // INSERT INTO SQLITE
+            // PREPARE DEBTOR DATA
             // ======================================
 
-            DB::table('debtors')->insert([
+            $debtorData = [
                 'user_id' => $userId,
 
                 'full_name' => trim($validated['full_name']),
@@ -270,10 +288,32 @@ class DebtorsController extends Controller
 
                 'id_photo_uri' => $idPhotoPath,
 
-                // Your screenshot shows created_at,
-                // but does not show updated_at.
                 'created_at' => now(),
-            ]);
+            ];
+
+            // Optional columns: saved only if they exist in the table.
+            if (Schema::hasColumn('debtors', 'id_number')) {
+                $debtorData['id_number'] =
+                    $validated['id_number'] ?? null;
+            }
+
+            if (
+                Schema::hasColumn('debtors', 'password') &&
+                !empty($validated['password'])
+            ) {
+                // Never store plain text passwords.
+                $debtorData['password'] = Hash::make($validated['password']);
+            }
+
+            if (Schema::hasColumn('debtors', 'updated_at')) {
+                $debtorData['updated_at'] = now();
+            }
+
+            // ======================================
+            // INSERT INTO SQLITE
+            // ======================================
+
+            DB::table('debtors')->insert($debtorData);
 
             return redirect()
                 ->route('debtors.index')
@@ -312,13 +352,14 @@ class DebtorsController extends Controller
                 ? 'Unable to save debtor: ' . $error->getMessage()
                 : 'Unable to create debtor. Please try again.';
 
+            // Never send passwords back to the form.
             return back()
-                ->withInput()
+                ->withInput($request->except(['password', 'password_confirmation']))
                 ->with('error', $message);
         }
     }
 
-        // ==========================================
+    // ==========================================
     // SHOW EDIT DEBTOR FORM
     // ==========================================
     public function edit($id)
@@ -382,6 +423,9 @@ class DebtorsController extends Controller
             'address' => 'nullable|string|max:1000',
             'notes' => 'nullable|string|max:2000',
             'credit_limit' => 'nullable|numeric|min:0',
+
+            // Leave empty to keep the current password.
+            'password' => 'nullable|string|min:6|max:100|confirmed',
 
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'id_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
@@ -514,6 +558,14 @@ class DebtorsController extends Controller
                     $validated['id_number'] ?? null;
             }
 
+            // Change the password only when a new one was typed.
+            if (
+                Schema::hasColumn('debtors', 'password') &&
+                !empty($validated['password'])
+            ) {
+                $updateData['password'] = Hash::make($validated['password']);
+            }
+
             if (Schema::hasColumn('debtors', 'profile_photo_uri')) {
                 $updateData['profile_photo_uri'] = $profilePhotoPath;
             }
@@ -576,7 +628,7 @@ class DebtorsController extends Controller
                 : 'Unable to update customer. Please try again.';
 
             return back()
-                ->withInput()
+                ->withInput($request->except(['password', 'password_confirmation']))
                 ->with('error', $message);
         }
     }

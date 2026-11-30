@@ -18,6 +18,10 @@ class CheckoutController extends Controller
         return Auth::id() ?? session('user_id');
     }
 
+    /**
+     * Optional standalone checkout page.
+     * The modal workflow uses the Sell page instead.
+     */
     public function index()
     {
         $userId = $this->getUserId();
@@ -36,10 +40,9 @@ class CheckoutController extends Controller
         $total = 0;
 
         foreach ($cart as $item) {
-            $price = (float) ($item['price'] ?? 0);
-            $quantity = (float) ($item['quantity'] ?? 0);
-
-            $total += $price * $quantity;
+            $total +=
+                (float) ($item['price'] ?? 0) *
+                (float) ($item['quantity'] ?? 0);
         }
 
         $debtorsQuery = DB::table('debtors')
@@ -60,6 +63,9 @@ class CheckoutController extends Controller
         ));
     }
 
+    /**
+     * Complete cash or credit sale.
+     */
     public function complete(Request $request)
     {
         $userId = $this->getUserId();
@@ -76,19 +82,38 @@ class CheckoutController extends Controller
 
         $validated = $request->validate([
             'payment_type' => 'required|in:cash,credit',
-            'debtor_id' => 'nullable|required_if:payment_type,credit|integer',
+
+            'debtor_id' => [
+                'nullable',
+                'required_if:payment_type,credit',
+                'integer',
+            ],
+
+            'amount_received' => [
+                'nullable',
+                'required_if:payment_type,cash',
+                'numeric',
+                'min:0',
+            ],
         ], [
-            'payment_type.required' => 'Please select a payment method.',
-            'payment_type.in' => 'Invalid payment method selected.',
+            'payment_type.required' => 'Please select a payment type.',
+            'payment_type.in' => 'Invalid payment type selected.',
             'debtor_id.required_if' => 'Please select a debtor for an Utang transaction.',
+            'amount_received.required_if' => 'Please enter the amount received.',
+            'amount_received.numeric' => 'Please enter a valid amount.',
+            'amount_received.min' => 'Amount received cannot be negative.',
         ]);
 
         $paymentType = $validated['payment_type'];
         $debtorId = $validated['debtor_id'] ?? null;
 
+        $amountReceived = $paymentType === 'cash'
+            ? (float) $validated['amount_received']
+            : 0;
+
         /*
         |--------------------------------------------------------------------------
-        | Validate cart
+        | Get cart
         |--------------------------------------------------------------------------
         */
 
@@ -106,7 +131,6 @@ class CheckoutController extends Controller
         */
 
         if ($paymentType === 'credit') {
-
             $debtorQuery = DB::table('debtors')
                 ->where('id', $debtorId)
                 ->where('user_id', $userId);
@@ -134,7 +158,6 @@ class CheckoutController extends Controller
         $cleanCart = [];
 
         foreach ($cart as $productId => $item) {
-
             $id = (int) ($item['product_id'] ?? $productId);
             $quantity = (float) ($item['quantity'] ?? 0);
 
@@ -182,30 +205,47 @@ class CheckoutController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Save sale and sale items
+        | Validate cash received and calculate change
+        |--------------------------------------------------------------------------
+        */
+
+        if ($paymentType === 'cash' && $amountReceived < $total) {
+            throw ValidationException::withMessages([
+                'amount_received' =>
+                    'The amount received must be at least ₱' .
+                    number_format($total, 2) . '.',
+            ]);
+        }
+
+        $change = $paymentType === 'cash'
+            ? round($amountReceived - $total, 2)
+            : 0;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Save sale, sale items, and inventory updates
         |--------------------------------------------------------------------------
         */
 
         try {
-
             $saleId = DB::transaction(function () use (
                 $userId,
                 $paymentType,
                 $debtorId,
                 $cleanCart,
-                $total
+                $total,
+                $amountReceived,
+                $change
             ) {
-
                 $now = now();
 
                 /*
                 |--------------------------------------------------------------------------
-                | Lock and verify product stock
+                | Verify stock
                 |--------------------------------------------------------------------------
                 */
 
                 foreach ($cleanCart as $item) {
-
                     $product = DB::table('products')
                         ->where('id', $item['product_id'])
                         ->where('user_id', $userId)
@@ -220,20 +260,23 @@ class CheckoutController extends Controller
 
                     if ((float) $product->stock_quantity < $item['quantity']) {
                         throw ValidationException::withMessages([
-                            'cart' => 'Insufficient stock for ' . $product->name . '.',
+                            'cart' => 'Insufficient stock for ' .
+                                $product->name . '.',
                         ]);
                     }
                 }
 
                 /*
                 |--------------------------------------------------------------------------
-                | Create sales record
+                | Create sale record
                 |--------------------------------------------------------------------------
                 */
 
                 $saleData = [
                     'user_id' => $userId,
-                    'debtor_id' => $paymentType === 'credit' ? $debtorId : null,
+                    'debtor_id' => $paymentType === 'credit'
+                        ? $debtorId
+                        : null,
                     'sale_type' => $paymentType,
                     'total_amount' => $total,
                 ];
@@ -254,6 +297,16 @@ class CheckoutController extends Controller
                     $saleData['payment_reference'] = null;
                 }
 
+                if (Schema::hasColumn('sales', 'amount_received')) {
+                    $saleData['amount_received'] =
+                        $paymentType === 'cash' ? $amountReceived : null;
+                }
+
+                if (Schema::hasColumn('sales', 'change_amount')) {
+                    $saleData['change_amount'] =
+                        $paymentType === 'cash' ? $change : null;
+                }
+
                 if (Schema::hasColumn('sales', 'created_at')) {
                     $saleData['created_at'] = $now;
                 }
@@ -266,12 +319,11 @@ class CheckoutController extends Controller
 
                 /*
                 |--------------------------------------------------------------------------
-                | Create sale items and deduct inventory
+                | Create sale items and deduct stock
                 |--------------------------------------------------------------------------
                 */
 
                 foreach ($cleanCart as $item) {
-
                     $saleItemData = [
                         'sale_id' => $saleId,
                         'product_id' => $item['product_id'],
@@ -303,7 +355,6 @@ class CheckoutController extends Controller
                 */
 
                 if ($paymentType === 'credit') {
-
                     $transactionData = [
                         'user_id' => $userId,
                         'debtor_id' => $debtorId,
@@ -312,7 +363,7 @@ class CheckoutController extends Controller
                         'description' => 'Product purchase - Sale #' . $saleId,
                     ];
 
-                    $optionalTransactionFields = [
+                    $optionalFields = [
                         'product_id' => null,
                         'quantity' => null,
                         'payment_method' => null,
@@ -320,7 +371,7 @@ class CheckoutController extends Controller
                         'payment_reference' => null,
                     ];
 
-                    foreach ($optionalTransactionFields as $column => $value) {
+                    foreach ($optionalFields as $column => $value) {
                         if (Schema::hasColumn('transactions', $column)) {
                             $transactionData[$column] = $value;
                         }
@@ -342,28 +393,32 @@ class CheckoutController extends Controller
 
             /*
             |--------------------------------------------------------------------------
-            | Clear cart after successful transaction
+            | Clear cart and return success
             |--------------------------------------------------------------------------
             */
 
             session()->forget('sell_cart');
 
             return redirect()->route('sell.index')
-                ->with('success', 'Transaction completed successfully! Sale #' . $saleId);
+                ->with('success', 'Transaction completed successfully! Sale #' . $saleId)
+                ->with('change', $change)
+                ->with('amount_received', $amountReceived);
 
         } catch (ValidationException $e) {
             throw $e;
 
         } catch (Throwable $e) {
-
             report($e);
 
-            return redirect()->route('sell.checkout')
+            return redirect()->route('sell.index')
                 ->withInput()
                 ->with('error', 'Unable to complete the transaction. Please check your database structure and try again.');
         }
     }
 
+    /**
+     * Display sale receipt.
+     */
     public function receipt($id)
     {
         $userId = $this->getUserId();

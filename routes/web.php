@@ -12,10 +12,11 @@ use App\Http\Controllers\DebtorDetailController;
 use App\Http\Controllers\AddCreditController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SellController;
-use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\SellCartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ReportsController;
+use App\Http\Controllers\ReceiptScannerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,26 +24,20 @@ use App\Http\Controllers\ReportsController;
 |--------------------------------------------------------------------------
 */
 
-// Login
 Route::get('/login', [LoginController::class, 'show'])
     ->name('login');
 
 Route::post('/login', [LoginController::class, 'login'])
     ->name('login.submit');
 
-// Signup
-// FIXED: Changed showSignupForm() to show()
 Route::get('/signup', [SignupController::class, 'show'])
     ->name('signup');
 
-// FIXED: Changed signup() to register()
 Route::post('/signup', [SignupController::class, 'register'])
     ->name('signup.store');
 
-// Logout
 Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -54,7 +49,6 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | Dashboard Routes
@@ -63,7 +57,6 @@ Route::get('/', function () {
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -79,7 +72,6 @@ Route::post('/profile/update', [ProfileController::class, 'update'])
 
 Route::post('/profile/password', [ProfileController::class, 'updatePassword'])
     ->name('profile.password');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -120,7 +112,6 @@ Route::delete(
     ->whereNumber('transactionId')
     ->name('debtors.transactions.destroy');
 
-
 /*
 |--------------------------------------------------------------------------
 | Add Credit Routes
@@ -135,7 +126,6 @@ Route::post('/debtors/{debtor}/add-credit', [AddCreditController::class, 'store'
     ->whereNumber('debtor')
     ->name('debtors.credit.store');
 
-
 /*
 |--------------------------------------------------------------------------
 | Debtor Payment Routes
@@ -149,7 +139,6 @@ Route::get('/debtors/{debtorId}/payments/create', [PaymentController::class, 'cr
 Route::post('/debtors/{debtorId}/payments', [PaymentController::class, 'store'])
     ->whereNumber('debtorId')
     ->name('debtors.payments.store');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -178,7 +167,6 @@ Route::delete('/inventory/{id}', [InventoryController::class, 'destroy'])
     ->whereNumber('id')
     ->name('inventory.destroy');
 
-
 /*
 |--------------------------------------------------------------------------
 | Inventory Compatibility Route
@@ -191,7 +179,6 @@ Route::get('/inventory/{id}', function ($id) {
     ->whereNumber('id')
     ->name('inventory.show');
 
-
 /*
 |--------------------------------------------------------------------------
 | Sell Products Routes
@@ -201,15 +188,15 @@ Route::get('/inventory/{id}', function ($id) {
 Route::get('/sell', [SellController::class, 'index'])
     ->name('sell.index');
 
-
 /*
 |--------------------------------------------------------------------------
-| Shopping Cart Routes
+| Inline Shopping Cart Routes
+|--------------------------------------------------------------------------
+| The cart is displayed below the products on /sell.
+| Add, increase, decrease, and remove products without opening
+| a separate shopping cart page.
 |--------------------------------------------------------------------------
 */
-
-Route::get('/sell/cart', [SellCartController::class, 'index'])
-    ->name('sell.cart');
 
 Route::post('/sell/cart/add/{id}', [SellCartController::class, 'add'])
     ->whereNumber('id')
@@ -226,6 +213,17 @@ Route::delete('/sell/cart/remove/{id}', [SellCartController::class, 'remove'])
 Route::delete('/sell/cart/clear', [SellCartController::class, 'clear'])
     ->name('sell.cart.clear');
 
+/*
+|--------------------------------------------------------------------------
+| Legacy Cart Route
+|--------------------------------------------------------------------------
+| Kept for compatibility with existing code.
+| Do not use this route as the View Cart button on the Sell page.
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/sell/cart', [SellCartController::class, 'index'])
+    ->name('sell.cart');
 
 /*
 |--------------------------------------------------------------------------
@@ -242,7 +240,6 @@ Route::post('/sell/checkout/complete', [CheckoutController::class, 'complete'])
 Route::get('/sell/receipt/{id}', [CheckoutController::class, 'receipt'])
     ->whereNumber('id')
     ->name('sell.receipt');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -263,7 +260,12 @@ Route::delete('/reports/history/{source}/{id}', [ReportsController::class, 'dele
     ->whereIn('source', ['sale', 'transaction'])
     ->whereNumber('id')
     ->name('reports.history.delete');
-use App\Http\Controllers\ReceiptScannerController;
+
+/*
+|--------------------------------------------------------------------------
+| Receipt Scanner Routes
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/receipt-scanner', [ReceiptScannerController::class, 'index'])
     ->name('receipt.index');

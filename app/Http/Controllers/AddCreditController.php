@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class AddCreditController extends Controller
@@ -14,7 +16,48 @@ class AddCreditController extends Controller
         return Auth::id() ?? session('user_id');
     }
 
-    private function getBalance($debtorId, $userId)
+    private function hasColumn(string $table, string $column): bool
+    {
+        return Schema::hasTable($table)
+            && Schema::hasColumn($table, $column);
+    }
+
+    /**
+     * Add only columns that exist in the actual database.
+     */
+    private function existingColumns(string $table, array $data): array
+    {
+        if (!Schema::hasTable($table)) {
+            throw new \RuntimeException(
+                "The database table '{$table}' does not exist."
+            );
+        }
+
+        $filtered = [];
+
+        foreach ($data as $column => $value) {
+            if (Schema::hasColumn($table, $column)) {
+                $filtered[$column] = $value;
+            }
+        }
+
+        return $filtered;
+    }
+
+    private function getDebtor($debtorId, $userId)
+    {
+        $query = DB::table('debtors')
+            ->where('id', $debtorId)
+            ->where('user_id', $userId);
+
+        if ($this->hasColumn('debtors', 'deleted_at')) {
+            $query->whereNull('deleted_at');
+        }
+
+        return $query->first();
+    }
+
+    private function getBalance($debtorId, $userId): float
     {
         $credits = DB::table('transactions')
             ->where('user_id', $userId)
@@ -31,19 +74,34 @@ class AddCreditController extends Controller
         return max(0, (float) $credits - (float) $payments);
     }
 
+    private function insertTransaction(array $data): void
+    {
+        $data['created_at'] = now();
+        $data['updated_at'] = now();
+
+        $data = $this->existingColumns('transactions', $data);
+
+        foreach (['user_id', 'debtor_id', 'type', 'amount'] as $required) {
+            if (!array_key_exists($required, $data)) {
+                throw new \RuntimeException(
+                    "The transactions table is missing the required '{$required}' column."
+                );
+            }
+        }
+
+        DB::table('transactions')->insert($data);
+    }
+
     public function create(Request $request, $debtor)
     {
         $userId = $this->userId();
 
         if (!$userId) {
-            return redirect('/login')->with('error', 'Please log in first.');
+            return redirect('/login')
+                ->with('error', 'Please log in first.');
         }
 
-        $debtorRecord = DB::table('debtors')
-            ->where('id', $debtor)
-            ->where('user_id', $userId)
-            ->whereNull('deleted_at')
-            ->first();
+        $debtorRecord = $this->getDebtor($debtor, $userId);
 
         if (!$debtorRecord) {
             return redirect()->route('debtors.index')
@@ -75,14 +133,11 @@ class AddCreditController extends Controller
         $userId = $this->userId();
 
         if (!$userId) {
-            return redirect('/login')->with('error', 'Please log in first.');
+            return redirect('/login')
+                ->with('error', 'Please log in first.');
         }
 
-        $debtorRecord = DB::table('debtors')
-            ->where('id', $debtor)
-            ->where('user_id', $userId)
-            ->whereNull('deleted_at')
-            ->first();
+        $debtorRecord = $this->getDebtor($debtor, $userId);
 
         if (!$debtorRecord) {
             return redirect()->route('debtors.index')
@@ -95,7 +150,7 @@ class AddCreditController extends Controller
             'items' => ['nullable', 'array'],
             'items.*.product_id' => ['required', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.sale_mode' => ['required', 'in:package,item'],
+            'items.*.sale_mode' => ['nullable', 'in:package,item'],
         ]);
 
         $items = $validated['items'] ?? [];
@@ -122,12 +177,15 @@ class AddCreditController extends Controller
                 $saleItems = [];
                 $totalAmount = 0;
 
+                /*
+                 * PROCESS SELECTED PRODUCTS
+                 */
                 foreach ($items as $cartItem) {
-                    $product = DB::table('products')
+                    $productQuery = DB::table('products')
                         ->where('id', $cartItem['product_id'])
-                        ->where('user_id', $userId)
-                        ->lockForUpdate()
-                        ->first();
+                        ->where('user_id', $userId);
+
+                    $product = $productQuery->lockForUpdate()->first();
 
                     if (!$product) {
                         throw ValidationException::withMessages([
@@ -135,32 +193,50 @@ class AddCreditController extends Controller
                         ]);
                     }
 
-                    $quantity = (int) $cartItem['quantity'];
-                    $saleMode = $cartItem['sale_mode'];
+                    if (!$this->hasColumn('products', 'stock_quantity')) {
+                        throw new \RuntimeException(
+                            'The products table is missing the stock_quantity column.'
+                        );
+                    }
 
-                    $canSellByItem = (float) ($product->item_price ?? 0) > 0
-                        && (float) ($product->measurement_value ?? 0) > 0;
+                    $quantity = (int) $cartItem['quantity'];
+                    $saleMode = $cartItem['sale_mode'] ?? 'package';
+
+                    $measurementValue = (int) ($product->measurement_value ?? 1);
+
+                    $canSellByItem =
+                        (float) ($product->item_price ?? 0) > 0
+                        && $measurementValue > 0;
 
                     if ($saleMode === 'item' && !$canSellByItem) {
                         throw ValidationException::withMessages([
-                            'items' => $product->name . ' cannot be sold as a single item.',
+                            'items' => ($product->name ?? 'Product')
+                                . ' cannot be sold as a single item.',
                         ]);
                     }
 
                     $unitPrice = $saleMode === 'item'
                         ? (float) $product->item_price
-                        : (float) $product->unit_price;
+                        : (float) ($product->unit_price ?? 0);
 
-                    // A package consumes its measurement_value in stock.
+                    if ($unitPrice <= 0) {
+                        throw ValidationException::withMessages([
+                            'items' => ($product->name ?? 'Product')
+                                . ' has an invalid selling price.',
+                        ]);
+                    }
+
+                    // One package consumes its measurement value in stock.
                     $stockPerSale = $saleMode === 'item'
                         ? 1
-                        : max(1, (int) ($product->measurement_value ?? 1));
+                        : max(1, $measurementValue);
 
                     $stockToDeduct = $quantity * $stockPerSale;
 
                     if ((float) $product->stock_quantity < $stockToDeduct) {
                         throw ValidationException::withMessages([
-                            'items' => $product->name . ' does not have enough stock.',
+                            'items' => ($product->name ?? 'Product')
+                                . ' does not have enough stock.',
                         ]);
                     }
 
@@ -171,15 +247,20 @@ class AddCreditController extends Controller
                         'product' => $product,
                         'quantity' => $quantity,
                         'unit_price' => $unitPrice,
-                        'stock_to_deduct' => $stockToDeduct,
                     ];
 
+                    /*
+                     * DEDUCT STOCK
+                     */
                     DB::table('products')
                         ->where('id', $product->id)
                         ->where('user_id', $userId)
                         ->decrement('stock_quantity', $stockToDeduct);
                 }
 
+                /*
+                 * MANUAL CREDIT AMOUNT
+                 */
                 if (count($items) === 0) {
                     $totalAmount = (float) $validated['amount'];
                 }
@@ -190,39 +271,90 @@ class AddCreditController extends Controller
                     ]);
                 }
 
-                if ($creditLimit > 0 && ($currentBalance + $totalAmount) > $creditLimit) {
+                /*
+                 * CHECK CREDIT LIMIT
+                 */
+                if (
+                    $creditLimit > 0
+                    && ($currentBalance + $totalAmount) > $creditLimit
+                ) {
                     $remaining = max(0, $creditLimit - $currentBalance);
 
                     throw ValidationException::withMessages([
-                        'credit_limit' => 'This credit exceeds the debtor\'s limit. Remaining credit: ₱'
+                        'credit_limit' =>
+                            'This credit exceeds the debtor\'s limit. Remaining credit: ₱'
                             . number_format($remaining, 2),
                     ]);
                 }
 
+                /*
+                 * SAVE PRODUCT SALE
+                 */
                 if (count($items) > 0) {
-                    $saleId = DB::table('sales')->insertGetId([
+                    $saleData = [
                         'user_id' => $userId,
                         'debtor_id' => $debtor,
                         'sale_type' => 'credit',
                         'total_amount' => $totalAmount,
-                        'customer_name' => $debtorRecord->full_name,
+                        'customer_name' => $debtorRecord->full_name ?? null,
                         'created_at' => now(),
                         'updated_at' => now(),
-                    ]);
+                    ];
 
+                    $saleData = $this->existingColumns('sales', $saleData);
+
+                    foreach (
+                        ['user_id', 'debtor_id', 'total_amount']
+                        as $required
+                    ) {
+                        if (!array_key_exists($required, $saleData)) {
+                            throw new \RuntimeException(
+                                "The sales table is missing the required '{$required}' column."
+                            );
+                        }
+                    }
+
+                    $saleId = DB::table('sales')->insertGetId($saleData);
+
+                    /*
+                     * SAVE SALE ITEMS
+                     */
                     foreach ($saleItems as $saleItem) {
-                        DB::table('sale_items')->insert([
+                        $product = $saleItem['product'];
+
+                        $saleItemData = [
                             'sale_id' => $saleId,
-                            'product_id' => $saleItem['product']->id,
-                            'product_name' => $saleItem['product']->name,
+                            'product_id' => $product->id,
+                            'product_name' => $product->name ?? null,
                             'unit_price' => $saleItem['unit_price'],
                             'quantity' => $saleItem['quantity'],
                             'created_at' => now(),
                             'updated_at' => now(),
-                        ]);
+                        ];
+
+                        $saleItemData = $this->existingColumns(
+                            'sale_items',
+                            $saleItemData
+                        );
+
+                        foreach (
+                            ['sale_id', 'product_id', 'quantity']
+                            as $required
+                        ) {
+                            if (!array_key_exists($required, $saleItemData)) {
+                                throw new \RuntimeException(
+                                    "The sale_items table is missing the required '{$required}' column."
+                                );
+                            }
+                        }
+
+                        DB::table('sale_items')->insert($saleItemData);
                     }
 
-                    DB::table('transactions')->insert([
+                    /*
+                     * SAVE CREDIT TRANSACTION
+                     */
+                    $this->insertTransaction([
                         'user_id' => $userId,
                         'debtor_id' => $debtor,
                         'type' => 'credit',
@@ -232,11 +364,12 @@ class AddCreditController extends Controller
                             : 'Credit sale #' . $saleId,
                         'product_id' => null,
                         'quantity' => null,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                 } else {
-                    DB::table('transactions')->insert([
+                    /*
+                     * SAVE MANUAL CREDIT TRANSACTION
+                     */
+                    $this->insertTransaction([
                         'user_id' => $userId,
                         'debtor_id' => $debtor,
                         'type' => 'credit',
@@ -246,24 +379,26 @@ class AddCreditController extends Controller
                             : 'Manual credit entry',
                         'product_id' => null,
                         'quantity' => null,
-                        'created_at' => now(),
-                        'updated_at' => now(),
                     ]);
                 }
             });
 
-            return redirect()->route('debtors.show', $debtor)
+            return redirect()
+                ->route('debtors.show', $debtor)
                 ->with('success', 'Credit sale successfully added.');
 
         } catch (ValidationException $e) {
             throw $e;
+
         } catch (\Throwable $e) {
             report($e);
 
             return back()
                 ->withInput()
-                ->with('error', 'Unable to save the credit sale. Please check your stock and database columns.');
+                ->with(
+                    'error',
+                    'Unable to save the credit sale. Error: ' . $e->getMessage()
+                );
         }
     }
 }
-
