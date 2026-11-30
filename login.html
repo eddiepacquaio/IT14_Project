@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to your Track & Tally debtor account">
+    <title>Sign In | Track &amp; Tally</title>
+    <link rel="stylesheet" href="debtor.css">
+    <link rel="stylesheet" href="pages.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <section class="login-intro" aria-label="Track and Tally welcome">
+            <a class="login-brand" href="login.html"><span class="brand-mark">T</span>Track &amp; Tally</a>
+            <div class="intro-copy">
+                <span class="eyebrow">HELLO DEBTOR</span>
+                <h1>Stay on top of your balance.</h1>
+                <p>Check what you owe, follow upcoming payments, and keep your account activity in one simple place.</p>
+            </div>
+            <div class="intro-note"><span class="note-icon">✓</span><span>Clear account information, whenever you need it.</span></div>
+            <div class="decor decor-one"></div><div class="decor decor-two"></div>
+        </section>
+
+        <section class="login-form-area" aria-labelledby="login-title">
+            <a class="mobile-brand login-brand" href="login.html"><span class="brand-mark">T</span>Track &amp; Tally</a>
+            <div class="login-card">
+                <div class="login-heading">
+                    <span class="welcome-icon" aria-hidden="true">👋</span>
+                    <p class="eyebrow">WELCOME BACK</p>
+                    <h2 id="login-title">Sign in to your account</h2>
+                    <p class="login-subtitle">Enter your details below to continue.</p>
+                </div>
+                <form onsubmit="window.location.href='dashbord.html'; return false;">
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
+                    </div>
+                    <div class="field">
+                        <div class="label-row"><label for="password">Password</label><a href="#help">Forgot password?</a></div>
+                        <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    </div>
+                    <label class="remember-option"><input type="checkbox" name="remember"> <span>Remember me</span></label>
+                    <button class="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="login-help" id="help">Need help accessing your account? <a href="notifications.html">Contact the store</a>.</p>
+                <p class="account-prompt">New to Track &amp; Tally? <a href="register.html">Create an account</a></p>
+                <div class="demo-note"><span aria-hidden="true">ℹ</span><p>This is a visual demo. Sign in opens the sample dashboard; it does not verify an account.</p></div>
+            </div>
+            <footer class="login-footer">© 2026 Track &amp; Tally <span>·</span> Debtor Portal</footer>
+        </section>
+    </main>
+</body>
+</html>
