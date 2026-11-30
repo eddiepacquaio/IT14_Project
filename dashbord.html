@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track & Tally Debtor Dashboard">
+
+    <title>Debtor Dashboard | Track & Tally</title>
+
+    <link rel="stylesheet" href="debtor.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo-container">
+                <h2>Track & Tally</h2>
+            </div>
+
+            <nav class="menu" aria-label="Main navigation">
+
+                <div class="menu-group">
+                    <p class="menu-label">MAIN MENU</p>
+
+                    <a href="dashbord.html" class="menu-link active" aria-current="page">
+                        <span class="menu-icon">⌂</span>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="debts.html" class="menu-link">
+                        <span class="menu-icon">₱</span>
+                        <span>My Debts</span>
+                    </a>
+
+                    <a href="transactions.html" class="menu-link">
+                        <span class="menu-icon">↔</span>
+                        <span>Transactions</span>
+                    </a>
+
+                    <a href="payments.html" class="menu-link">
+                        <span class="menu-icon">▤</span>
+                        <span>Payment History</span>
+                    </a>
+
+                    <a href="notifications.html" class="menu-link">
+                        <span class="menu-icon">♧</span>
+                        <span>Notifications</span>
+                    </a>
+                </div>
+
+                <div class="menu-group">
+                    <p class="menu-label">ACCOUNT</p>
+
+                    <a href="profile.html" class="menu-link">
+                        <span class="menu-icon">◉</span>
+                        <span>My Profile</span>
+                    </a>
+
+                    <a href="settings.html" class="menu-link">
+                        <span class="menu-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+
+                    <a href="logout.html" class="menu-link logout-link">
+                        <span class="menu-icon">⇥</span>
+                        <span>Logout</span>
+                    </a>
+                </div>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Track & Tally</p>
+                <span>Debtor Portal</span>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="page-heading">
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your debtor account!</p>
+                </div>
+
+                <div class="user-profile">
+                    <a href="notifications.html" class="profile-avatar">🔔</a>
+
+                    <div class="profile-details">
+                        <strong>Juan Dela Cruz</strong>
+                        <small>Customer</small>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- DASHBOARD CONTENT -->
+            <div class="dashboard-content">
+
+                <!-- FINANCIAL SUMMARY -->
+                <section class="summary-cards">
+
+                    <article class="card balance">
+                        <small>Total Outstanding Balance</small>
+                        <h2>₱850.00</h2>
+                        <p>Your current unpaid balance</p>
+                    </article>
+
+                    <article class="card">
+                        <small>Total Borrowed</small>
+                        <h2>₱2,000.00</h2>
+                        <p>Total amount borrowed</p>
+                    </article>
+
+                    <article class="card paid">
+                        <small>Total Paid</small>
+                        <h2>₱1,150.00</h2>
+                        <p>Total payments made</p>
+                    </article>
+
+                </section>
+
+                <!-- STATISTICS -->
+                <section class="statistics">
+
+                    <article class="stat-card">
+                        <span class="stat-icon">▤</span>
+                        <div>
+                            <h2>8</h2>
+                            <p>Transactions</p>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-icon">▣</span>
+                        <div>
+                            <h2>2</h2>
+                            <p>Upcoming Dues</p>
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- UPCOMING PAYMENT -->
+                <section class="upcoming-payment">
+
+                    <div class="payment-details">
+                        <span>▦ Upcoming Payment</span>
+                        <h2>₱500.00</h2>
+                        <p>Due December 5, 2026</p>
+
+                        <a href="schedule.html" class="schedule-button">
+                            View Schedule →
+                        </a>
+                    </div>
+
+                    <div class="store-illustration">🏪</div>
+
+                </section>
+
+                <!-- RECENT ACTIVITIES -->
+                <section class="recent-activities">
+
+                    <div class="section-header">
+                        <h3>Recent Activities</h3>
+                        <a href="transactions.html">View All →</a>
+                    </div>
+
+                    <article class="activity">
+                        <span>🛒</span>
+                        <p>Borrowed products</p>
+                        <small>Nov 28, 2026</small>
+                        <strong class="positive">+₱300.00</strong>
+                    </article>
+
+                    <article class="activity">
+                        <span>💳</span>
+                        <p>Payment received</p>
+                        <small>Nov 25, 2026</small>
+                        <strong class="negative">-₱500.00</strong>
+                    </article>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
