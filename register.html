@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your Track & Tally debtor account">
+    <title>Create Account | Track &amp; Tally</title>
+    <link rel="stylesheet" href="debtor.css">
+    <link rel="stylesheet" href="pages.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body class="login-page">
+    <main class="login-shell register-shell">
+        <section class="login-intro" aria-label="Track and Tally welcome">
+            <a class="login-brand" href="login.html"><span class="brand-mark">T</span>Track &amp; Tally</a>
+            <div class="intro-copy">
+                <span class="eyebrow">A SIMPLER WAY TO KEEP TRACK</span>
+                <h1>Your account details, all together.</h1>
+                <p>Create an account to keep your balance, payment dates, and account activity close at hand.</p>
+            </div>
+            <div class="intro-note"><span class="note-icon">✓</span><span>Get a clear view of your account in one place.</span></div>
+            <div class="decor decor-one"></div><div class="decor decor-two"></div>
+        </section>
+
+        <section class="login-form-area register-form-area" aria-labelledby="register-title">
+            <a class="mobile-brand login-brand" href="login.html"><span class="brand-mark">T</span>Track &amp; Tally</a>
+            <div class="login-card register-card">
+                <div class="login-heading">
+                    <span class="welcome-icon" aria-hidden="true">✨</span>
+                    <p class="eyebrow">GET STARTED</p>
+                    <h2 id="register-title">Create your account</h2>
+                    <p class="login-subtitle">Enter your details to set up your profile.</p>
+                </div>
+                <form onsubmit="window.location.href='dashbord.html'; return false;">
+                    <div class="field">
+                        <label for="full-name">Full name</label>
+                        <input id="full-name" name="name" type="text" placeholder="Your full name" autocomplete="name" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Phone No.</label>
+                        <input id="email" name="email" type="tel" placeholder="Your phone number" autocomplete="tel" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Create a password</label>
+                        <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <label class="remember-option terms-option"><input type="checkbox" name="terms" required> <span>I agree to the <a href="#terms">account terms</a>.</span></label>
+                    <button class="login-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="account-prompt">Already have an account? <a href="login.html">Sign in</a></p>
+          
+        </section>
+    </main>
+</body>
+</html>
