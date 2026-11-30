@@ -17,10 +17,24 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ReportsController;
 use App\Http\Controllers\ReceiptScannerController;
+use App\Http\Controllers\DebtorAuthController;
+use App\Http\Controllers\DebtorDebtsController;
+use App\Http\Controllers\DebtorTransactionsController;
+use App\Http\Controllers\DebtorPaymentHistoryController;
 
 /*
 |--------------------------------------------------------------------------
-| Authentication Routes
+| Home / Account Selection
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return view('home');
+})->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Store Owner Authentication Routes
 |--------------------------------------------------------------------------
 */
 
@@ -41,17 +55,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
 
 /*
 |--------------------------------------------------------------------------
-| Default Route
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/', function () {
-    return redirect()->route('login');
-});
-
-/*
-|--------------------------------------------------------------------------
-| Dashboard Routes
+| Store Owner Dashboard Routes
 |--------------------------------------------------------------------------
 */
 
@@ -60,7 +64,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 /*
 |--------------------------------------------------------------------------
-| Profile Routes
+| Store Owner Profile Routes
 |--------------------------------------------------------------------------
 */
 
@@ -75,7 +79,7 @@ Route::post('/profile/password', [ProfileController::class, 'updatePassword'])
 
 /*
 |--------------------------------------------------------------------------
-| Debtor Routes
+| Debtor Management Routes (Store Owner)
 |--------------------------------------------------------------------------
 */
 
@@ -128,7 +132,7 @@ Route::post('/debtors/{debtor}/add-credit', [AddCreditController::class, 'store'
 
 /*
 |--------------------------------------------------------------------------
-| Debtor Payment Routes
+| Debtor Payment Routes (Store Owner)
 |--------------------------------------------------------------------------
 */
 
@@ -167,12 +171,6 @@ Route::delete('/inventory/{id}', [InventoryController::class, 'destroy'])
     ->whereNumber('id')
     ->name('inventory.destroy');
 
-/*
-|--------------------------------------------------------------------------
-| Inventory Compatibility Route
-|--------------------------------------------------------------------------
-*/
-
 Route::get('/inventory/{id}', function ($id) {
     return redirect()->route('inventory.edit', ['id' => $id]);
 })
@@ -188,16 +186,6 @@ Route::get('/inventory/{id}', function ($id) {
 Route::get('/sell', [SellController::class, 'index'])
     ->name('sell.index');
 
-/*
-|--------------------------------------------------------------------------
-| Inline Shopping Cart Routes
-|--------------------------------------------------------------------------
-| The cart is displayed below the products on /sell.
-| Add, increase, decrease, and remove products without opening
-| a separate shopping cart page.
-|--------------------------------------------------------------------------
-*/
-
 Route::post('/sell/cart/add/{id}', [SellCartController::class, 'add'])
     ->whereNumber('id')
     ->name('sell.cart.add');
@@ -212,15 +200,6 @@ Route::delete('/sell/cart/remove/{id}', [SellCartController::class, 'remove'])
 
 Route::delete('/sell/cart/clear', [SellCartController::class, 'clear'])
     ->name('sell.cart.clear');
-
-/*
-|--------------------------------------------------------------------------
-| Legacy Cart Route
-|--------------------------------------------------------------------------
-| Kept for compatibility with existing code.
-| Do not use this route as the View Cart button on the Sell page.
-|--------------------------------------------------------------------------
-*/
 
 Route::get('/sell/cart', [SellCartController::class, 'index'])
     ->name('sell.cart');
@@ -275,3 +254,103 @@ Route::post('/receipt-scanner/scan', [ReceiptScannerController::class, 'scan'])
 
 Route::post('/receipt-scanner/import', [ReceiptScannerController::class, 'import'])
     ->name('receipt.import');
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal Authentication Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/login', [DebtorAuthController::class, 'showLogin'])
+    ->name('debtor.login');
+
+Route::post('/debtor/login', [DebtorAuthController::class, 'login'])
+    ->name('debtor.login.submit');
+
+Route::post('/debtor/logout', [DebtorAuthController::class, 'logout'])
+    ->name('debtor.logout');
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal Dashboard
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/dashboard', [DebtorAuthController::class, 'dashboard'])
+    ->name('debtor.dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal My Debts
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/debts', [DebtorDebtsController::class, 'index'])
+    ->name('debtor.debts');
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal Transactions
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/transactions', [DebtorTransactionsController::class, 'index'])
+    ->name('debtor.transactions');
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal Payment History
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/payment-history', [DebtorPaymentHistoryController::class, 'index'])
+    ->name('debtor.payment-history');
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal Notifications
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/notifications', function () {
+    return view('debtor.notifications');
+})->name('debtor.notifications');
+
+
+/*
+|--------------------------------------------------------------------------
+| Debtor Portal Profile
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/debtor/profile', function () {
+    return view('debtor.profile');
+})->name('debtor.profile');
+
+Route::put('/debtor/profile', function (
+    \Illuminate\Http\Request $request
+) {
+    $validated = $request->validate([
+        'full_name' => ['required', 'string', 'max:255'],
+        'contact_number' => ['nullable', 'string', 'max:30'],
+    ]);
+
+    session([
+        'debtor_name' => $validated['full_name'],
+        'debtor_contact' => $validated['contact_number'] ?? '',
+    ]);
+
+    return redirect()
+        ->route('debtor.profile')
+        ->with('success', 'Profile updated successfully!');
+})->name('debtor.profile.update');
+
+
+
+use App\Http\Controllers\DebtorProfileController;
+
+Route::get('/debtor/profile', [DebtorProfileController::class, 'index'])
+    ->name('debtor.profile');
+
+Route::put('/debtor/profile/password', [DebtorProfileController::class, 'updatePassword'])
+    ->name('debtor.profile.password');

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 
 
+namespace App\Http\Controllers;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -14,12 +16,75 @@ class SellCartController extends Controller
         return session('user_id');
     }
 
+    /**
+     * Compute cart totals.
+     */
+    private function totals(array $cart): array
+    {
+        $total = 0;
+        $quantity = 0;
+
+        foreach ($cart as $item) {
+            $q = (float) ($item['quantity'] ?? 0);
+            $total += (float) ($item['price'] ?? 0) * $q;
+            $quantity += $q;
+        }
+
+        return [
+            'total'        => $total,
+            'cartQuantity' => $quantity,
+            'cartCount'    => count($cart),
+        ];
+    }
+
+    /**
+     * Error response: JSON for fetch/AJAX requests, redirect for normal requests.
+     */
+    private function fail(Request $request, string $message, int $status = 422)
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], $status);
+        }
+
+        return redirect()->route('sell.index')->with('error', $message);
+    }
+
+    /**
+     * Success response: JSON for fetch/AJAX requests, redirect for normal requests.
+     */
+    private function done(Request $request, string $message, array $cart, array $extra = [])
+    {
+        if ($request->expectsJson()) {
+            return response()->json(array_merge([
+                'success' => true,
+                'message' => $message,
+            ], $this->totals($cart), $extra));
+        }
+
+        return redirect()->route('sell.index')->with('success', $message);
+    }
+
+    private function unauthenticated(Request $request)
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please log in first.',
+            ], 401);
+        }
+
+        return redirect('/login')->with('error', 'Please log in first.');
+    }
+
     public function add(Request $request, $id)
     {
         $userId = $this->getUserId();
 
         if (!$userId) {
-            return redirect('/login')->with('error', 'Please log in first.');
+            return $this->unauthenticated($request);
         }
 
         $product = DB::table('products')
@@ -28,16 +93,14 @@ class SellCartController extends Controller
             ->first();
 
         if (!$product) {
-            return redirect()->route('sell.index')
-                ->with('error', 'Product not found.');
+            return $this->fail($request, 'Product not found.', 404);
         }
 
         $quantity = max(1, (float) $request->input('quantity', 1));
         $stock = (float) $product->stock_quantity;
 
         if ($stock <= 0) {
-            return redirect()->route('sell.index')
-                ->with('error', 'This product is out of stock.');
+            return $this->fail($request, 'This product is out of stock.');
         }
 
         $cart = session()->get('sell_cart', []);
@@ -49,23 +112,23 @@ class SellCartController extends Controller
         $newQuantity = $currentQuantity + $quantity;
 
         if ($newQuantity > $stock) {
-            return redirect()->route('sell.index')
-                ->with('error', 'Not enough stock available for ' . $product->name . '.');
+            return $this->fail($request, 'Not enough stock available for ' . $product->name . '.');
         }
 
         $cart[$id] = [
             'product_id' => $product->id,
-            'name' => $product->name,
-            'price' => (float) $product->item_price,
-            'quantity' => $newQuantity,
-            'unit' => $product->unit ?? 'Piece',
-            'mode' => 'item',
+            'name'       => $product->name,
+            'price'      => (float) $product->item_price,
+            'quantity'   => $newQuantity,
+            'unit'       => $product->unit ?? 'Piece',
+            'mode'       => 'item',
         ];
 
         session()->put('sell_cart', $cart);
 
-        return redirect()->route('sell.index')
-            ->with('success', $product->name . ' added to cart.');
+        return $this->done($request, $product->name . ' added to cart.', $cart, [
+            'quantity' => $newQuantity,
+        ]);
     }
 
     public function update(Request $request, $id)
@@ -73,7 +136,7 @@ class SellCartController extends Controller
         $userId = $this->getUserId();
 
         if (!$userId) {
-            return redirect('/login')->with('error', 'Please log in first.');
+            return $this->unauthenticated($request);
         }
 
         $request->validate([
@@ -83,8 +146,7 @@ class SellCartController extends Controller
         $cart = session()->get('sell_cart', []);
 
         if (!isset($cart[$id])) {
-            return redirect()->route('sell.index')
-                ->with('error', 'Product is not in your cart.');
+            return $this->fail($request, 'Product is not in your cart.', 404);
         }
 
         $product = DB::table('products')
@@ -96,16 +158,17 @@ class SellCartController extends Controller
             unset($cart[$id]);
             session()->put('sell_cart', $cart);
 
-            return redirect()->route('sell.index')
-                ->with('error', 'Product not found. It was removed from your cart.');
+            return $this->fail($request, 'Product not found. It was removed from your cart.', 404);
         }
 
         $quantity = (float) $request->input('quantity');
         $stock = (float) $product->stock_quantity;
 
         if ($quantity > $stock) {
-            return redirect()->route('sell.index')
-                ->with('error', 'Only ' . number_format($stock, 2) . ' ' . ($product->unit ?? 'Piece') . ' available for ' . $product->name . '.');
+            return $this->fail(
+                $request,
+                'Only ' . rtrim(rtrim(number_format($stock, 2, '.', ''), '0'), '.') . ' ' . ($product->unit ?? 'Piece') . ' available for ' . $product->name . '.'
+            );
         }
 
         $cart[$id]['quantity'] = $quantity;
@@ -115,11 +178,12 @@ class SellCartController extends Controller
 
         session()->put('sell_cart', $cart);
 
-        return redirect()->route('sell.index')
-            ->with('success', 'Cart quantity updated.');
+        return $this->done($request, 'Cart quantity updated.', $cart, [
+            'quantity' => $quantity,
+        ]);
     }
 
-    public function remove($id)
+    public function remove(Request $request, $id)
     {
         $cart = session()->get('sell_cart', []);
 
@@ -127,16 +191,16 @@ class SellCartController extends Controller
 
         session()->put('sell_cart', $cart);
 
-        return redirect()->route('sell.index')
-            ->with('success', 'Product removed from cart.');
+        return $this->done($request, 'Product removed from cart.', $cart, [
+            'quantity' => 0,
+        ]);
     }
 
-    public function clear()
+    public function clear(Request $request)
     {
         session()->forget('sell_cart');
 
-        return redirect()->route('sell.index')
-            ->with('success', 'Cart cleared successfully.');
+        return $this->done($request, 'Cart cleared successfully.', []);
     }
 
     // Legacy route compatibility.

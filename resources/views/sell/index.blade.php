@@ -46,6 +46,10 @@
             font-family: inherit;
         }
 
+        .is-hidden {
+            display: none !important;
+        }
+
         .app {
             display: flex;
             min-height: 100vh;
@@ -442,13 +446,12 @@
             background: #fff;
             border: 1px solid #f0d28a;
             border-radius: 15px;
-            transition: .2s;
+            transition: border-color .2s, box-shadow .2s;
         }
 
         .product-row:hover {
             border-color: var(--gold);
             box-shadow: 0 3px 12px rgba(0,0,0,.04);
-            transform: translateY(-1px);
         }
 
         .product-icon {
@@ -504,11 +507,6 @@
             box-shadow: 0 2px 6px rgba(0,0,0,.03);
         }
 
-        .quantity-control form {
-            display: flex;
-            margin: 0;
-        }
-
         .quantity-btn {
             width: 29px;
             height: 29px;
@@ -522,12 +520,17 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: .2s;
+            transition: background .15s, border-color .15s;
+            user-select: none;
         }
 
         .quantity-btn:hover:not(:disabled) {
             background: #fff5d9;
             border-color: var(--gold);
+        }
+
+        .quantity-btn:active:not(:disabled) {
+            transform: scale(.92);
         }
 
         .quantity-btn:disabled {
@@ -536,12 +539,30 @@
             background: #f5f5f5;
         }
 
-        .quantity-number {
-            width: 27px;
+        /* TYPEABLE QUANTITY INPUT */
+
+        .quantity-input {
+            width: 50px;
+            height: 29px;
+            border: 1px solid transparent;
+            background: transparent;
+            border-radius: 8px;
             text-align: center;
             font-size: 12px;
             font-weight: 900;
             color: var(--navy);
+            outline: none;
+            transition: border-color .15s, background .15s, box-shadow .15s;
+        }
+
+        .quantity-input:hover {
+            background: #fbfaf5;
+        }
+
+        .quantity-input:focus {
+            background: white;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(217,169,40,.13);
         }
 
         /* REMOVE PRODUCT BUTTON */
@@ -585,6 +606,7 @@
             background: #e7e7e3;
             color: #999;
             cursor: not-allowed;
+            transform: none;
         }
 
         /* EMPTY PRODUCT STATE */
@@ -695,10 +717,6 @@
             z-index: 1;
         }
 
-        .cart-bottom-actions form {
-            margin: 0;
-        }
-
         .clear-cart-button {
             display: inline-flex;
             align-items: center;
@@ -727,6 +745,8 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
+            border: none;
+            cursor: pointer;
             background: var(--navy-dark);
             color: white;
             padding: 14px 21px;
@@ -872,6 +892,10 @@
                 gap: 2px;
             }
 
+            .quantity-input {
+                width: 42px;
+            }
+
             .cart-bottom {
                 align-items: stretch;
                 flex-direction: column;
@@ -892,13 +916,9 @@
                 width: 100%;
             }
 
-            .cart-bottom-actions form,
-            .checkout-button {
+            .cart-bottom-actions .clear-cart-button,
+            .cart-bottom-actions .checkout-button {
                 flex: 1;
-            }
-
-            .clear-cart-button,
-            .checkout-button {
                 width: 100%;
                 min-height: 44px;
             }
@@ -920,8 +940,9 @@
                 height: 26px;
             }
 
-            .quantity-number {
-                width: 22px;
+            .quantity-input {
+                width: 36px;
+                height: 26px;
             }
 
             .cart-summary {
@@ -940,8 +961,8 @@
                 flex-direction: column;
             }
 
-            .cart-bottom-actions form,
-            .checkout-button {
+            .cart-bottom-actions .clear-cart-button,
+            .cart-bottom-actions .checkout-button {
                 width: 100%;
             }
         }
@@ -1087,6 +1108,9 @@
             </div>
         @endif
 
+        <!-- LIVE MESSAGE (filled by JavaScript) -->
+        <div id="liveAlert"></div>
+
         <!-- SUMMARY DATA -->
         @php
             $productCount = $products->count();
@@ -1185,7 +1209,7 @@
 
                 <div class="section-title">
                     <h2>Product List</h2>
-                    <p>Choose a product to add to your sale.</p>
+                    <p>Choose a product to add to your sale. You can also type the quantity directly.</p>
                 </div>
 
                 <div class="search-box">
@@ -1213,10 +1237,21 @@
                         $cartItemQuantity = $cartItem
                             ? (float) $cartItem['quantity']
                             : 0;
+
+                        $cartItemQuantityText = rtrim(rtrim(number_format($cartItemQuantity, 2, '.', ''), '0'), '.');
                     @endphp
 
                     <div
                         class="product-row"
+                        data-id="{{ $product->id }}"
+                        data-name="{{ $product->name }}"
+                        data-price="{{ (float) $product->item_price }}"
+                        data-stock="{{ $stock }}"
+                        data-qty="{{ $cartItemQuantity }}"
+                        data-server-qty="{{ $cartItemQuantity }}"
+                        data-add-url="{{ route('sell.cart.add', $product->id) }}"
+                        data-update-url="{{ route('sell.cart.update', $product->id) }}"
+                        data-remove-url="{{ route('sell.cart.remove', $product->id) }}"
                         data-search="{{ strtolower($product->name . ' ' . ($product->category ?? '')) }}"
                     >
 
@@ -1229,10 +1264,7 @@
                         <div class="product-info">
 
                             <div class="product-name">
-                                @if($cartItem)
-                                    {{ number_format($cartItemQuantity, 0) }}
-                                @endif
-                                {{ $product->name }}
+                                <span class="name-qty">{{ $cartItem ? $cartItemQuantityText . ' ' : '' }}</span>{{ $product->name }}
                             </div>
 
                             <div class="product-price-inline">
@@ -1245,110 +1277,59 @@
                         <!-- PRODUCT ACTIONS -->
                         <div class="add-form">
 
-                            @if($cartItem)
+                            <!-- ADD BUTTON (shown when product is not in the cart) -->
+                            <button
+                                type="button"
+                                class="add-button js-add {{ $cartItem ? 'is-hidden' : '' }}"
+                                {{ $stock <= 0 ? 'disabled' : '' }}
+                            >
+                                @if($stock <= 0)
+                                    Unavailable
+                                @else
+                                    <i class="fa-solid fa-plus"></i>
+                                    Add
+                                @endif
+                            </button>
 
-                                <!-- QUANTITY CONTROL -->
-                                <div class="quantity-control">
+                            <!-- QUANTITY CONTROL (shown when product is in the cart) -->
+                            <div class="quantity-control js-qty-wrap {{ $cartItem ? '' : 'is-hidden' }}">
 
-                                    <!-- DECREASE -->
-                                    <form
-                                        action="{{ route('sell.cart.update', $product->id) }}"
-                                        method="POST"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <input
-                                            type="hidden"
-                                            name="quantity"
-                                            value="{{ max(1, $cartItemQuantity - 1) }}"
-                                        >
-
-                                        <button
-                                            type="submit"
-                                            class="quantity-btn"
-                                            title="Decrease quantity"
-                                            {{ $cartItemQuantity <= 1 ? 'disabled' : '' }}
-                                        >
-                                            −
-                                        </button>
-                                    </form>
-
-                                    <span class="quantity-number">
-                                        {{ number_format($cartItemQuantity, 0) }}
-                                    </span>
-
-                                    <!-- INCREASE -->
-                                    <form
-                                        action="{{ route('sell.cart.update', $product->id) }}"
-                                        method="POST"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <input
-                                            type="hidden"
-                                            name="quantity"
-                                            value="{{ $cartItemQuantity + 1 }}"
-                                        >
-
-                                        <button
-                                            type="submit"
-                                            class="quantity-btn"
-                                            title="Increase quantity"
-                                            {{ $cartItemQuantity >= $stock ? 'disabled' : '' }}
-                                        >
-                                            +
-                                        </button>
-                                    </form>
-
-                                </div>
-
-                                <!-- REMOVE PRODUCT -->
-                                <form
-                                    action="{{ route('sell.cart.remove', $product->id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Remove this product from the sale?')"
+                                <button
+                                    type="button"
+                                    class="quantity-btn js-minus"
+                                    title="Decrease quantity"
                                 >
-                                    @csrf
-                                    @method('DELETE')
+                                    −
+                                </button>
 
-                                    <button
-                                        type="submit"
-                                        class="remove-product-button"
-                                        title="Remove product"
-                                    >
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                </form>
-
-                            @else
-
-                                <!-- ADD TO CART -->
-                                <form
-                                    action="{{ route('sell.cart.add', $product->id) }}"
-                                    method="POST"
+                                <input
+                                    type="text"
+                                    inputmode="decimal"
+                                    autocomplete="off"
+                                    class="quantity-input js-qty-input"
+                                    value="{{ $cartItemQuantityText }}"
+                                    aria-label="Quantity for {{ $product->name }}"
+                                    title="Type a quantity then press Enter"
                                 >
-                                    @csrf
 
-                                    <input type="hidden" name="quantity" value="1">
-                                    <input type="hidden" name="mode" value="item">
+                                <button
+                                    type="button"
+                                    class="quantity-btn js-plus"
+                                    title="Increase quantity"
+                                >
+                                    +
+                                </button>
 
-                                    <button
-                                        type="submit"
-                                        class="add-button"
-                                        {{ $stock <= 0 ? 'disabled' : '' }}
-                                    >
-                                        @if($stock <= 0)
-                                            Unavailable
-                                        @else
-                                            <i class="fa-solid fa-plus"></i>
-                                            Add
-                                        @endif
-                                    </button>
-                                </form>
+                            </div>
 
-                            @endif
+                            <!-- REMOVE PRODUCT -->
+                            <button
+                                type="button"
+                                class="remove-product-button js-remove {{ $cartItem ? '' : 'is-hidden' }}"
+                                title="Remove product"
+                            >
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
 
                         </div>
 
@@ -1388,70 +1369,57 @@
         <!-- CART TOTAL SUMMARY ONLY -->
         <section class="cart-section" id="cart-section">
 
-            @if(count($cart) > 0)
+            <div class="cart-bottom {{ count($cart) > 0 ? '' : 'is-hidden' }}" id="cartBottom">
 
-                <div class="cart-bottom">
+                <!-- TOTALS -->
+                <div class="cart-summary">
 
-                    <!-- TOTALS -->
-                    <div class="cart-summary">
+                    <div class="cart-summary-item">
 
-                        <div class="cart-summary-item">
-
-                            <div class="cart-total-label">
-                                <i class="fa-solid fa-boxes-stacked"></i>
-                                TOTAL QUANTITY
-                            </div>
-
-                            <div class="cart-total-value">
-                                {{ number_format($cartQuantity, 0) }}
-                            </div>
-
+                        <div class="cart-total-label">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            TOTAL QUANTITY
                         </div>
 
-                        <div class="cart-summary-item">
-
-                            <div class="cart-total-label">
-                                <i class="fa-solid fa-peso-sign"></i>
-                                TOTAL AMOUNT
-                            </div>
-
-                            <div class="cart-total-value">
-                                ₱{{ number_format((float) $total, 2) }}
-                            </div>
-
+                        <div class="cart-total-value" id="cartQtyValue">
+                            {{ number_format($cartQuantity, 0) }}
                         </div>
 
                     </div>
 
-                    <!-- CART ACTION BUTTONS -->
-                    <div class="cart-bottom-actions">
+                    <div class="cart-summary-item">
 
-                        <!-- CLEAR CART -->
-                        <form
-                            action="{{ route('sell.cart.clear') }}"
-                            method="POST"
-                            onsubmit="return confirm('Are you sure you want to clear the cart?')"
-                        >
-                            @csrf
-                            @method('DELETE')
+                        <div class="cart-total-label">
+                            <i class="fa-solid fa-peso-sign"></i>
+                            TOTAL AMOUNT
+                        </div>
 
-                            <button type="submit" class="clear-cart-button">
-                                <i class="fa-solid fa-trash"></i>
-                                Clear Cart
-                            </button>
-                        </form>
-
-                        <!-- CHECKOUT (opens modal) -->
-                        <button type="button" class="checkout-button" id="openCheckoutModal">
-                            Proceed to Checkout
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
+                        <div class="cart-total-value" id="cartTotalValue">
+                            ₱{{ number_format((float) $total, 2) }}
+                        </div>
 
                     </div>
 
                 </div>
 
-            @endif
+                <!-- CART ACTION BUTTONS -->
+                <div class="cart-bottom-actions">
+
+                    <!-- CLEAR CART -->
+                    <button type="button" class="clear-cart-button" id="clearCartButton">
+                        <i class="fa-solid fa-trash"></i>
+                        Clear Cart
+                    </button>
+
+                    <!-- CHECKOUT (opens modal) -->
+                    <button type="button" class="checkout-button" id="openCheckoutModal">
+                        Proceed to Checkout
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </div>
+
+            </div>
 
         </section>
 
@@ -1470,7 +1438,9 @@
 @endif
 
 <script>
+    // ============================================================
     // MOBILE SIDEBAR
+    // ============================================================
     const sidebar = document.getElementById('sidebar');
     const menuButton = document.getElementById('mobileMenuButton');
     const overlay = document.getElementById('sidebarOverlay');
@@ -1487,7 +1457,9 @@
 
     overlay.addEventListener('click', closeSidebar);
 
+    // ============================================================
     // PRODUCT SEARCH
+    // ============================================================
     const searchInput = document.getElementById('productSearch');
     const productRows = document.querySelectorAll('.product-row');
     const noResults = document.getElementById('noResults');
@@ -1514,6 +1486,407 @@
     }
 
     searchInput.addEventListener('input', searchProducts);
+
+    // ============================================================
+    // FAST CART (no page reload)
+    // ============================================================
+    (function () {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const clearUrl = @json(route('sell.cart.clear'));
+
+        const cartBottom = document.getElementById('cartBottom');
+        const cartQtyValue = document.getElementById('cartQtyValue');
+        const cartTotalValue = document.getElementById('cartTotalValue');
+        const liveAlert = document.getElementById('liveAlert');
+        const checkoutButton = document.getElementById('openCheckoutModal');
+        const clearButton = document.getElementById('clearCartButton');
+
+        // The checkout modal is rendered by the server, so if the cart
+        // changed here (or the cart was empty at page load) we reload
+        // the page once when the user presses "Proceed to Checkout".
+        let needsReload = @json(count($cart) === 0);
+
+        const pesoFormat = new Intl.NumberFormat('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        const DEBOUNCE_MS = 350;
+        let alertTimer = null;
+
+        // ---------- helpers ----------
+
+        function fmtQty(n) {
+            n = Number(n) || 0;
+            return String(parseFloat(n.toFixed(2)));
+        }
+
+        function showAlert(type, message) {
+            clearTimeout(alertTimer);
+
+            liveAlert.innerHTML = '';
+
+            const box = document.createElement('div');
+            box.className = 'alert ' + (type === 'error' ? 'alert-error' : 'alert-success');
+            box.textContent = message;
+            liveAlert.appendChild(box);
+
+            alertTimer = setTimeout(function () {
+                liveAlert.innerHTML = '';
+            }, 2800);
+        }
+
+        async function api(url, method, body) {
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: body ? JSON.stringify(body) : undefined,
+                credentials: 'same-origin'
+            });
+
+            // Session / CSRF expired
+            if (response.status === 401 || response.status === 419) {
+                window.location.reload();
+                throw new Error('Session expired. Reloading...');
+            }
+
+            let data = {};
+
+            try {
+                data = await response.json();
+            } catch (e) {
+                data = {};
+            }
+
+            if (!response.ok) {
+                let message = data.message || 'Something went wrong. Please try again.';
+
+                if (data.errors) {
+                    const first = Object.values(data.errors)[0];
+                    if (first && first[0]) {
+                        message = first[0];
+                    }
+                }
+
+                throw new Error(message);
+            }
+
+            return data;
+        }
+
+        // ---------- rendering ----------
+
+        function renderRow(row) {
+            const qty = parseFloat(row.dataset.qty) || 0;
+            const stock = parseFloat(row.dataset.stock) || 0;
+
+            const addBtn = row.querySelector('.js-add');
+            const qtyWrap = row.querySelector('.js-qty-wrap');
+            const removeBtn = row.querySelector('.js-remove');
+            const input = row.querySelector('.js-qty-input');
+            const minusBtn = row.querySelector('.js-minus');
+            const plusBtn = row.querySelector('.js-plus');
+            const nameQty = row.querySelector('.name-qty');
+
+            const inCart = qty > 0;
+
+            addBtn.classList.toggle('is-hidden', inCart);
+            qtyWrap.classList.toggle('is-hidden', !inCart);
+            removeBtn.classList.toggle('is-hidden', !inCart);
+
+            if (document.activeElement !== input) {
+                input.value = inCart ? fmtQty(qty) : '';
+            }
+
+            nameQty.textContent = inCart ? fmtQty(qty) + ' ' : '';
+
+            minusBtn.disabled = qty <= 1;
+            plusBtn.disabled = qty >= stock;
+        }
+
+        function renderSummary(serverTotals) {
+            let totalQty = 0;
+            let totalAmount = 0;
+            let count = 0;
+
+            productRows.forEach(function (row) {
+                const qty = parseFloat(row.dataset.qty) || 0;
+                const price = parseFloat(row.dataset.price) || 0;
+
+                if (qty > 0) {
+                    count++;
+                    totalQty += qty;
+                    totalAmount += qty * price;
+                }
+            });
+
+            if (serverTotals && typeof serverTotals.total !== 'undefined') {
+                totalQty = parseFloat(serverTotals.cartQuantity) || 0;
+                totalAmount = parseFloat(serverTotals.total) || 0;
+                count = parseInt(serverTotals.cartCount, 10) || 0;
+            }
+
+            cartQtyValue.textContent = Math.round(totalQty).toLocaleString('en-US');
+            cartTotalValue.textContent = '₱' + pesoFormat.format(totalAmount);
+            cartBottom.classList.toggle('is-hidden', count === 0);
+        }
+
+        function render(row) {
+            renderRow(row);
+            renderSummary();
+        }
+
+        // ---------- cart actions ----------
+
+        // Change quantity (from + / - / typing)
+        function setQty(row, requested, immediate) {
+            const stock = parseFloat(row.dataset.stock) || 0;
+            const current = parseFloat(row.dataset.qty) || 0;
+            const unit = ' available';
+
+            let qty = parseFloat(requested);
+
+            if (isNaN(qty) || qty < 1) {
+                showAlert('error', 'Minimum quantity is 1. Use the trash button to remove the product.');
+                renderRow(row);
+                return;
+            }
+
+            if (qty > stock) {
+                qty = stock;
+                showAlert('error', 'Only ' + fmtQty(stock) + unit + ' for ' + row.dataset.name + '.');
+            }
+
+            if (qty === current) {
+                renderRow(row);
+                return;
+            }
+
+            row.dataset.qty = qty;
+            needsReload = true;
+            render(row);
+
+            clearTimeout(row._timer);
+            row._timer = setTimeout(function () {
+                sendUpdate(row);
+            }, immediate ? 0 : DEBOUNCE_MS);
+        }
+
+        async function sendUpdate(row) {
+            const sentQty = parseFloat(row.dataset.qty) || 0;
+
+            if (sentQty <= 0) {
+                return;
+            }
+
+            try {
+                const data = await api(row.dataset.updateUrl, 'PATCH', { quantity: sentQty });
+
+                row.dataset.serverQty = data.quantity;
+
+                // Only apply server totals if the user has not changed it again meanwhile
+                if ((parseFloat(row.dataset.qty) || 0) === sentQty) {
+                    renderSummary(data);
+                }
+            } catch (error) {
+                if ((parseFloat(row.dataset.qty) || 0) === sentQty) {
+                    row.dataset.qty = row.dataset.serverQty;
+                    render(row);
+                }
+
+                showAlert('error', error.message);
+            }
+        }
+
+        async function addToCart(row) {
+            const stock = parseFloat(row.dataset.stock) || 0;
+
+            if (stock <= 0) {
+                return;
+            }
+
+            // Optimistic update
+            clearTimeout(row._timer);
+            row.dataset.qty = 1;
+            needsReload = true;
+            render(row);
+
+            try {
+                const data = await api(row.dataset.addUrl, 'POST', { quantity: 1, mode: 'item' });
+
+                row.dataset.serverQty = data.quantity;
+                renderSummary(data);
+            } catch (error) {
+                row.dataset.qty = row.dataset.serverQty;
+                render(row);
+                showAlert('error', error.message);
+            }
+        }
+
+        async function removeFromCart(row) {
+            if (!confirm('Remove this product from the sale?')) {
+                return;
+            }
+
+            const previousQty = row.dataset.qty;
+
+            clearTimeout(row._timer);
+            row.dataset.qty = 0;
+            needsReload = true;
+            render(row);
+
+            try {
+                const data = await api(row.dataset.removeUrl, 'DELETE');
+
+                row.dataset.serverQty = 0;
+                renderSummary(data);
+            } catch (error) {
+                row.dataset.qty = previousQty;
+                render(row);
+                showAlert('error', error.message);
+            }
+        }
+
+        async function clearCart() {
+            if (!confirm('Are you sure you want to clear the cart?')) {
+                return;
+            }
+
+            const backup = [];
+
+            productRows.forEach(function (row) {
+                clearTimeout(row._timer);
+                backup.push([row, row.dataset.qty]);
+                row.dataset.qty = 0;
+                renderRow(row);
+            });
+
+            needsReload = true;
+            renderSummary();
+
+            try {
+                const data = await api(clearUrl, 'DELETE');
+
+                productRows.forEach(function (row) {
+                    row.dataset.serverQty = 0;
+                });
+
+                renderSummary(data);
+                showAlert('success', data.message || 'Cart cleared successfully.');
+            } catch (error) {
+                backup.forEach(function (item) {
+                    item[0].dataset.qty = item[1];
+                    renderRow(item[0]);
+                });
+
+                renderSummary();
+                showAlert('error', error.message);
+            }
+        }
+
+        // ---------- events ----------
+
+        productRows.forEach(function (row) {
+            const input = row.querySelector('.js-qty-input');
+
+            row.querySelector('.js-add').addEventListener('click', function () {
+                addToCart(row);
+            });
+
+            row.querySelector('.js-minus').addEventListener('click', function () {
+                setQty(row, (parseFloat(row.dataset.qty) || 0) - 1, false);
+            });
+
+            row.querySelector('.js-plus').addEventListener('click', function () {
+                setQty(row, (parseFloat(row.dataset.qty) || 0) + 1, false);
+            });
+
+            row.querySelector('.js-remove').addEventListener('click', function () {
+                removeFromCart(row);
+            });
+
+            // Only allow numbers and one decimal point while typing
+            input.addEventListener('input', function () {
+                let value = input.value.replace(/[^0-9.]/g, '');
+                const firstDot = value.indexOf('.');
+
+                if (firstDot !== -1) {
+                    value = value.slice(0, firstDot + 1) + value.slice(firstDot + 1).replace(/\./g, '');
+                }
+
+                if (value !== input.value) {
+                    input.value = value;
+                }
+            });
+
+            input.addEventListener('focus', function () {
+                input.select();
+            });
+
+            // Enter key applies the typed quantity
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    input.blur();
+                }
+
+                if (event.key === 'Escape') {
+                    input.value = fmtQty(row.dataset.qty);
+                    input.blur();
+                }
+            });
+
+            // Blur / change applies the typed quantity
+            input.addEventListener('change', function () {
+                setQty(row, input.value, true);
+            });
+
+            input.addEventListener('blur', function () {
+                renderRow(row);
+            });
+
+            renderRow(row);
+        });
+
+        clearButton.addEventListener('click', clearCart);
+
+        // Checkout: reload once if the cart changed so the modal is up to date,
+        // then open the modal automatically.
+        checkoutButton.addEventListener('click', function (event) {
+            if (needsReload) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                try {
+                    sessionStorage.setItem('openCheckoutAfterReload', '1');
+                } catch (e) {}
+
+                window.location.reload();
+            }
+        }, true);
+
+        window.addEventListener('load', function () {
+            let shouldOpen = false;
+
+            try {
+                shouldOpen = sessionStorage.getItem('openCheckoutAfterReload') === '1';
+                sessionStorage.removeItem('openCheckoutAfterReload');
+            } catch (e) {}
+
+            if (shouldOpen && !cartBottom.classList.contains('is-hidden')) {
+                setTimeout(function () {
+                    checkoutButton.click();
+                }, 60);
+            }
+        });
+
+        renderSummary();
+    })();
 </script>
 
 </body>
