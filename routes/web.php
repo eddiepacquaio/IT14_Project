@@ -21,22 +21,15 @@ use App\Http\Controllers\DebtorAuthController;
 use App\Http\Controllers\DebtorDebtsController;
 use App\Http\Controllers\DebtorTransactionsController;
 use App\Http\Controllers\DebtorPaymentHistoryController;
+use App\Http\Controllers\DebtorNotificationsController;
 
-/*
-|--------------------------------------------------------------------------
-| Home / Account Selection
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/', function () {
     return view('home');
 })->name('home');
 
-/*
-|--------------------------------------------------------------------------
-| Store Owner Authentication Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/login', [LoginController::class, 'show'])
     ->name('login');
@@ -53,20 +46,12 @@ Route::post('/signup', [SignupController::class, 'register'])
 Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout');
 
-/*
-|--------------------------------------------------------------------------
-| Store Owner Dashboard Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
-/*
-|--------------------------------------------------------------------------
-| Store Owner Profile Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/profile', [ProfileController::class, 'index'])
     ->name('profile.index');
@@ -77,11 +62,7 @@ Route::post('/profile/update', [ProfileController::class, 'update'])
 Route::post('/profile/password', [ProfileController::class, 'updatePassword'])
     ->name('profile.password');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Management Routes (Store Owner)
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtors', [DebtorsController::class, 'index'])
     ->name('debtors.index');
@@ -116,11 +97,7 @@ Route::delete(
     ->whereNumber('transactionId')
     ->name('debtors.transactions.destroy');
 
-/*
-|--------------------------------------------------------------------------
-| Add Credit Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtors/{debtor}/add-credit', [AddCreditController::class, 'create'])
     ->whereNumber('debtor')
@@ -130,11 +107,7 @@ Route::post('/debtors/{debtor}/add-credit', [AddCreditController::class, 'store'
     ->whereNumber('debtor')
     ->name('debtors.credit.store');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Payment Routes (Store Owner)
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtors/{debtorId}/payments/create', [PaymentController::class, 'create'])
     ->whereNumber('debtorId')
@@ -144,11 +117,7 @@ Route::post('/debtors/{debtorId}/payments', [PaymentController::class, 'store'])
     ->whereNumber('debtorId')
     ->name('debtors.payments.store');
 
-/*
-|--------------------------------------------------------------------------
-| Inventory Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/inventory', [InventoryController::class, 'index'])
     ->name('inventory.index');
@@ -177,11 +146,7 @@ Route::get('/inventory/{id}', function ($id) {
     ->whereNumber('id')
     ->name('inventory.show');
 
-/*
-|--------------------------------------------------------------------------
-| Sell Products Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/sell', [SellController::class, 'index'])
     ->name('sell.index');
@@ -204,11 +169,7 @@ Route::delete('/sell/cart/clear', [SellCartController::class, 'clear'])
 Route::get('/sell/cart', [SellCartController::class, 'index'])
     ->name('sell.cart');
 
-/*
-|--------------------------------------------------------------------------
-| Checkout Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/sell/checkout', [CheckoutController::class, 'index'])
     ->name('sell.checkout');
@@ -220,11 +181,7 @@ Route::get('/sell/receipt/{id}', [CheckoutController::class, 'receipt'])
     ->whereNumber('id')
     ->name('sell.receipt');
 
-/*
-|--------------------------------------------------------------------------
-| Reports Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/reports', [ReportsController::class, 'index'])
     ->name('reports.index');
@@ -240,11 +197,7 @@ Route::delete('/reports/history/{source}/{id}', [ReportsController::class, 'dele
     ->whereNumber('id')
     ->name('reports.history.delete');
 
-/*
-|--------------------------------------------------------------------------
-| Receipt Scanner Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/receipt-scanner', [ReceiptScannerController::class, 'index'])
     ->name('receipt.index');
@@ -255,11 +208,7 @@ Route::post('/receipt-scanner/scan', [ReceiptScannerController::class, 'scan'])
 Route::post('/receipt-scanner/import', [ReceiptScannerController::class, 'import'])
     ->name('receipt.import');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal Authentication Routes
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtor/login', [DebtorAuthController::class, 'showLogin'])
     ->name('debtor.login');
@@ -270,58 +219,31 @@ Route::post('/debtor/login', [DebtorAuthController::class, 'login'])
 Route::post('/debtor/logout', [DebtorAuthController::class, 'logout'])
     ->name('debtor.logout');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal Dashboard
-|--------------------------------------------------------------------------
-*/
 
 Route::get('/debtor/dashboard', [DebtorAuthController::class, 'dashboard'])
     ->name('debtor.dashboard');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal My Debts
-|--------------------------------------------------------------------------
-*/
 
 Route::get('/debtor/debts', [DebtorDebtsController::class, 'index'])
     ->name('debtor.debts');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal Transactions
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtor/transactions', [DebtorTransactionsController::class, 'index'])
     ->name('debtor.transactions');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal Payment History
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtor/payment-history', [DebtorPaymentHistoryController::class, 'index'])
     ->name('debtor.payment-history');
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal Notifications
-|--------------------------------------------------------------------------
-*/
+
 
 Route::get('/debtor/notifications', function () {
     return view('debtor.notifications');
 })->name('debtor.notifications');
 
 
-/*
-|--------------------------------------------------------------------------
-| Debtor Portal Profile
-|--------------------------------------------------------------------------
-*/
 
 Route::get('/debtor/profile', function () {
     return view('debtor.profile');
@@ -354,3 +276,29 @@ Route::get('/debtor/profile', [DebtorProfileController::class, 'index'])
 
 Route::put('/debtor/profile/password', [DebtorProfileController::class, 'updatePassword'])
     ->name('debtor.profile.password');
+
+Route::get('/debtor/notifications', function () {
+    return view('debtor.notifications');
+    })->name('debtor.notifications');
+
+
+    // Debtor Notifications
+Route::get('/debtor/notifications', [
+    DebtorNotificationsController::class,
+    'index'
+])->name('debtor.notifications');
+
+Route::post('/debtor/notifications/read-all', [
+    DebtorNotificationsController::class,
+    'markAllRead'
+])->name('debtor.notifications.read-all');
+
+Route::post('/debtor/notifications/{id}/read', [
+    DebtorNotificationsController::class,
+    'markRead'
+])->name('debtor.notifications.read');
+
+Route::post('/debtor/notifications/{id}/flag', [
+    DebtorNotificationsController::class,
+    'toggleFlag'
+])->name('debtor.notifications.flag');

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -418,39 +417,6 @@
             overflow-wrap: anywhere;
         }
 
-        /* ACTIVITY */
-
-        .activity {
-            text-align: center;
-            padding: 20px 10px;
-        }
-
-        .activity-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 15px;
-            display: grid;
-            place-items: center;
-            background: #fff8e8;
-            color: #c39432;
-            font-size: 19px;
-            margin: 0 auto 12px;
-        }
-
-        .activity h4 {
-            font-size: 11px;
-            font-weight: 800;
-            margin-bottom: 7px;
-        }
-
-        .activity p {
-            max-width: 260px;
-            margin: auto;
-            color: var(--muted);
-            font-size: 9px;
-            line-height: 1.8;
-        }
-
         /* FOOTER */
 
         .footer {
@@ -790,6 +756,7 @@
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar-top">
+
             <div class="brand">
                 <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
                 <div class="brand-name">Track<span>&</span>Tally</div>
@@ -798,6 +765,7 @@
             <button class="close-menu" type="button" onclick="closeMenu()" aria-label="Close menu">
                 <i class="fa-solid fa-xmark"></i>
             </button>
+
         </div>
 
         <div class="menu-label">MAIN MENU</div>
@@ -824,7 +792,7 @@
                 Payment History
             </a>
 
-            <a href="#">
+            <a href="{{ route('debtor.notifications') }}">
                 <i class="fa-solid fa-bell"></i>
                 Notifications
             </a>
@@ -834,7 +802,7 @@
         <div class="menu-label">ACCOUNT</div>
 
         <nav class="menu-links">
-            <a href="#">
+            <a href="{{ route('debtor.profile') }}">
                 <i class="fa-solid fa-user"></i>
                 My Profile
             </a>
@@ -858,6 +826,7 @@
             </form>
 
         </div>
+
     </aside>
 
     <!-- APP HEADER -->
@@ -1075,40 +1044,7 @@
 
         </section>
 
-        <!-- RECENT ACTIVITY -->
-        <section class="panel">
-
-            <div class="panel-heading">
-
-                <div>
-                    <h3>Recent Activity</h3>
-
-                    <p style="font-size:9px;color:#8995a4;margin-top:5px;">
-                        Your latest account updates
-                    </p>
-                </div>
-
-                <i class="fa-solid fa-clock-rotate-left"></i>
-
-            </div>
-
-            <div class="activity">
-
-                <div class="activity-icon">
-                    <i class="fa-solid fa-file-invoice"></i>
-                </div>
-
-                <h4>Welcome to Track&Tally!</h4>
-
-                <p>
-                    Your account activity and payment records
-                    will appear here once connected to your
-                    transaction history.
-                </p>
-
-            </div>
-
-        </section>
+        <!-- RECENT ACTIVITY SECTION REMOVED -->
 
         <!-- FOOTER -->
         <footer class="footer">

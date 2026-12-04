@@ -12,7 +12,6 @@ class DebtorTransactionsController extends Controller
 {
     public function index(Request $request)
     {
-        // Get the currently logged-in debtor.
         $debtorId = session('debtor_id');
 
         if (!$debtorId) {
@@ -20,7 +19,6 @@ class DebtorTransactionsController extends Controller
                 ->withErrors(['login' => 'Please log in first.']);
         }
 
-        // Verify that the debtor account exists.
         $debtor = DB::table('debtors')
             ->where('id', $debtorId)
             ->whereNull('deleted_at')
@@ -37,22 +35,26 @@ class DebtorTransactionsController extends Controller
                 ->withErrors(['login' => 'Debtor account not found.']);
         }
 
-        // Check whether the transactions table is available.
-        if (
-            !Schema::hasTable('transactions') ||
-            !Schema::hasColumn('transactions', 'debtor_id')
-        ) {
+        $tableUnavailable = !Schema::hasTable('transactions')
+            || !Schema::hasColumn('transactions', 'debtor_id');
+
+        if ($tableUnavailable) {
             return view('debtor.transactions', [
                 'debtor' => $debtor,
                 'transactions' => collect(),
                 'transactionTypes' => collect(),
-                'totalTransactions' => 0,
-                'totalAmount' => 0,
                 'allTransactionsCount' => 0,
                 'allTransactionsAmount' => 0,
+                'totalTransactions' => 0,
+                'totalAmount' => 0,
                 'tableUnavailable' => true,
             ]);
         }
+
+        $hasType = Schema::hasColumn('transactions', 'type');
+        $hasAmount = Schema::hasColumn('transactions', 'amount');
+        $hasCreatedAt = Schema::hasColumn('transactions', 'created_at');
+        $hasId = Schema::hasColumn('transactions', 'id');
 
         $availableColumns = [
             'id',
@@ -73,10 +75,20 @@ class DebtorTransactionsController extends Controller
             fn ($column) => Schema::hasColumn('transactions', $column)
         ));
 
-        $query = DB::table('transactions')
+        // Base query: only this logged-in debtor's records.
+        $baseQuery = DB::table('transactions')
             ->where('debtor_id', $debtorId);
 
-        // Search transactions.
+        // Overall totals: do not apply search or type filters here.
+        $allTransactionsCount = (clone $baseQuery)->count();
+
+        $allTransactionsAmount = $hasAmount
+            ? (float) (clone $baseQuery)->sum('amount')
+            : 0;
+
+        // Query used for the displayed transaction list.
+        $query = clone $baseQuery;
+
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
 
@@ -88,16 +100,13 @@ class DebtorTransactionsController extends Controller
                 'payment_reference',
             ];
 
-            $searchableColumns = array_filter(
+            $searchableColumns = array_values(array_filter(
                 $searchableColumns,
                 fn ($column) => Schema::hasColumn('transactions', $column)
-            );
+            ));
 
-            if (!empty($searchableColumns)) {
-                $query->where(function ($q) use (
-                    $search,
-                    $searchableColumns
-                ) {
+            if (count($searchableColumns)) {
+                $query->where(function ($q) use ($search, $searchableColumns) {
                     foreach ($searchableColumns as $column) {
                         $q->orWhere($column, 'like', "%{$search}%");
                     }
@@ -105,62 +114,45 @@ class DebtorTransactionsController extends Controller
             }
         }
 
-        // Filter by transaction type.
-        if (
-            $request->filled('type') &&
-            Schema::hasColumn('transactions', 'type')
-        ) {
+        if ($request->filled('type') && $hasType) {
             $query->where('type', $request->input('type'));
         }
 
         $totalTransactions = (clone $query)->count();
 
-        $totalAmount = Schema::hasColumn('transactions', 'amount')
+        $totalAmount = $hasAmount
             ? (float) (clone $query)->sum('amount')
             : 0;
 
-        // Retrieve only this debtor's transactions.
-        $transactions = (clone $query)
-            ->when(
-                Schema::hasColumn('transactions', 'created_at'),
-                fn ($q) => $q->orderByDesc('created_at')
-            )
-            ->when(
-                Schema::hasColumn('transactions', 'id'),
-                fn ($q) => $q->orderByDesc('id')
-            )
+        if ($hasCreatedAt) {
+            $query->orderByDesc('created_at');
+        }
+
+        if ($hasId) {
+            $query->orderByDesc('id');
+        }
+
+        $transactions = $query
             ->select($selectColumns)
             ->paginate(10)
             ->withQueryString();
 
-        $transactionTypes = Schema::hasColumn('transactions', 'type')
-            ? DB::table('transactions')
-                ->where('debtor_id', $debtorId)
+        $transactionTypes = $hasType
+            ? (clone $baseQuery)
                 ->whereNotNull('type')
                 ->distinct()
                 ->orderBy('type')
                 ->pluck('type')
             : collect();
 
-        // Overall totals for this debtor, without search filters.
-        $allTransactionsCount = DB::table('transactions')
-            ->where('debtor_id', $debtorId)
-            ->count();
-
-        $allTransactionsAmount = Schema::hasColumn('transactions', 'amount')
-            ? (float) DB::table('transactions')
-                ->where('debtor_id', $debtorId)
-                ->sum('amount')
-            : 0;
-
         return view('debtor.transactions', [
             'debtor' => $debtor,
             'transactions' => $transactions,
             'transactionTypes' => $transactionTypes,
-            'totalTransactions' => $totalTransactions,
-            'totalAmount' => $totalAmount,
             'allTransactionsCount' => $allTransactionsCount,
             'allTransactionsAmount' => $allTransactionsAmount,
+            'totalTransactions' => $totalTransactions,
+            'totalAmount' => $totalAmount,
             'tableUnavailable' => false,
         ]);
     }

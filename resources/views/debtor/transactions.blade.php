@@ -22,7 +22,9 @@
             --muted: #8995a4;
             --border: #edf0f4;
             --green: #219653;
+            --green-bg: #eaf8ef;
             --red: #d64545;
+            --red-bg: #fff0f0;
         }
 
         * {
@@ -39,14 +41,12 @@
             overflow-x: hidden;
         }
 
-        a, button {
+        button, a {
             -webkit-tap-highlight-color: transparent;
         }
 
-        button:focus-visible,
-        a:focus-visible,
-        input:focus-visible,
-        select:focus-visible {
+        button:focus-visible, a:focus-visible,
+        input:focus-visible, select:focus-visible {
             outline: 2px solid var(--gold);
             outline-offset: 3px;
         }
@@ -292,6 +292,12 @@
             font-weight: 900;
         }
 
+        .panel-heading p {
+            font-size: 9px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
         .panel-heading i {
             color: var(--gold);
             font-size: 16px;
@@ -304,8 +310,7 @@
             margin-bottom: 16px;
         }
 
-        .filters input,
-        .filters select {
+        .filters input, .filters select {
             width: 100%;
             min-width: 0;
             height: 40px;
@@ -318,8 +323,7 @@
             outline: none;
         }
 
-        .filters input:focus,
-        .filters select:focus {
+        .filters input:focus, .filters select:focus {
             border-color: var(--gold);
         }
 
@@ -345,7 +349,7 @@
             font-size: 9px;
             font-weight: 700;
             text-decoration: none;
-            margin-top: 10px;
+            margin: 0 0 12px;
         }
 
         .clear-link:hover {
@@ -376,6 +380,21 @@
             display: grid;
             place-items: center;
             border-radius: 12px;
+        }
+
+        /* CREDIT IS RED */
+        .transaction-item.credit .transaction-icon {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        /* PAYMENT REMAINS GREEN */
+        .transaction-item.payment .transaction-icon {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .transaction-item.other .transaction-icon {
             background: #eaf1f9;
             color: #355779;
         }
@@ -395,7 +414,7 @@
             font-size: 8px;
             color: var(--muted);
             margin-top: 5px;
-            line-height: 1.5;
+            line-height: 1.6;
             overflow-wrap: anywhere;
         }
 
@@ -406,16 +425,37 @@
             white-space: nowrap;
         }
 
+        .transaction-item.credit .transaction-amount {
+            color: var(--red);
+        }
+
+        .transaction-item.payment .transaction-amount {
+            color: var(--green);
+        }
+
         .transaction-type {
             display: inline-block;
             margin-top: 5px;
             padding: 4px 7px;
             border-radius: 20px;
-            background: #eaf8ef;
-            color: var(--green);
             font-size: 7px;
             font-weight: 800;
             text-transform: uppercase;
+        }
+
+        .transaction-item.credit .transaction-type {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .transaction-item.payment .transaction-type {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .transaction-item.other .transaction-type {
+            background: #eaf1f9;
+            color: #355779;
         }
 
         .empty-state {
@@ -461,8 +501,7 @@
             gap: 5px;
         }
 
-        .pagination-links a,
-        .pagination-links span {
+        .pagination-links a, .pagination-links span {
             display: inline-block;
             padding: 8px 10px;
             border-radius: 8px;
@@ -472,11 +511,7 @@
             font-weight: 800;
         }
 
-        .pagination-links a:hover {
-            background: var(--navy);
-            color: white;
-        }
-
+        .pagination-links a:hover,
         .pagination-links span[aria-current="page"] {
             background: var(--navy);
             color: white;
@@ -500,7 +535,6 @@
         }
 
         /* SIDEBAR */
-
         .overlay {
             position: fixed;
             inset: 0;
@@ -653,7 +687,6 @@
         }
 
         /* MOBILE NAV */
-
         .bottom-nav {
             position: fixed;
             z-index: 900;
@@ -669,8 +702,7 @@
             backdrop-filter: blur(15px);
         }
 
-        .bottom-nav a,
-        .bottom-nav button {
+        .bottom-nav a, .bottom-nav button {
             border: 0;
             background: none;
             display: flex;
@@ -687,16 +719,13 @@
         }
 
         .bottom-nav a:hover,
-        .bottom-nav button:hover {
+        .bottom-nav button:hover,
+        .bottom-nav .active {
             color: #bd9132;
         }
 
         .bottom-nav i {
             font-size: 16px;
-        }
-
-        .bottom-nav .active {
-            color: #bd9132;
         }
 
         body.menu-open {
@@ -788,448 +817,476 @@
 
 <body>
 
-    <div class="overlay" id="overlay"></div>
+<div class="overlay" id="overlay"></div>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar" aria-hidden="true">
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar" aria-hidden="true">
 
-        <div class="sidebar-top">
-            <div class="brand">
-                <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
-                <div class="brand-name">Track<span>&</span>Tally</div>
-            </div>
-
-            <button class="close-menu" type="button" id="closeMenu" aria-label="Close menu">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="menu-label">MAIN MENU</div>
-
-        <nav class="menu-links">
-            <a href="{{ route('debtor.dashboard') }}">
-                <i class="fa-solid fa-house"></i> Dashboard
-            </a>
-
-            <a href="{{ route('debtor.debts') }}">
-                <i class="fa-solid fa-wallet"></i> My Debts
-            </a>
-
-            <a href="{{ route('debtor.transactions') }}" class="active" aria-current="page">
-                <i class="fa-solid fa-receipt"></i> Transactions
-            </a>
-
-            {{-- Temporary: Payment History currently opens the Transactions page. --}}
-            <a href="{{ route('debtor.transactions') }}">
-                <i class="fa-solid fa-clock-rotate-left"></i> Payment History
-            </a>
-
-            {{-- Notifications page has not been connected yet. --}}
-            <a href="{{ route('debtor.dashboard') }}">
-                <i class="fa-solid fa-bell"></i> Notifications
-            </a>
-        </nav>
-
-        <div class="menu-label">ACCOUNT</div>
-
-        <nav class="menu-links">
-            {{-- Temporary: Profile opens the dashboard until a profile route exists. --}}
-            <a href="{{ route('debtor.dashboard') }}">
-                <i class="fa-solid fa-user"></i> My Profile
-            </a>
-        </nav>
-
-        <div class="menu-bottom">
-            <div class="help-card">
-                <i class="fa-solid fa-circle-question"></i>
-                <h4>Need Assistance?</h4>
-                <p>Contact your store owner if you have questions about your account or payments.</p>
-            </div>
-
-            <form method="POST" action="{{ route('debtor.logout') }}" class="logout-form">
-                @csrf
-                <button type="submit" class="logout-btn">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    &nbsp; Logout
-                </button>
-            </form>
-        </div>
-    </aside>
-
-    <!-- HEADER -->
-    <header class="app-header">
+    <div class="sidebar-top">
         <div class="brand">
             <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
             <div class="brand-name">Track<span>&</span>Tally</div>
         </div>
 
-        <div class="header-actions">
-            <div class="avatar">
-                <i class="fa-solid fa-user"></i>
+        <button class="close-menu" type="button" id="closeMenu" aria-label="Close menu">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+<nav class="menu-links">
+    <a href="{{ route('debtor.dashboard') }}">
+        <i class="fa-solid fa-house"></i> Dashboard
+    </a>
+
+    <a href="{{ route('debtor.debts') }}">
+        <i class="fa-solid fa-wallet"></i> My Debts
+    </a>
+
+    <a href="{{ route('debtor.transactions') }}" class="active" aria-current="page">
+        <i class="fa-solid fa-receipt"></i> Transactions
+    </a>
+
+    <a href="{{ route('debtor.payment-history') }}">
+        <i class="fa-solid fa-clock-rotate-left"></i> Payment History
+    </a>
+
+    <a href="{{ route('debtor.notifications') }}">
+        <i class="fa-solid fa-bell"></i> Notifications
+    </a>
+</nav>
+
+<div class="menu-label">ACCOUNT</div>
+
+<nav class="menu-links">
+    <a href="{{ route('debtor.profile') }}">
+        <i class="fa-solid fa-user"></i> My Profile
+    </a>
+</nav>
+
+    <div class="menu-bottom">
+        <div class="help-card">
+            <i class="fa-solid fa-circle-question"></i>
+            <h4>Need Assistance?</h4>
+            <p>Contact your store owner if you have questions about your account or payments.</p>
+        </div>
+
+        <form method="POST" action="{{ route('debtor.logout') }}" class="logout-form">
+            @csrf
+            <button type="submit" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                &nbsp; Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- HEADER -->
+<header class="app-header">
+    <div class="brand">
+        <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
+        <div class="brand-name">Track<span>&</span>Tally</div>
+    </div>
+
+    <div class="header-actions">
+        <div class="avatar">
+            <i class="fa-solid fa-user"></i>
+        </div>
+
+        <button class="icon-button" type="button" id="openMenu"
+                aria-label="Open menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</header>
+
+<main class="main">
+
+    <div class="date-label">
+        <i class="fa-regular fa-calendar"></i>
+        {{ now()->format('l, F d, Y') }}
+    </div>
+
+    <!-- WELCOME -->
+    <section class="welcome">
+        <div class="welcome-content">
+            <div class="welcome-tag">
+                <i class="fa-solid fa-receipt"></i>
+                TRANSACTION RECORDS
             </div>
 
-            <button class="icon-button" type="button" id="openMenu" aria-label="Open menu" aria-expanded="false">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <h1>Your <span>Transactions</span></h1>
+
+            <p>
+                Hello, {{ $debtor->full_name }}!
+                View your credit and payment records and check your account activity here.
+            </p>
         </div>
-    </header>
+    </section>
 
-    <main class="main">
-
-        <div class="date-label">
-            <i class="fa-regular fa-calendar"></i>
-            {{ now()->format('l, F d, Y') }}
+    <!-- SUMMARY -->
+    <div class="section-heading">
+        <div>
+            <h2>Transaction Overview</h2>
+            <p>Your account transaction summary.</p>
         </div>
 
-        <!-- WELCOME -->
-        <section class="welcome">
-            <div class="welcome-content">
-                <div class="welcome-tag">
-                    <i class="fa-solid fa-receipt"></i>
-                    TRANSACTION RECORDS
+        <div class="account-tag">
+            <i class="fa-solid fa-shield-halved"></i>
+            MY ACCOUNT
+        </div>
+    </div>
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-icon blue">
+                <i class="fa-solid fa-receipt"></i>
+            </div>
+
+            <div class="summary-label">TOTAL TRANSACTIONS</div>
+
+            <div class="summary-value">
+                {{ number_format($allTransactionsCount) }}
+            </div>
+
+            <div class="summary-description">
+                All recorded credit and payment transactions
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon gold">
+                <i class="fa-solid fa-peso-sign"></i>
+            </div>
+
+            <div class="summary-label">TOTAL AMOUNT</div>
+
+            <div class="summary-value">
+                ₱{{ number_format($allTransactionsAmount, 2) }}
+            </div>
+
+            <div class="summary-description">
+                Combined credit and payment amounts
+            </div>
+        </div>
+
+    </section>
+
+    <!-- TRANSACTION LIST -->
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>All Transactions</h3>
+                <p>Search and filter your records.</p>
+            </div>
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+
+        @if($tableUnavailable)
+
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-database"></i>
                 </div>
 
-                <h1>Your <span>Transactions</span></h1>
+                <h4>Transaction records are not available</h4>
 
                 <p>
-                    Hello, {{ $debtor->full_name }}! View your transaction
-                    records and check your account activity here.
+                    The transactions table or debtor reference column
+                    has not been created in the database yet.
                 </p>
             </div>
-        </section>
 
-        <!-- SUMMARY -->
-        <div class="section-heading">
-            <div>
-                <h2>Transaction Overview</h2>
-                <p>Your account transaction summary.</p>
-            </div>
+        @else
 
-            <div class="account-tag">
-                <i class="fa-solid fa-shield-halved"></i>
-                MY ACCOUNT
-            </div>
-        </div>
+            <form method="GET"
+                  action="{{ route('debtor.transactions') }}"
+                  class="filters"
+                  id="filterForm">
 
-        <section class="summary-grid">
+                <input
+                    type="search"
+                    name="search"
+                    id="transactionSearch"
+                    placeholder="Search transactions..."
+                    value="{{ request('search') }}"
+                    aria-label="Search transactions"
+                >
 
-            <div class="summary-card">
-                <div class="summary-icon blue">
-                    <i class="fa-solid fa-receipt"></i>
-                </div>
+                <select name="type" id="transactionType"
+                        aria-label="Filter by transaction type">
 
-                <div class="summary-label">TOTAL TRANSACTIONS</div>
+                    <option value="">All Types</option>
 
-                <div class="summary-value">
-                    {{ number_format($allTransactionsCount) }}
-                </div>
+                    @foreach($transactionTypes as $type)
+                        <option value="{{ $type }}"
+                            {{ request('type') == $type ? 'selected' : '' }}>
+                            {{ ucfirst($type) }}
+                        </option>
+                    @endforeach
 
-                <div class="summary-description">All recorded transactions</div>
-            </div>
+                </select>
 
-            <div class="summary-card">
-                <div class="summary-icon gold">
-                    <i class="fa-solid fa-peso-sign"></i>
-                </div>
+                <button type="submit" class="filter-btn">
+                    <i class="fa-solid fa-filter"></i>
+                    Filter
+                </button>
 
-                <div class="summary-label">TOTAL AMOUNT</div>
+            </form>
 
-                <div class="summary-value">
-                    ₱{{ number_format($allTransactionsAmount, 2) }}
-                </div>
+            @if(request()->filled('search') || request()->filled('type'))
+                <a href="{{ route('debtor.transactions') }}" class="clear-link">
+                    <i class="fa-solid fa-xmark"></i> Clear filters
+                </a>
+            @endif
 
-                <div class="summary-description">Combined transaction amounts</div>
-            </div>
+            <div class="transaction-list">
 
-        </section>
+                @forelse($transactions as $transaction)
 
-        <!-- TRANSACTION LIST -->
-        <section class="panel">
+                    @php
+                        $rawType = strtolower(trim((string) ($transaction->type ?? 'transaction')));
 
-            <div class="panel-heading">
-                <div>
-                    <h3>All Transactions</h3>
-                    <p style="font-size:9px;color:#8995a4;margin-top:5px;">
-                        Search and filter your records.
-                    </p>
-                </div>
+                        // Recognize common credit and payment type labels.
+                        $isPayment = str_contains($rawType, 'payment')
+                            || str_contains($rawType, 'paid');
 
-                <i class="fa-solid fa-clock-rotate-left"></i>
-            </div>
+                        $isCredit = str_contains($rawType, 'credit')
+                            || str_contains($rawType, 'borrow');
 
-            @if($tableUnavailable)
+                        $transactionClass = $isPayment
+                            ? 'payment'
+                            : ($isCredit ? 'credit' : 'other');
 
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <i class="fa-solid fa-database"></i>
-                    </div>
+                        $icon = $isPayment
+                            ? 'fa-money-bill-wave'
+                            : ($isCredit ? 'fa-credit-card' : 'fa-receipt');
 
-                    <h4>Transaction records are not available</h4>
+                        $displayType = ucfirst($transaction->type ?? 'Transaction');
+                    @endphp
 
-                    <p>
-                        The transactions table or debtor reference column
-                        has not been created in the database yet.
-                    </p>
-                </div>
+                    <div class="transaction-item {{ $transactionClass }}">
 
-            @else
-
-                <form method="GET" action="{{ route('debtor.transactions') }}" class="filters" id="filterForm">
-
-                    <input
-                        type="search"
-                        name="search"
-                        id="transactionSearch"
-                        placeholder="Search transactions..."
-                        value="{{ request('search') }}"
-                        aria-label="Search transactions"
-                    >
-
-                    <select name="type" id="transactionType" aria-label="Filter by transaction type">
-                        <option value="">All Types</option>
-
-                        @foreach($transactionTypes as $type)
-                            <option
-                                value="{{ $type }}"
-                                {{ request('type') == $type ? 'selected' : '' }}
-                            >
-                                {{ ucfirst($type) }}
-                            </option>
-                        @endforeach
-                    </select>
-
-                    <button type="submit" class="filter-btn">
-                        <i class="fa-solid fa-filter"></i>
-                        Filter
-                    </button>
-
-                </form>
-
-                @if(request()->filled('search') || request()->filled('type'))
-                    <a href="{{ route('debtor.transactions') }}" class="clear-link">
-                        <i class="fa-solid fa-xmark"></i> Clear filters
-                    </a>
-                @endif
-
-                <div class="transaction-list">
-
-                    @forelse($transactions as $transaction)
-
-                        <div class="transaction-item">
-
-                            <div class="transaction-icon">
-                                @php
-                                    $type = strtolower($transaction->type ?? 'transaction');
-
-                                    $icon = str_contains($type, 'payment')
-                                        ? 'fa-money-bill-wave'
-                                        : (str_contains($type, 'credit')
-                                            ? 'fa-credit-card'
-                                            : 'fa-receipt');
-                                @endphp
-
-                                <i class="fa-solid {{ $icon }}"></i>
-                            </div>
-
-                            <div class="transaction-info">
-
-                                <h4>
-                                    {{ $transaction->description ?: ucfirst($transaction->type ?? 'Transaction') }}
-                                </h4>
-
-                                <p>
-                                    @if(!empty($transaction->created_at))
-                                        {{ \Carbon\Carbon::parse($transaction->created_at)->format('M d, Y • h:i A') }}
-                                    @else
-                                        Date not available
-                                    @endif
-
-                                    @if(!empty($transaction->payment_method))
-                                        <br>Payment: {{ $transaction->payment_method }}
-                                    @endif
-
-                                    @if(!empty($transaction->payment_reference))
-                                        <br>Reference: {{ $transaction->payment_reference }}
-                                    @endif
-
-                                    @if(!empty($transaction->quantity))
-                                        <br>Quantity: {{ $transaction->quantity }}
-                                    @endif
-                                </p>
-
-                                <span class="transaction-type">
-                                    {{ $transaction->type ?? 'Transaction' }}
-                                </span>
-
-                            </div>
-
-                            <div class="transaction-amount">
-                                ₱{{ number_format((float)($transaction->amount ?? 0), 2) }}
-                            </div>
-
+                        <div class="transaction-icon">
+                            <i class="fa-solid {{ $icon }}"></i>
                         </div>
 
-                    @empty
+                        <div class="transaction-info">
 
-                        <div class="empty-state">
-                            <div class="empty-icon">
-                                <i class="fa-solid fa-file-invoice"></i>
-                            </div>
-
-                            <h4>No Transactions Found</h4>
+                            <h4>
+                                {{ $transaction->description ?: $displayType }}
+                            </h4>
 
                             <p>
-                                No transaction records match your search.
-                                Your transactions will appear here once recorded.
+                                @if(!empty($transaction->created_at))
+                                    {{ \Carbon\Carbon::parse($transaction->created_at)->format('M d, Y • h:i A') }}
+                                @else
+                                    Date not available
+                                @endif
+
+                                @if(!empty($transaction->payment_method))
+                                    <br>Payment: {{ $transaction->payment_method }}
+                                @endif
+
+                                @if(!empty($transaction->payment_provider))
+                                    <br>Provider: {{ $transaction->payment_provider }}
+                                @endif
+
+                                @if(!empty($transaction->payment_reference))
+                                    <br>Reference: {{ $transaction->payment_reference }}
+                                @endif
+
+                                @if(!empty($transaction->quantity))
+                                    <br>Quantity: {{ $transaction->quantity }}
+                                @endif
                             </p>
+
+                            <span class="transaction-type">
+                                {{ $displayType }}
+                            </span>
+
                         </div>
 
-                    @endforelse
-
-                </div>
-
-                @if($transactions instanceof \Illuminate\Contracts\Pagination\Paginator && $transactions->hasPages())
-                    <div class="pagination">
-                        <span>
-                            Page {{ $transactions->currentPage() }}
-                            of {{ $transactions->lastPage() }}
-                        </span>
-
-                        <div class="pagination-links">
-                            @if($transactions->previousPageUrl())
-                                <a href="{{ $transactions->previousPageUrl() }}" aria-label="Previous page">
-                                    <i class="fa-solid fa-chevron-left"></i>
-                                </a>
-                            @else
-                                <span aria-disabled="true">
-                                    <i class="fa-solid fa-chevron-left"></i>
-                                </span>
-                            @endif
-
-                            @if($transactions->nextPageUrl())
-                                <a href="{{ $transactions->nextPageUrl() }}" aria-label="Next page">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </a>
-                            @else
-                                <span aria-disabled="true">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </span>
-                            @endif
+                        <div class="transaction-amount">
+                            ₱{{ number_format((float) ($transaction->amount ?? 0), 2) }}
                         </div>
+
                     </div>
-                @endif
+
+                @empty
+
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-file-invoice"></i>
+                        </div>
+
+                        <h4>No Transactions Found</h4>
+
+                        <p>
+                            No transaction records match your search.
+                            Your transactions will appear here once recorded.
+                        </p>
+                    </div>
+
+                @endforelse
+
+            </div>
+
+            @if($transactions instanceof \Illuminate\Contracts\Pagination\Paginator
+                && $transactions->hasPages())
+
+                <div class="pagination">
+                    <span>
+                        Page {{ $transactions->currentPage() }}
+                        of {{ $transactions->lastPage() }}
+                    </span>
+
+                    <div class="pagination-links">
+
+                        @if($transactions->previousPageUrl())
+                            <a href="{{ $transactions->previousPageUrl() }}"
+                               aria-label="Previous page">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </a>
+                        @else
+                            <span aria-disabled="true">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </span>
+                        @endif
+
+                        @if($transactions->nextPageUrl())
+                            <a href="{{ $transactions->nextPageUrl() }}"
+                               aria-label="Next page">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        @else
+                            <span aria-disabled="true">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </span>
+                        @endif
+
+                    </div>
+                </div>
 
             @endif
 
-        </section>
+        @endif
 
-        <footer class="footer">
-            © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.
-            <br>
-            Debtor Portal
-            <i class="fa-solid fa-shield-halved" style="color:#d5aa48;"></i>
-        </footer>
+    </section>
 
-    </main>
+    <footer class="footer">
+        © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.
+        <br>
+        Debtor Portal
+        <i class="fa-solid fa-shield-halved" style="color:#d5aa48;"></i>
+    </footer>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="bottom-nav">
+</main>
 
-        <a href="{{ route('debtor.dashboard') }}">
-            <i class="fa-solid fa-house"></i>
-            <span>Home</span>
-        </a>
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
 
-        <a href="{{ route('debtor.debts') }}">
-            <i class="fa-solid fa-wallet"></i>
-            <span>Debts</span>
-        </a>
+    <a href="{{ route('debtor.dashboard') }}">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+    </a>
 
-        <a href="{{ route('debtor.transactions') }}" class="active" aria-current="page">
-            <i class="fa-solid fa-receipt"></i>
-            <span>Transactions</span>
-        </a>
+    <a href="{{ route('debtor.debts') }}">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Debts</span>
+    </a>
 
-        <button type="button" id="openMenuMobile" aria-label="Open more menu">
-            <i class="fa-solid fa-bars"></i>
-            <span>More</span>
-        </button>
+    <a href="{{ route('debtor.transactions') }}" class="active" aria-current="page">
+        <i class="fa-solid fa-receipt"></i>
+        <span>Transactions</span>
+    </a>
 
-    </nav>
+    <button type="button" id="openMenuMobile" aria-label="Open more menu">
+        <i class="fa-solid fa-bars"></i>
+        <span>More</span>
+    </button>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('overlay');
-            const openMenuButton = document.getElementById('openMenu');
-            const openMenuMobileButton = document.getElementById('openMenuMobile');
-            const closeMenuButton = document.getElementById('closeMenu');
+</nav>
 
-            function openMenu() {
-                sidebar.classList.add('show');
-                overlay.classList.add('show');
-                document.body.classList.add('menu-open');
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-                sidebar.setAttribute('aria-hidden', 'false');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const openMenuButton = document.getElementById('openMenu');
+    const openMenuMobileButton = document.getElementById('openMenuMobile');
+    const closeMenuButton = document.getElementById('closeMenu');
 
-                if (openMenuButton) {
-                    openMenuButton.setAttribute('aria-expanded', 'true');
-                }
-            }
+    function openMenu() {
+        sidebar.classList.add('show');
+        overlay.classList.add('show');
+        document.body.classList.add('menu-open');
 
-            function closeMenu() {
-                sidebar.classList.remove('show');
-                overlay.classList.remove('show');
-                document.body.classList.remove('menu-open');
+        sidebar.setAttribute('aria-hidden', 'false');
 
-                sidebar.setAttribute('aria-hidden', 'true');
+        if (openMenuButton) {
+            openMenuButton.setAttribute('aria-expanded', 'true');
+        }
+    }
 
-                if (openMenuButton) {
-                    openMenuButton.setAttribute('aria-expanded', 'false');
-                }
-            }
+    function closeMenu() {
+        sidebar.classList.remove('show');
+        overlay.classList.remove('show');
+        document.body.classList.remove('menu-open');
 
-            function toggleMenu() {
-                if (sidebar.classList.contains('show')) {
-                    closeMenu();
-                } else {
-                    openMenu();
-                }
-            }
+        sidebar.setAttribute('aria-hidden', 'true');
 
-            if (openMenuButton) {
-                openMenuButton.addEventListener('click', toggleMenu);
-            }
+        if (openMenuButton) {
+            openMenuButton.setAttribute('aria-expanded', 'false');
+        }
+    }
 
-            if (openMenuMobileButton) {
-                openMenuMobileButton.addEventListener('click', toggleMenu);
-            }
+    function toggleMenu() {
+        if (sidebar.classList.contains('show')) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
+    }
 
-            if (closeMenuButton) {
-                closeMenuButton.addEventListener('click', closeMenu);
-            }
+    if (openMenuButton) {
+        openMenuButton.addEventListener('click', toggleMenu);
+    }
 
-            if (overlay) {
-                overlay.addEventListener('click', closeMenu);
-            }
+    if (openMenuMobileButton) {
+        openMenuMobileButton.addEventListener('click', toggleMenu);
+    }
 
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') {
-                    closeMenu();
-                }
-            });
+    if (closeMenuButton) {
+        closeMenuButton.addEventListener('click', closeMenu);
+    }
 
-            // Automatically submit the filter when the type changes.
-            const typeSelect = document.getElementById('transactionType');
-            const filterForm = document.getElementById('filterForm');
+    if (overlay) {
+        overlay.addEventListener('click', closeMenu);
+    }
 
-            if (typeSelect && filterForm) {
-                typeSelect.addEventListener('change', function () {
-                    filterForm.requestSubmit();
-                });
-            }
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeMenu();
+        }
+    });
+
+    // Automatically submit when transaction type changes.
+    const typeSelect = document.getElementById('transactionType');
+    const filterForm = document.getElementById('filterForm');
+
+    if (typeSelect && filterForm) {
+        typeSelect.addEventListener('change', function () {
+            filterForm.requestSubmit();
         });
-    </script>
+    }
+
+});
+</script>
 
 </body>
 </html>

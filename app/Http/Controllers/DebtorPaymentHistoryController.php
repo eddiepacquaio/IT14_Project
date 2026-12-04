@@ -12,7 +12,6 @@ class DebtorPaymentHistoryController extends Controller
 {
     public function index(Request $request)
     {
-        // Your debtor portal uses custom session authentication.
         $debtorId = session('debtor_id');
 
         if (!$debtorId) {
@@ -26,87 +25,144 @@ class DebtorPaymentHistoryController extends Controller
         $nextDue = null;
         $tableUnavailable = false;
 
-        if (!Schema::hasTable('transactions')) {
-            $tableUnavailable = true;
-        } else {
-            $columns = Schema::getColumnListing('transactions');
-
-            // Find the amount column.
-            $amountColumn = collect([
-                'amount',
-                'payment_amount',
-                'total_amount'
-            ])->first(fn ($column) => in_array($column, $columns));
-
-            // Find the date column.
-            $dateColumn = collect([
-                'payment_date',
-                'transaction_date',
-                'created_at'
-            ])->first(fn ($column) => in_array($column, $columns));
-
-            // Find the debtor ID column.
-            $debtorColumn = collect([
-                'debtor_id'
-            ])->first(fn ($column) => in_array($column, $columns));
-
-            // Find the transaction type column.
-            $typeColumn = collect([
-                'type',
-                'transaction_type'
-            ])->first(fn ($column) => in_array($column, $columns));
-
-            if (!$amountColumn || !$debtorColumn) {
+        try {
+            if (!Schema::hasTable('transactions')) {
                 $tableUnavailable = true;
             } else {
-                $query = DB::table('transactions')
-                    ->where($debtorColumn, $debtorId);
+                $columns = Schema::getColumnListing('transactions');
 
-                // Include only payment transactions when a type column exists.
-                if ($typeColumn) {
-                    $query->where($typeColumn, 'payment');
+                $amountColumn = collect([
+                    'amount',
+                    'payment_amount',
+                    'total_amount'
+                ])->first(fn ($column) => in_array($column, $columns));
+
+                $dateColumn = collect([
+                    'created_at',
+                    'payment_date',
+                    'transaction_date'
+                ])->first(fn ($column) => in_array($column, $columns));
+
+                $debtorColumn = in_array('debtor_id', $columns)
+                    ? 'debtor_id'
+                    : null;
+
+                $typeColumn = collect([
+                    'type',
+                    'transaction_type'
+                ])->first(fn ($column) => in_array($column, $columns));
+
+                if (!$amountColumn || !$debtorColumn || !$typeColumn) {
+                    $tableUnavailable = true;
+                } else {
+
+                    // Get payment transactions only.
+                    $paymentQuery = DB::table('transactions')
+                        ->where($debtorColumn, $debtorId)
+                        ->where($typeColumn, 'payment');
+
+                    $payments = (clone $paymentQuery)
+                        ->orderByDesc($dateColumn ?: $amountColumn)
+                        ->get();
+
+                    $totalPaid = (float) $payments->sum($amountColumn);
+                    $paymentCount = $payments->count();
+
+                    // Prepare payment display values.
+                    $payments = $payments->map(function ($payment) use (
+                        $amountColumn,
+                        $dateColumn,
+                        $columns
+                    ) {
+                        $payment->display_amount =
+                            (float) ($payment->{$amountColumn} ?? 0);
+
+                        $payment->display_date =
+                            $dateColumn && !empty($payment->{$dateColumn})
+                                ? Carbon::parse($payment->{$dateColumn})
+                                    ->format('M d, Y')
+                                : 'Not available';
+
+                        $payment->display_reference =
+                            $payment->payment_reference
+                            ?? $payment->reference_number
+                            ?? $payment->reference
+                            ?? $payment->transaction_reference
+                            ?? (
+                                isset($payment->id)
+                                    ? 'PAY-' . $payment->id
+                                    : 'N/A'
+                            );
+
+                        $method = $payment->payment_method
+                            ?? $payment->method
+                            ?? 'In-store';
+
+                        $provider = $payment->payment_provider ?? null;
+
+                        $payment->display_method = $provider
+                            ? ucfirst(str_replace('_', ' ', $method))
+                                . ' - ' . $provider
+                            : ucfirst(str_replace('_', ' ', $method));
+
+                        $payment->display_status =
+                            $payment->status ?? 'Received';
+
+                        return $payment;
+                    });
+
+                    /*
+                     * NEXT DUE DATE
+                     * Original credit date + 14 days.
+                     * Partial payments do not reset the due date.
+                     */
+
+                    $credits = DB::table('transactions')
+                        ->where($debtorColumn, $debtorId)
+                        ->where($typeColumn, 'credit')
+                        ->orderBy($dateColumn ?: 'id', 'asc')
+                        ->get();
+
+                    $totalCredits = (float) $credits->sum($amountColumn);
+
+                    $remainingBalance = max(
+                        0,
+                        $totalCredits - $totalPaid
+                    );
+
+                    if ($remainingBalance > 0) {
+                        $remainingToCover = $remainingBalance;
+
+                        foreach ($credits as $credit) {
+                            $creditAmount = (float) $credit->{$amountColumn};
+
+                            if ($creditAmount <= 0) {
+                                continue;
+                            }
+
+                            // Find the first credit that remains unpaid.
+                            if ($remainingToCover > 0) {
+                                $creditDate = $dateColumn
+                                    ? $credit->{$dateColumn}
+                                    : null;
+
+                                if ($creditDate) {
+                                    $nextDue = Carbon::parse($creditDate)
+                                        ->addDays(14)
+                                        ->toDateString();
+                                }
+
+                                break;
+                            }
+
+                            $remainingToCover -= $creditAmount;
+                        }
+                    }
                 }
-
-                $payments = $query
-                    ->orderBy(
-                        $dateColumn ?: $amountColumn,
-                        'desc'
-                    )
-                    ->get();
-
-                $totalPaid = (float) $payments->sum($amountColumn);
-                $paymentCount = $payments->count();
-
-                // Prepare display values.
-                $payments = $payments->map(function ($payment) use (
-                    $amountColumn,
-                    $dateColumn,
-                    $columns
-                ) {
-                    $payment->display_amount = (float) ($payment->{$amountColumn} ?? 0);
-
-                    $payment->display_date = $dateColumn && $payment->{$dateColumn}
-                        ? Carbon::parse($payment->{$dateColumn})->format('M d, Y')
-                        : 'Not available';
-
-                    $payment->display_reference =
-                        $payment->reference_number
-                        ?? $payment->reference
-                        ?? $payment->transaction_reference
-                        ?? ('PAY-' . $payment->id);
-
-                    $payment->display_method =
-                        $payment->payment_method
-                        ?? $payment->method
-                        ?? 'In-store';
-
-                    $payment->display_status =
-                        $payment->status
-                        ?? 'Received';
-
-                    return $payment;
-                });
             }
+        } catch (\Throwable $e) {
+            report($e);
+            $tableUnavailable = true;
         }
 
         return view('debtor.payment-history', compact(

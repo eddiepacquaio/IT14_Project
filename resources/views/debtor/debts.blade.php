@@ -796,18 +796,20 @@
                 <i class="fa-solid fa-clock-rotate-left"></i> Payment History
             </a>
 
-            <a href="#">
-                <i class="fa-solid fa-bell"></i> Notifications
+
+            <a href="{{ route('debtor.notifications') }}">
+              <i class="fa-solid fa-bell"></i>Notifications
             </a>
+
 
         </nav>
 
         <div class="menu-label">ACCOUNT</div>
 
         <nav class="menu-links">
-            <a href="#">
-                <i class="fa-solid fa-user"></i> My Profile
-            </a>
+                <a href="{{ route('debtor.profile') }}">
+                    <i class="fa-solid fa-user"></i> My Profile
+                </a>
         </nav>
 
         <div class="menu-bottom">
