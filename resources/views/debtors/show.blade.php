@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Customer Details | Track&Tally</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +42,7 @@
                 #F6F5F0;
         }
 
-        button, input {
+        button, input, textarea {
             font: inherit;
         }
 
@@ -520,7 +521,6 @@
             display: grid;
             place-items: center;
             border-radius: 12px;
-            background: #F3EEDG;
             background: #F6F0E2;
             color: #A98231;
             font-size: 17px;
@@ -769,6 +769,177 @@
             font-size: 15px;
         }
 
+        /* EDIT PROFILE MODAL */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15,30,48,.68);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .edit-modal {
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #E8EBEF;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 25px 70px rgba(0,0,0,.25);
+            animation: modalAppear .25s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 25px;
+            border-bottom: 1px solid #EEF0F3;
+            background: #FBFCFD;
+        }
+
+        .modal-header h2 {
+            color: var(--navy);
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .modal-header p {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .modal-close {
+            width: 35px;
+            height: 35px;
+            border: 1px solid #E7EAF0;
+            border-radius: 10px;
+            background: white;
+            color: var(--navy);
+            cursor: pointer;
+            font-size: 21px;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            background: #FDF0F0;
+            color: var(--red);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--navy);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #E1E6EC;
+            border-radius: 10px;
+            outline: none;
+            background: #FBFCFD;
+            color: var(--navy);
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--gold);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(201,162,75,.12);
+        }
+
+        .form-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .field-error {
+            display: block;
+            margin-top: 6px;
+            color: var(--red);
+            font-size: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 10px;
+        }
+
+        .modal-cancel,
+        .modal-save {
+            min-height: 43px;
+            padding: 0 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .modal-cancel {
+            border: 1px solid #E1E6EC;
+            background: white;
+            color: var(--navy);
+        }
+
+        .modal-cancel:hover {
+            background: #F5F6F8;
+        }
+
+        .modal-save {
+            border: 1px solid var(--navy);
+            background: linear-gradient(135deg, #29496C, #172D48);
+            color: white;
+        }
+
+        .modal-save:hover {
+            background: #345B79;
+            transform: translateY(-2px);
+        }
+
         /* FOOTER */
 
         .footer {
@@ -968,6 +1139,24 @@
                 flex-direction: column;
                 line-height: 1.7;
             }
+
+            .modal-overlay {
+                padding: 10px;
+            }
+
+            .modal-header,
+            .modal-body {
+                padding: 18px;
+            }
+
+            .modal-actions {
+                flex-direction: column-reverse;
+            }
+
+            .modal-cancel,
+            .modal-save {
+                width: 100%;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1033,7 +1222,6 @@
 
     <!-- CUSTOMER PROFILE -->
     <section class="profile-card">
-
         <div class="profile-left">
             <div class="avatar">{{ $initial }}</div>
 
@@ -1058,29 +1246,32 @@
                 {{ $hasDebt ? 'Amount the customer still needs to pay' : 'No outstanding payment' }}
             </div>
         </div>
-
     </section>
 
     <!-- ACTION BUTTONS -->
     <section class="action-section">
-
         <div class="action-heading">CUSTOMER ACTIONS</div>
 
         <div class="actions">
 
-            <a href="{{ url('/debtors/' . $debtor->id . '/edit') }}" class="action-button">
+            <!-- EDIT PROFILE MODAL BUTTON -->
+            <a href="{{ route('debtors.edit', $debtor->id) }}"
+               class="action-button"
+               data-modal-title="Edit Customer">
                 <span class="button-icon">✏️</span>
                 Edit Profile
             </a>
 
             <a href="{{ url('/debtors/' . $debtor->id . '/add-credit') }}"
-               class="action-button primary">
+               class="action-button primary"
+               data-modal-title="Add Credit">
                 <span class="button-icon">＋</span>
                 Add Credit
             </a>
 
             <a href="{{ route('debtors.payments.create', ['debtorId' => $debtor->id]) }}"
-            class="action-button payment-button">
+               class="action-button payment-button"
+               data-modal-title="Record Payment">
                 <span class="button-icon">₱</span>
                 Record Payment
             </a>
@@ -1107,7 +1298,6 @@
 
         <!-- PERSONAL INFORMATION -->
         <section class="panel">
-
             <div class="panel-header">
                 <div class="panel-header-icon">👤</div>
                 <div>
@@ -1181,7 +1371,6 @@
 
         <!-- TRANSACTION HISTORY -->
         <section class="panel">
-
             <div class="panel-header">
                 <div class="panel-header-icon">📋</div>
                 <div>
@@ -1268,7 +1457,6 @@
                             </form>
 
                         </div>
-
                     </div>
 
                 @empty
@@ -1298,5 +1486,8 @@
     </footer>
 
 </div>
+
+@include('debtors.partials.action-modal')
+
 </body>
 </html>

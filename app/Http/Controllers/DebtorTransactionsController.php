@@ -75,18 +75,18 @@ class DebtorTransactionsController extends Controller
             fn ($column) => Schema::hasColumn('transactions', $column)
         ));
 
-        // Base query: only this logged-in debtor's records.
+        // Only the logged-in debtor's transactions.
         $baseQuery = DB::table('transactions')
             ->where('debtor_id', $debtorId);
 
-        // Overall totals: do not apply search or type filters here.
+        // Overall totals for All Types.
         $allTransactionsCount = (clone $baseQuery)->count();
 
         $allTransactionsAmount = $hasAmount
             ? (float) (clone $baseQuery)->sum('amount')
             : 0;
 
-        // Query used for the displayed transaction list.
+        // Apply search.
         $query = clone $baseQuery;
 
         if ($request->filled('search')) {
@@ -108,22 +108,37 @@ class DebtorTransactionsController extends Controller
             if (count($searchableColumns)) {
                 $query->where(function ($q) use ($search, $searchableColumns) {
                     foreach ($searchableColumns as $column) {
-                        $q->orWhere($column, 'like', "%{$search}%");
+                        $q->orWhere($column, 'like', '%' . $search . '%');
                     }
                 });
             }
         }
 
-        if ($request->filled('type') && $hasType) {
-            $query->where('type', $request->input('type'));
+        // Apply Credit or Payment filter.
+        $selectedType = strtolower(trim(
+            (string) $request->input('type', '')
+        ));
+
+        if ($hasType && $selectedType === 'credit') {
+            $query->where(function ($q) {
+                $q->whereRaw('LOWER(type) LIKE ?', ['%credit%'])
+                  ->orWhereRaw('LOWER(type) LIKE ?', ['%borrow%']);
+            });
+        } elseif ($hasType && $selectedType === 'payment') {
+            $query->where(function ($q) {
+                $q->whereRaw('LOWER(type) LIKE ?', ['%payment%'])
+                  ->orWhereRaw('LOWER(type) LIKE ?', ['%paid%']);
+            });
         }
 
+        // These summary values follow the selected filter AND search.
         $totalTransactions = (clone $query)->count();
 
         $totalAmount = $hasAmount
             ? (float) (clone $query)->sum('amount')
             : 0;
 
+        // Sort records.
         if ($hasCreatedAt) {
             $query->orderByDesc('created_at');
         }
@@ -132,6 +147,7 @@ class DebtorTransactionsController extends Controller
             $query->orderByDesc('id');
         }
 
+        // Paginate records.
         $transactions = $query
             ->select($selectColumns)
             ->paginate(10)

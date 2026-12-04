@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +37,7 @@
                 linear-gradient(135deg, #f5f3ed, #e9edf0, #f4f0e6);
         }
 
-        /* Background decorations */
+        /* BACKGROUND DECORATIONS */
 
         .ambient {
             position: fixed;
@@ -71,7 +72,7 @@
             filter: blur(15px);
         }
 
-        /* Main glass container */
+        /* MAIN CONTAINER */
 
         .container {
             position: relative;
@@ -83,17 +84,13 @@
             grid-template-columns: 1fr 1fr;
             overflow: hidden;
             border-radius: 30px;
-
             background: rgba(255, 255, 255, .56);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-
             border: 1px solid rgba(255, 255, 255, .85);
-
             box-shadow:
                 0 25px 75px rgba(35, 49, 67, .13),
                 inset 0 1px 0 rgba(255, 255, 255, .9);
-
             animation: appear .8s ease both;
         }
 
@@ -108,7 +105,7 @@
             }
         }
 
-        /* Left panel */
+        /* LEFT PANEL */
 
         .left {
             position: relative;
@@ -118,14 +115,12 @@
             flex-direction: column;
             justify-content: center;
             color: white;
-
             background:
                 linear-gradient(
                     145deg,
                     rgba(19, 37, 62, .96),
                     rgba(37, 62, 91, .91)
                 );
-
             border-right: 1px solid rgba(255, 255, 255, .2);
         }
 
@@ -164,7 +159,7 @@
             z-index: 2;
         }
 
-        /* Brand */
+        /* BRAND */
 
         .brand {
             display: flex;
@@ -193,7 +188,7 @@
             color: var(--gold-light);
         }
 
-        /* Left text */
+        /* LEFT TEXT */
 
         .left h1 {
             font-size: 43px;
@@ -213,7 +208,7 @@
             max-width: 430px;
         }
 
-        /* Features */
+        /* FEATURES */
 
         .features {
             display: grid;
@@ -250,7 +245,7 @@
             font-size: 12px;
         }
 
-        /* Right panel */
+        /* RIGHT PANEL */
 
         .right {
             position: relative;
@@ -258,7 +253,6 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-
             background: rgba(255, 255, 255, .63);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
@@ -280,6 +274,45 @@
         .right-content {
             position: relative;
             z-index: 1;
+        }
+
+        /* BACK TO HOME BUTTON */
+
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: fit-content;
+            padding: 11px 16px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(23, 41, 67, .12);
+            border-radius: 11px;
+            background: rgba(255,255,255,.75);
+            color: var(--navy);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            transition: .25s ease;
+            box-shadow: 0 4px 13px rgba(23,41,67,.05);
+        }
+
+        .back-home:hover {
+            background: var(--navy);
+            color: white;
+            border-color: var(--navy);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 17px rgba(23,41,67,.15);
+        }
+
+        .back-home .arrow {
+            font-size: 17px;
+            line-height: 1;
+            transition: transform .25s ease;
+        }
+
+        .back-home:hover .arrow {
+            transform: translateX(-4px);
         }
 
         .welcome-icon {
@@ -311,7 +344,7 @@
             line-height: 1.6;
         }
 
-        /* Alerts */
+        /* ALERTS */
 
         .alert {
             padding: 13px 15px;
@@ -329,7 +362,7 @@
             border-color: #cce7d1;
         }
 
-        /* Form */
+        /* FORM */
 
         .form-group {
             margin-bottom: 23px;
@@ -399,7 +432,7 @@
             margin-top: 7px;
         }
 
-        /* Login button */
+        /* LOGIN BUTTON */
 
         .login-btn {
             position: relative;
@@ -427,7 +460,7 @@
             transform: scale(.99);
         }
 
-        /* Signup and security */
+        /* SIGNUP AND SECURITY */
 
         .signup {
             text-align: center;
@@ -453,59 +486,38 @@
             font-size: 11px;
         }
 
-        /* Responsive */
+        /* TABLET */
 
-        @media(max-width: 900px) {
+        @media (min-width: 768px) and (max-width: 1024px) {
+            body {
+                padding: 25px;
+                min-height: 100vh;
+            }
+
             .container {
-                max-width: 620px;
-                grid-template-columns: 1fr;
+                width: 95%;
+                max-width: 950px;
+                min-height: 600px;
+                grid-template-columns: 1fr 1fr;
+                border-radius: 24px;
             }
 
             .left {
-                padding: 42px;
-            }
-
-            .brand {
-                margin-bottom: 35px;
-            }
-
-            .left h1 {
-                font-size: 35px;
-            }
-
-            .features {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .left-footer {
-                margin-top: 30px;
+                padding: 40px 30px;
             }
 
             .right {
-                padding: 45px 42px;
-            }
-        }
-
-        @media(max-width: 500px) {
-            body {
-                padding: 14px;
-            }
-
-            .container {
-                border-radius: 22px;
-            }
-
-            .left {
-                padding: 30px 25px;
+                padding: 40px 30px;
             }
 
             .brand {
-                margin-bottom: 32px;
+                gap: 12px;
+                margin-bottom: 45px;
             }
 
             .brand img {
-                width: 52px;
-                height: 52px;
+                width: 54px;
+                height: 54px;
             }
 
             .brand h2 {
@@ -513,7 +525,165 @@
             }
 
             .left h1 {
+                font-size: 34px;
+            }
+
+            .left-description {
+                font-size: 13px;
+                line-height: 1.8;
+            }
+
+            .features {
+                gap: 15px;
+                margin-top: 28px;
+            }
+
+            .feature {
+                font-size: 13px;
+            }
+
+            .left-footer {
+                margin-top: 35px;
+            }
+
+            .right h1 {
+                font-size: 30px;
+            }
+
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 28px;
+            }
+
+            .welcome-icon {
+                width: 52px;
+                height: 52px;
+                margin-bottom: 19px;
+            }
+
+            .form-group {
+                margin-bottom: 19px;
+            }
+
+            .input-wrapper input {
+                padding: 14px 70px 14px 15px;
+                font-size: 13px;
+            }
+
+            .login-btn {
+                padding: 14px;
+                font-size: 14px;
+            }
+
+            .signup {
+                margin-top: 22px;
+            }
+
+            .security {
+                margin-top: 25px;
+            }
+        }
+
+        /* SMALL TABLET AND MOBILE */
+
+        @media (max-width: 767px) {
+            body {
+                padding: 18px;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 600px;
+                min-height: auto;
+                grid-template-columns: 1fr;
+                border-radius: 22px;
+            }
+
+            .left {
+                padding: 35px 30px;
+            }
+
+            .brand {
+                margin-bottom: 30px;
+            }
+
+            .brand img {
+                width: 50px;
+                height: 50px;
+            }
+
+            .brand h2 {
+                font-size: 22px;
+            }
+
+            .left h1 {
+                font-size: 30px;
+            }
+
+            .left-description {
+                font-size: 13px;
+            }
+
+            .features {
+                grid-template-columns: 1fr 1fr;
+                gap: 13px;
+            }
+
+            .feature {
+                font-size: 12px;
+            }
+
+            .left-footer {
+                margin-top: 30px;
+            }
+
+            .right {
+                padding: 38px 30px;
+            }
+
+            .right h1 {
                 font-size: 29px;
+            }
+
+            .subtitle {
+                margin-bottom: 27px;
+            }
+
+            .back-home {
+                margin-bottom: 25px;
+            }
+        }
+
+        /* SMALL MOBILE */
+
+        @media (max-width: 500px) {
+            body {
+                padding: 14px;
+            }
+
+            .container {
+                border-radius: 20px;
+            }
+
+            .left {
+                padding: 28px 23px;
+            }
+
+            .brand {
+                margin-bottom: 28px;
+            }
+
+            .brand img {
+                width: 48px;
+                height: 48px;
+            }
+
+            .brand h2 {
+                font-size: 21px;
+            }
+
+            .left h1 {
+                font-size: 27px;
             }
 
             .left-description {
@@ -522,19 +692,62 @@
 
             .features {
                 grid-template-columns: 1fr;
-                gap: 13px;
             }
 
             .right {
-                padding: 35px 25px;
+                padding: 32px 23px;
             }
 
             .right h1 {
-                font-size: 29px;
+                font-size: 26px;
+            }
+
+            .input-wrapper input {
+                padding: 14px 70px 14px 14px;
+            }
+
+            .login-btn {
+                padding: 14px;
+            }
+
+            .signup {
+                font-size: 12px;
             }
         }
 
-        @media(prefers-reduced-motion: reduce) {
+        /* SHORT TABLET SCREENS */
+
+        @media (min-width: 768px) and (max-width: 1024px)
+            and (max-height: 700px) {
+            body {
+                align-items: flex-start;
+            }
+
+            .container {
+                min-height: 560px;
+            }
+
+            .brand {
+                margin-bottom: 28px;
+            }
+
+            .left-footer {
+                margin-top: 25px;
+            }
+
+            .right {
+                padding-top: 30px;
+                padding-bottom: 30px;
+            }
+
+            .security {
+                margin-top: 18px;
+            }
+        }
+
+        /* ACCESSIBILITY */
+
+        @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation: none !important;
                 transition: none !important;
@@ -609,6 +822,12 @@
 
             <div class="right-content">
 
+                <!-- BACK TO HOME -->
+                <a href="{{ url('/') }}" class="back-home">
+                    <span class="arrow">←</span>
+                    Back to Home
+                </a>
+
                 <div class="welcome-icon">✦</div>
 
                 <h1>Welcome Back!</h1>
@@ -617,22 +836,25 @@
                     Sign in to access your store account.
                 </p>
 
+                <!-- LOGIN ERROR -->
                 @if ($errors->has('login'))
                     <div class="alert">
                         {{ $errors->first('login') }}
                     </div>
                 @endif
 
+                <!-- SUCCESS MESSAGE -->
                 @if (session('success'))
                     <div class="alert success">
                         {{ session('success') }}
                     </div>
                 @endif
 
+                <!-- LOGIN FORM -->
                 <form method="POST" action="{{ url('/login') }}">
                     @csrf
 
-                    <!-- Phone Number -->
+                    <!-- PHONE NUMBER -->
                     <div class="form-group">
 
                         <label for="phone_number">Phone Number</label>
@@ -655,7 +877,7 @@
 
                     </div>
 
-                    <!-- Password -->
+                    <!-- PASSWORD -->
                     <div class="form-group">
 
                         <label for="password">Password</label>
@@ -686,17 +908,20 @@
 
                     </div>
 
+                    <!-- SIGN IN BUTTON -->
                     <button type="submit" class="login-btn">
                         Sign In →
                     </button>
 
                 </form>
 
+                <!-- SIGNUP LINK -->
                 <div class="signup">
                     Don't have an account?
                     <a href="{{ url('/signup') }}">Create Account</a>
                 </div>
 
+                <!-- SECURITY MESSAGE -->
                 <div class="security">
                     🔒 Your store account is protected.
                 </div>
@@ -707,8 +932,10 @@
 
     </main>
 
+    <!-- JAVASCRIPT -->
     <script>
-        // Show / Hide Password
+        // SHOW / HIDE PASSWORD
+
         const passwordInput = document.getElementById('password');
         const togglePassword = document.getElementById('togglePassword');
 

@@ -33,6 +33,10 @@
             font-family: 'Inter', sans-serif;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             background: var(--bg);
             color: var(--navy);
@@ -44,12 +48,17 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        button {
+            font: inherit;
+        }
+
         /* BRAND */
 
         .brand {
             display: flex;
             align-items: center;
             gap: 10px;
+            min-width: 0;
         }
 
         .brand-logo {
@@ -57,12 +66,14 @@
             height: 42px;
             object-fit: contain;
             border-radius: 11px;
+            flex-shrink: 0;
         }
 
         .brand-name {
             font-size: 19px;
             font-weight: 900;
             letter-spacing: -.7px;
+            white-space: nowrap;
         }
 
         .brand-name span {
@@ -72,6 +83,7 @@
         /* HEADER */
 
         .app-header {
+            width: 100%;
             max-width: 650px;
             margin: auto;
             padding: 16px 20px 12px;
@@ -97,6 +109,12 @@
             cursor: pointer;
             display: grid;
             place-items: center;
+            transition: .2s;
+        }
+
+        .icon-button:hover {
+            background: var(--navy);
+            color: white;
         }
 
         .avatar {
@@ -107,6 +125,7 @@
             display: grid;
             place-items: center;
             color: var(--navy);
+            flex-shrink: 0;
         }
 
         /* MAIN */
@@ -152,6 +171,7 @@
         .welcome-content {
             position: relative;
             z-index: 2;
+            max-width: 85%;
         }
 
         .welcome-tag {
@@ -219,6 +239,7 @@
             font-size: 10px;
             color: var(--muted);
             margin-top: 5px;
+            line-height: 1.6;
         }
 
         .account-tag {
@@ -230,6 +251,7 @@
             font-size: 9px;
             font-weight: 800;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
         /* SUMMARY CARDS */
@@ -248,6 +270,12 @@
             border-radius: 15px;
             padding: 16px 14px;
             box-shadow: 0 5px 18px rgba(23,41,67,.035);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(23,41,67,.07);
         }
 
         .info-card.full {
@@ -310,6 +338,7 @@
             padding: 17px 15px;
             margin-bottom: 13px;
             box-shadow: 0 5px 18px rgba(23,41,67,.035);
+            min-width: 0;
         }
 
         .panel-heading {
@@ -329,11 +358,13 @@
             font-size: 9px;
             color: var(--muted);
             margin-top: 5px;
+            line-height: 1.6;
         }
 
         .panel-heading i {
             color: var(--gold);
             font-size: 16px;
+            flex-shrink: 0;
         }
 
         .view-debts {
@@ -341,7 +372,7 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 10px 13px;
+            padding: 11px 15px;
             background: var(--navy);
             color: white;
             text-decoration: none;
@@ -354,6 +385,7 @@
 
         .view-debts:hover {
             background: var(--navy2);
+            transform: translateY(-1px);
         }
 
         /* TABLE */
@@ -362,6 +394,8 @@
             width: 100%;
             overflow-x: auto;
             scrollbar-width: thin;
+            scrollbar-color: #cbd3dd transparent;
+            border-radius: 10px;
         }
 
         table {
@@ -392,6 +426,10 @@
             font-size: 9px;
             border-bottom: 1px solid #f0f2f5;
             white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: background .2s;
         }
 
         tbody tr:hover {
@@ -448,6 +486,7 @@
         .empty-state {
             text-align: center;
             padding: 35px 10px;
+            white-space: normal;
         }
 
         .empty-icon {
@@ -502,9 +541,7 @@
             font-weight: 800;
         }
 
-        /* =====================================
-           DASHBOARD SLIDE OUT SIDEBAR
-        ===================================== */
+        /* SIDEBAR */
 
         .overlay {
             position: fixed;
@@ -528,6 +565,7 @@
             right: 0;
             width: min(290px, 85vw);
             height: 100%;
+            height: 100dvh;
             background: linear-gradient(180deg, #172943, #102035);
             color: white;
             padding: 22px 18px;
@@ -536,6 +574,7 @@
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .sidebar.show {
@@ -566,6 +605,7 @@
             color: white;
             border-radius: 10px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .menu-label {
@@ -651,6 +691,7 @@
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
+            transition: .2s;
         }
 
         .logout-btn:hover {
@@ -703,13 +744,304 @@
             overflow: hidden;
         }
 
-        /* RESPONSIVE */
+        /* =========================================
+           TABLET: 769px - 1024px
+        ========================================= */
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .app-header,
+            .main {
+                max-width: 820px;
+            }
+
+            .app-header {
+                padding: 20px 28px 14px;
+            }
+
+            .main {
+                padding: 10px 28px 60px;
+            }
+
+            .welcome {
+                padding: 30px 28px;
+            }
+
+            .welcome h1 {
+                font-size: 30px;
+            }
+
+            .welcome p {
+                font-size: 12px;
+                max-width: 75%;
+            }
+
+            .info-grid {
+                gap: 15px;
+            }
+
+            .info-card {
+                padding: 20px;
+            }
+
+            .info-value {
+                font-size: 21px;
+            }
+
+            .panel {
+                padding: 21px;
+            }
+
+            th {
+                font-size: 9px;
+            }
+
+            td {
+                font-size: 10px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* =========================================
+           LAPTOP: 1025px - 1366px
+        ========================================= */
+
+        @media (min-width: 1025px) and (max-width: 1366px) {
+            .app-header,
+            .main {
+                max-width: 1000px;
+            }
+
+            .app-header {
+                padding: 22px 30px 15px;
+            }
+
+            .main {
+                padding: 10px 30px 60px;
+            }
+
+            .brand-logo {
+                width: 45px;
+                height: 45px;
+            }
+
+            .brand-name {
+                font-size: 21px;
+            }
+
+            .welcome {
+                padding: 34px 32px;
+                border-radius: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 32px;
+            }
+
+            .welcome p {
+                font-size: 12px;
+                max-width: 70%;
+            }
+
+            .welcome-icon {
+                width: 75px;
+                height: 75px;
+                font-size: 30px;
+            }
+
+            .section-heading h2 {
+                font-size: 18px;
+            }
+
+            .section-heading p {
+                font-size: 11px;
+            }
+
+            .info-grid {
+                gap: 16px;
+            }
+
+            .info-card {
+                padding: 21px;
+            }
+
+            .info-value {
+                font-size: 22px;
+            }
+
+            .panel {
+                padding: 22px;
+                border-radius: 18px;
+            }
+
+            .panel-heading h3 {
+                font-size: 15px;
+            }
+
+            .panel-heading p {
+                font-size: 10px;
+            }
+
+            th {
+                padding: 15px;
+                font-size: 9px;
+            }
+
+            td {
+                padding: 16px 15px;
+                font-size: 10px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* =========================================
+           DESKTOP: 1367px AND ABOVE
+        ========================================= */
+
+        @media (min-width: 1367px) {
+            .app-header,
+            .main {
+                max-width: 1150px;
+            }
+
+            .app-header {
+                padding: 25px 35px 17px;
+            }
+
+            .main {
+                padding: 12px 35px 70px;
+            }
+
+            .brand-logo {
+                width: 48px;
+                height: 48px;
+            }
+
+            .brand-name {
+                font-size: 22px;
+            }
+
+            .icon-button,
+            .avatar {
+                width: 44px;
+                height: 44px;
+            }
+
+            .welcome {
+                padding: 38px 38px;
+                border-radius: 24px;
+                margin-bottom: 28px;
+            }
+
+            .welcome h1 {
+                font-size: 36px;
+            }
+
+            .welcome p {
+                font-size: 13px;
+                max-width: 65%;
+            }
+
+            .welcome-icon {
+                width: 85px;
+                height: 85px;
+                font-size: 34px;
+                right: 35px;
+                bottom: 30px;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+
+            .section-heading p {
+                font-size: 11px;
+            }
+
+            .info-grid {
+                gap: 18px;
+                margin-bottom: 27px;
+            }
+
+            .info-card {
+                padding: 24px;
+                border-radius: 18px;
+            }
+
+            .info-icon {
+                width: 43px;
+                height: 43px;
+                font-size: 17px;
+            }
+
+            .info-label {
+                font-size: 9px;
+            }
+
+            .info-value {
+                font-size: 25px;
+            }
+
+            .info-description {
+                font-size: 9px;
+            }
+
+            .panel {
+                padding: 26px;
+                border-radius: 19px;
+                margin-bottom: 17px;
+            }
+
+            .panel-heading h3 {
+                font-size: 16px;
+            }
+
+            .panel-heading p {
+                font-size: 11px;
+            }
+
+            th {
+                padding: 17px;
+                font-size: 9px;
+            }
+
+            td {
+                padding: 18px 17px;
+                font-size: 11px;
+            }
+
+            .amount-text {
+                font-size: 12px;
+            }
+
+            .status {
+                font-size: 9px;
+            }
+
+            .view-debts {
+                padding: 13px 18px;
+                font-size: 10px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* =========================================
+           MOBILE: 768px AND BELOW
+        ========================================= */
 
         @media (max-width: 768px) {
             .app-header,
             .main {
                 width: 100%;
-                max-width: 480px;
+                max-width: 520px;
             }
 
             .app-header {
@@ -741,13 +1073,16 @@
                 border-radius: 17px;
             }
 
+            .welcome-content {
+                max-width: 83%;
+            }
+
             .welcome h1 {
                 font-size: 21px;
             }
 
             .welcome p {
                 font-size: 10px;
-                max-width: 80%;
             }
 
             .welcome-icon {
@@ -756,18 +1091,32 @@
                 right: 16px;
                 bottom: 17px;
                 font-size: 19px;
+                border-radius: 14px;
             }
 
             .section-heading h2 {
                 font-size: 14px;
             }
 
+            .section-heading p {
+                font-size: 9px;
+            }
+
             .info-grid {
                 gap: 9px;
+                margin-bottom: 18px;
             }
 
             .info-card {
                 padding: 13px 11px;
+                border-radius: 13px;
+            }
+
+            .info-icon {
+                width: 33px;
+                height: 33px;
+                font-size: 13px;
+                margin-bottom: 10px;
             }
 
             .info-value {
@@ -776,12 +1125,32 @@
 
             .panel {
                 padding: 15px 13px;
+                border-radius: 14px;
+            }
+
+            .panel-heading h3 {
+                font-size: 12px;
+            }
+
+            .panel-heading p {
+                font-size: 8px;
+            }
+
+            .table-wrap {
+                margin: 0 -2px;
+                width: calc(100% + 4px);
             }
 
             .sidebar {
                 width: min(280px, 85vw);
             }
+
+            .bottom-nav {
+                display: grid;
+            }
         }
+
+        /* SMALL MOBILE */
 
         @media (max-width: 360px) {
             .app-header {
@@ -798,8 +1167,24 @@
                 padding: 17px 14px;
             }
 
+            .welcome-content {
+                max-width: 85%;
+            }
+
             .welcome h1 {
                 font-size: 19px;
+            }
+
+            .welcome p {
+                font-size: 9px;
+            }
+
+            .welcome-icon {
+                width: 40px;
+                height: 40px;
+                right: 12px;
+                bottom: 14px;
+                font-size: 16px;
             }
 
             .info-grid {
@@ -814,14 +1199,51 @@
                 font-size: 13px;
             }
 
+            .info-label {
+                font-size: 7px;
+            }
+
             .account-tag {
                 font-size: 8px;
+                padding: 6px 7px;
+            }
+
+            .panel {
+                padding: 13px 11px;
+            }
+
+            .section-heading h2 {
+                font-size: 13px;
+            }
+
+            .section-heading p {
+                font-size: 8px;
+            }
+
+            .bottom-nav a,
+            .bottom-nav button {
+                font-size: 7px;
+            }
+
+            .bottom-nav i {
+                font-size: 15px;
             }
         }
 
-        @media (min-width: 769px) {
-            .bottom-nav {
-                display: none;
+        /* ACCESSIBILITY */
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid rgba(213,170,72,.65);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -833,7 +1255,7 @@
     <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
     <!-- DASHBOARD SLIDE OUT MENU -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Debtor navigation">
 
         <div class="sidebar-top">
 
@@ -875,7 +1297,7 @@
                 Transactions
             </a>
 
-            <a href="{{ route('debtor.payment-history') }}" class="active">
+            <a href="{{ route('debtor.payment-history') }}" class="active" aria-current="page">
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 Payment History
             </a>
@@ -950,10 +1372,12 @@
             </div>
 
             <button class="icon-button"
+                    id="menuButton"
                     type="button"
                     onclick="toggleMenu()"
                     aria-label="Open menu"
-                    aria-expanded="false">
+                    aria-expanded="false"
+                    aria-controls="sidebar">
                 <i class="fa-solid fa-bars"></i>
             </button>
 
@@ -1217,7 +1641,7 @@
     </main>
 
     <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Mobile navigation">
 
         <a href="{{ route('debtor.dashboard') }}">
             <i class="fa-solid fa-house"></i>
@@ -1236,7 +1660,8 @@
 
         <button type="button"
                 class="active"
-                onclick="toggleMenu()">
+                onclick="toggleMenu()"
+                aria-label="Open more menu">
             <i class="fa-solid fa-bars"></i>
             <span>More</span>
         </button>
@@ -1247,6 +1672,7 @@
     <script>
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('overlay');
+        const menuButton = document.getElementById('menuButton');
 
         function toggleMenu() {
             const isOpen = !sidebar.classList.contains('show');
@@ -1255,9 +1681,13 @@
             overlay.classList.toggle('show', isOpen);
             document.body.classList.toggle('menu-open', isOpen);
 
-            document.querySelectorAll('.icon-button').forEach(button => {
-                button.setAttribute('aria-expanded', isOpen);
-            });
+            if (menuButton) {
+                menuButton.setAttribute('aria-expanded', isOpen);
+                menuButton.setAttribute(
+                    'aria-label',
+                    isOpen ? 'Close menu' : 'Open menu'
+                );
+            }
         }
 
         function closeMenu() {
@@ -1265,15 +1695,23 @@
             overlay.classList.remove('show');
             document.body.classList.remove('menu-open');
 
-            document.querySelectorAll('.icon-button').forEach(button => {
-                button.setAttribute('aria-expanded', 'false');
-            });
+            if (menuButton) {
+                menuButton.setAttribute('aria-expanded', 'false');
+                menuButton.setAttribute('aria-label', 'Open menu');
+            }
         }
 
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 closeMenu();
             }
+        });
+
+        // Close menu when clicking a sidebar navigation link.
+        sidebar.querySelectorAll('.menu-links a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                closeMenu();
+            });
         });
     </script>
 

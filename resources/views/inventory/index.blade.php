@@ -8,24 +8,30 @@
 
     <title>Inventory | Track&Tally</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
         :root {
-            --navy: #192e50;
-            --navy-light: #344a69;
-            --gold: #d9a928;
-            --gold-light: #fff4d5;
-            --cream: #f8f7f2;
-            --white: #ffffff;
-            --text: #202b3c;
-            --muted: #87909e;
-            --border: #e9eaf0;
-            --green: #16875d;
-            --red: #d94b4b;
-            --orange: #dc8b28;
-            --shadow: 0 8px 25px rgba(23,36,59,.06);
+            --navy: #172B4D;
+            --navy-light: #29456F;
+            --navy-dark: #10213D;
+            --gold: #D9A928;
+            --gold-light: #F0C75E;
+            --gold-soft: #FBF5E5;
+            --cream: #F5F3ED;
+            --white: #FFFFFF;
+            --text: #27364B;
+            --muted: #8993A3;
+            --border: #E8E9EC;
+            --green: #218653;
+            --green-soft: #EAF6EF;
+            --red: #D94B45;
+            --red-soft: #FDEDEC;
+            --orange: #DC8B28;
+            --shadow: 0 8px 30px rgba(23,43,77,.06);
         }
 
         * {
@@ -35,7 +41,7 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: Inter, sans-serif;
             background: var(--cream);
             color: var(--text);
             min-height: 100vh;
@@ -50,79 +56,60 @@
             font-family: inherit;
         }
 
-        .app {
-            min-height: 100vh;
-        }
-
         /* =====================================
-           SIDEBAR - ORIGINAL DESIGN PRESERVED
+           SIDEBAR - SAME AS DEBTORS PAGE
         ===================================== */
 
         .sidebar {
             position: fixed;
             top: 0;
             left: 0;
-            width: 242px;
+            width: 245px;
             height: 100vh;
+            padding: 25px 14px;
             background: var(--navy);
             color: white;
-            padding: 26px 13px;
             display: flex;
             flex-direction: column;
-            z-index: 100;
+            z-index: 1000;
             overflow-y: auto;
-            border-left: 3px solid rgba(217,169,40,.12);
+            transition: transform .3s ease;
         }
 
         .brand {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 0 13px 35px;
-            min-height: 70px;
+            padding: 0 12px 34px;
         }
 
         .brand img {
             width: 43px;
             height: 43px;
             object-fit: contain;
-            border-radius: 12px;
+            border-radius: 10px;
             background: white;
-            flex-shrink: 0;
-        }
-
-        .brand-icon {
-            width: 43px;
-            height: 43px;
-            background: var(--gold);
-            color: var(--navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            font-size: 20px;
-            flex-shrink: 0;
+            padding: 3px;
         }
 
         .brand-name {
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 900;
             letter-spacing: -.7px;
-            white-space: nowrap;
             color: white;
         }
 
         .brand-name span {
-            color: var(--gold);
+            color: var(--gold-light);
         }
 
         .menu-label {
-            color: #8fa3bf;
+            color: #9AABC2;
             font-size: 10px;
             font-weight: 800;
             letter-spacing: 1.5px;
-            padding: 0 15px;
-            margin: 9px 0 12px;
+            padding: 0 14px;
+            margin: 8px 0 13px;
         }
 
         .nav-menu {
@@ -134,65 +121,62 @@
         .nav-link {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 14px;
             min-height: 47px;
-            padding: 12px 13px;
+            padding: 12px 14px;
+            color: #D3DCE9;
+            text-decoration: none;
             border-radius: 11px;
-            border-left: 2px solid transparent;
-            color: #d0d9e8;
-            font-size: 13px;
+            border-left: 3px solid transparent;
+            font-size: 12px;
             font-weight: 600;
-            transition: all .22s ease;
+            transition: .2s ease;
         }
 
         .nav-link i {
-            width: 20px;
+            width: 19px;
             text-align: center;
             font-size: 14px;
-            color: #c5d1e3;
         }
 
         .nav-link:hover {
+            background: rgba(255,255,255,.08);
             color: white;
-            background: rgba(255,255,255,.07);
         }
 
         .nav-link.active {
-            background: #344a69;
+            background: #344A69;
+            border-left-color: var(--gold);
             color: white;
-            border-left: 2px solid #e0aa19;
             font-weight: 800;
         }
 
         .nav-link.active i {
-            color: white;
+            color: var(--gold-light);
         }
 
         .sidebar-bottom {
             margin-top: auto;
-            padding-top: 17px;
         }
 
         .sidebar-profile {
             display: flex;
             align-items: center;
             gap: 11px;
-            padding: 27px 9px 15px;
-            border-top: 1px solid rgba(255,255,255,.09);
-            margin-bottom: 0;
+            padding: 23px 10px 17px;
+            border-top: 1px solid rgba(255,255,255,.1);
         }
 
         .avatar {
-            width: 37px;
-            height: 37px;
-            min-width: 37px;
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            display: grid;
+            place-items: center;
             border-radius: 11px;
-            background: #e0aa19;
+            background: var(--gold);
             color: var(--navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 900;
         }
 
@@ -202,8 +186,8 @@
 
         .profile-info strong {
             display: block;
-            font-size: 12px;
             color: white;
+            font-size: 11px;
             font-weight: 800;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -212,32 +196,60 @@
 
         .profile-info small {
             display: block;
-            color: #a9b9ce;
+            color: #A9B8CC;
             font-size: 10px;
-            margin-top: 3px;
+            margin-top: 4px;
         }
 
         .logout-button {
             width: 100%;
-            min-height: 40px;
+            min-height: 42px;
             display: flex;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             gap: 10px;
-            padding: 11px 14px;
-            background: #2c4262;
-            border: none;
+            border: 0;
+            border-radius: 11px;
+            background: #2B4161;
             color: white;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
-            border-radius: 11px;
             transition: .2s;
         }
 
         .logout-button:hover {
-            background: #3a5275;
+            background: #405779;
+        }
+
+        /* MOBILE SIDEBAR */
+
+        .mobile-menu-button {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1100;
+            width: 43px;
+            height: 43px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--navy);
             color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10,20,35,.5);
+            z-index: 900;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
         }
 
         /* =====================================
@@ -245,30 +257,19 @@
         ===================================== */
 
         .main {
-            margin-left: 242px;
+            width: calc(100% - 245px);
+            max-width: 1600px;
+            margin-left: 245px;
+            padding: 34px 40px 55px;
             min-height: 100vh;
-            padding: 32px 38px 50px;
         }
 
         .topbar {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
             gap: 20px;
             margin-bottom: 32px;
-        }
-
-        .page-heading h1 {
-            color: var(--navy);
-            font-size: 29px;
-            font-weight: 900;
-            letter-spacing: -1.2px;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 8px;
         }
 
         .topbar-right {
@@ -295,9 +296,7 @@
             color: var(--gold);
         }
 
-        /* =====================================
-           BUTTONS
-        ===================================== */
+        /* BUTTONS */
 
         .btn {
             display: inline-flex;
@@ -347,9 +346,7 @@
             background: #f1f2f5;
         }
 
-        /* =====================================
-           ALERTS
-        ===================================== */
+        /* ALERTS */
 
         .alert {
             padding: 14px 17px;
@@ -374,9 +371,7 @@
             border: 1px solid #f2cece;
         }
 
-        /* =====================================
-           INVENTORY INTRO BANNER
-        ===================================== */
+        /* INVENTORY INTRO */
 
         .inventory-intro {
             position: relative;
@@ -463,9 +458,7 @@
             transform: rotate(5deg);
         }
 
-        /* =====================================
-           SUMMARY CARDS
-        ===================================== */
+        /* SUMMARY CARDS */
 
         .stats-grid {
             display: grid;
@@ -498,7 +491,7 @@
             bottom: -50px;
             width: 125px;
             height: 125px;
-            background: var(--gold-light);
+            background: var(--gold-soft);
             border-radius: 50%;
             opacity: .75;
             pointer-events: none;
@@ -534,7 +527,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--gold-light);
+            background: var(--gold-soft);
             color: #b98712;
             font-size: 17px;
             transition: .3s;
@@ -584,7 +577,7 @@
             z-index: 1;
         }
 
-        /* LOW / OUT STOCK BUTTONS */
+        /* STOCK SUMMARY BUTTONS */
 
         .stock-summary-actions {
             display: flex;
@@ -606,6 +599,7 @@
             font-weight: 800;
             transition: .2s;
             border: 1px solid transparent;
+            cursor: pointer;
         }
 
         .stock-summary-btn.low {
@@ -630,9 +624,7 @@
             transform: translateY(-2px);
         }
 
-        /* =====================================
-           INVENTORY PANEL
-        ===================================== */
+        /* INVENTORY PANEL */
 
         .inventory-panel {
             background: white;
@@ -709,9 +701,7 @@
             background: white;
         }
 
-        /* =====================================
-           STOCK FILTER BUTTONS
-        ===================================== */
+        /* STOCK FILTERS */
 
         .stock-filter-group {
             display: flex;
@@ -761,7 +751,7 @@
             box-shadow: 0 4px 10px rgba(25,46,80,.16);
         }
 
-        .stock-filter-btn .filter-count {
+        .filter-count {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -778,9 +768,7 @@
             color: white;
         }
 
-        /* =====================================
-           INVENTORY TABLE
-        ===================================== */
+        /* INVENTORY TABLE */
 
         .table-wrapper {
             width: 100%;
@@ -908,9 +896,7 @@
             font-size: 6px;
         }
 
-        /* =====================================
-           ACTION BUTTONS
-        ===================================== */
+        /* ACTION BUTTONS */
 
         .actions {
             display: flex;
@@ -934,7 +920,7 @@
         }
 
         .action-btn.edit:hover {
-            background: var(--gold-light);
+            background: var(--gold-soft);
             border-color: var(--gold);
             color: #9b710e;
             transform: translateY(-2px);
@@ -947,9 +933,7 @@
             transform: translateY(-2px);
         }
 
-        /* =====================================
-           EMPTY STATE
-        ===================================== */
+        /* EMPTY STATE */
 
         .empty-state {
             padding: 65px 20px;
@@ -960,7 +944,7 @@
             width: 70px;
             height: 70px;
             border-radius: 20px;
-            background: var(--gold-light);
+            background: var(--gold-soft);
             color: #bd8b17;
             display: flex;
             align-items: center;
@@ -998,33 +982,11 @@
             margin-right: 5px;
         }
 
-        /* =====================================
-           MOBILE MENU
-        ===================================== */
-
-        .mobile-menu-button {
-            display: none;
-            width: 39px;
-            height: 39px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: white;
-            color: var(--navy);
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        .sidebar-overlay {
-            display: none;
-        }
-
-        /* =====================================
-           RESPONSIVE
-        ===================================== */
+        /* RESPONSIVE */
 
         @media (max-width: 1100px) {
             .main {
-                padding: 25px;
+                padding: 28px 24px;
             }
 
             .stats-grid {
@@ -1052,43 +1014,33 @@
         @media (max-width: 760px) {
             .sidebar {
                 transform: translateX(-100%);
-                transition: .3s;
             }
 
             .sidebar.open {
                 transform: translateX(0);
             }
 
-            .sidebar-overlay.show {
-                display: block;
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,.45);
-                z-index: 90;
+            .mobile-menu-button {
+                display: flex;
+                justify-content: center;
+                align-items: center;
             }
 
             .main {
+                width: 100%;
                 margin-left: 0;
-                padding: 20px 15px 35px;
-            }
-
-            .mobile-menu-button {
-                display: flex;
-                align-items: center;
-                justify-content: center;
+                padding: 75px 15px 35px;
             }
 
             .topbar {
                 align-items: flex-start;
+                justify-content: flex-end;
                 gap: 12px;
             }
 
-            .page-heading h1 {
-                font-size: 22px;
-            }
-
-            .page-heading p {
-                font-size: 10px;
+            .topbar-right {
+                flex-wrap: wrap;
+                justify-content: flex-end;
             }
 
             .date-display {
@@ -1154,16 +1106,39 @@
                 font-size: 10px;
             }
 
-            .page-heading h1 {
-                font-size: 19px;
-            }
-
             .panel-title h2 {
                 font-size: 14px;
             }
 
             .intro-decoration {
                 display: none;
+            }
+        }
+
+        @media print {
+            .sidebar,
+            .mobile-menu-button,
+            .sidebar-overlay,
+            .topbar-right,
+            .actions,
+            .stock-filter-group {
+                display: none !important;
+            }
+
+            .main {
+                width: 100%;
+                margin: 0;
+                padding: 15px;
+            }
+
+            body {
+                background: white;
+            }
+
+            .inventory-panel,
+            .stat-card,
+            .inventory-intro {
+                box-shadow: none;
             }
         }
     </style>
@@ -1205,12 +1180,21 @@
 
 <div class="app">
 
-    <!-- SIDEBAR OVERLAY -->
-    <div class="sidebar-overlay"
-         id="sidebarOverlay"
-         onclick="toggleSidebar()"></div>
+    {{-- MOBILE MENU BUTTON --}}
 
-    <!-- SIDEBAR - MAIN MENU UNCHANGED -->
+    <button class="mobile-menu-button"
+            id="mobileMenuButton"
+            type="button"
+            aria-label="Open navigation">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    {{-- SIDEBAR OVERLAY --}}
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    {{-- SIDEBAR - SAME AS DEBTORS PAGE --}}
+
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
@@ -1218,15 +1202,11 @@
             <img
                 src="{{ asset('icon.png') }}"
                 alt="Track&Tally Logo"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                onerror="this.style.display='none';"
             >
 
-            <div class="brand-icon" style="display:none;">
-                <i class="fas fa-store"></i>
-            </div>
-
             <div class="brand-name">
-                Track<span>&Tally</span>
+                Track<span>&</span>Tally
             </div>
 
         </div>
@@ -1235,33 +1215,28 @@
 
         <nav class="nav-menu">
 
-            <a href="{{ route('dashboard') }}"
-               class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <i class="fas fa-house"></i>
+            <a href="{{ url('/dashboard') }}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
                 <span>Home</span>
             </a>
 
-            <a href="{{ route('debtors.index') }}"
-               class="nav-link {{ request()->routeIs('debtors.*') ? 'active' : '' }}">
-                <i class="fas fa-chess-pawn"></i>
+            <a href="{{ route('debtors.index') }}" class="nav-link">
+                <i class="fa-solid fa-users"></i>
                 <span>Debtors</span>
             </a>
 
-            <a href="{{ route('sell.index') }}"
-               class="nav-link {{ request()->routeIs('sell.*') ? 'active' : '' }}">
-                <i class="fas fa-cart-shopping"></i>
+            <a href="{{ route('sell.index') }}" class="nav-link">
+                <i class="fa-solid fa-cart-shopping"></i>
                 <span>Sell</span>
             </a>
 
-            <a href="{{ route('inventory.index') }}"
-               class="nav-link {{ request()->routeIs('inventory.*') ? 'active' : '' }}">
-                <i class="fas fa-table-cells"></i>
+            <a href="{{ route('inventory.index') }}" class="nav-link active">
+                <i class="fa-solid fa-boxes-stacked"></i>
                 <span>Inventory</span>
             </a>
 
-            <a href="{{ route('reports.index') }}"
-               class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                <i class="fas fa-bars-progress"></i>
+            <a href="{{ route('reports.index') }}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i>
                 <span>Reports</span>
             </a>
 
@@ -1286,7 +1261,7 @@
                 @csrf
 
                 <button type="submit" class="logout-button">
-                    <i class="fas fa-right-from-bracket"></i>
+                    <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Log Out</span>
                 </button>
             </form>
@@ -1295,13 +1270,14 @@
 
     </aside>
 
-    <!-- MAIN CONTENT -->
+    {{-- MAIN CONTENT --}}
+
     <main class="main">
 
-        <!-- TOPBAR -->
-            <header class="topbar">
+        {{-- TOPBAR --}}
 
- 
+        <header class="topbar">
+
             <div class="topbar-right">
 
                 <div class="date-display">
@@ -1309,13 +1285,11 @@
                     {{ now()->format('F d, Y') }}
                 </div>
 
-                <!-- SCAN SUPPLIER RECEIPT BUTTON -->
                 <a href="{{ route('receipt.index') }}" class="btn btn-dark">
                     <i class="fas fa-receipt"></i>
                     Scan Receipt
                 </a>
 
-                <!-- ADD PRODUCT BUTTON -->
                 <a href="{{ route('inventory.create') }}" class="btn btn-primary">
                     <i class="fas fa-plus"></i>
                     Add Product
@@ -1323,10 +1297,10 @@
 
             </div>
 
-
         </header>
 
-        <!-- SUCCESS MESSAGE -->
+        {{-- SUCCESS MESSAGE --}}
+
         @if(session('success'))
             <div class="alert alert-success" id="successAlert">
                 <i class="fas fa-circle-check"></i>
@@ -1334,7 +1308,8 @@
             </div>
         @endif
 
-        <!-- INFO MESSAGE -->
+        {{-- INFO MESSAGE --}}
+
         @if(session('info'))
             <div class="alert alert-success">
                 <i class="fas fa-circle-info"></i>
@@ -1342,7 +1317,8 @@
             </div>
         @endif
 
-        <!-- ERROR MESSAGE -->
+        {{-- ERROR MESSAGE --}}
+
         @if(session('error'))
             <div class="alert alert-error">
                 <i class="fas fa-circle-exclamation"></i>
@@ -1350,10 +1326,12 @@
             </div>
         @endif
 
-        <!-- VALIDATION ERRORS -->
+        {{-- VALIDATION ERRORS --}}
+
         @if($errors->any())
             <div class="alert alert-error">
                 <i class="fas fa-circle-exclamation"></i>
+
                 <div>
                     @foreach($errors->all() as $error)
                         <div>{{ $error }}</div>
@@ -1362,7 +1340,8 @@
             </div>
         @endif
 
-        <!-- INVENTORY INTRO -->
+        {{-- INVENTORY INTRO --}}
+
         <section class="inventory-intro">
 
             <div class="intro-content">
@@ -1387,10 +1366,12 @@
 
         </section>
 
-        <!-- SUMMARY CARDS -->
+        {{-- SUMMARY CARDS --}}
+
         <section class="stats-grid">
 
-            <!-- TOTAL PRODUCTS -->
+            {{-- TOTAL PRODUCTS --}}
+
             <div class="stat-card">
 
                 <div class="stat-top">
@@ -1416,7 +1397,8 @@
 
             </div>
 
-            <!-- TOTAL STOCK -->
+            {{-- TOTAL STOCK --}}
+
             <div class="stat-card green-card">
 
                 <div class="stat-top">
@@ -1442,7 +1424,8 @@
 
             </div>
 
-            <!-- LOW / OUT OF STOCK -->
+            {{-- LOW / OUT OF STOCK --}}
+
             <div class="stat-card red-card">
 
                 <div class="stat-top">
@@ -1483,7 +1466,8 @@
 
         </section>
 
-        <!-- INVENTORY TABLE -->
+        {{-- INVENTORY TABLE --}}
+
         <section class="inventory-panel">
 
             <div class="panel-header">
@@ -1523,7 +1507,8 @@
 
             </div>
 
-            <!-- STOCK FILTER BUTTONS -->
+            {{-- STOCK FILTER BUTTONS --}}
+
             <div class="stock-filter-group">
 
                 <span class="filter-label">FILTER STOCK:</span>
@@ -1586,7 +1571,8 @@
 
             </div>
 
-            <!-- TABLE -->
+            {{-- TABLE --}}
+
             <div class="table-wrapper">
 
                 <table class="inventory-table">
@@ -1630,7 +1616,8 @@
                             <tr class="product-row"
                                 data-status="{{ $status }}">
 
-                                <!-- PRODUCT -->
+                                {{-- PRODUCT --}}
+
                                 <td>
                                     <div class="product-cell">
 
@@ -1651,14 +1638,16 @@
                                     </div>
                                 </td>
 
-                                <!-- CATEGORY -->
+                                {{-- CATEGORY --}}
+
                                 <td>
                                     <span class="category-badge">
                                         {{ $product->category ?: 'Uncategorized' }}
                                     </span>
                                 </td>
 
-                                <!-- UNIT -->
+                                {{-- UNIT --}}
+
                                 <td>
                                     {{ $product->unit ?: 'Piece' }}
 
@@ -1669,24 +1658,28 @@
                                     @endif
                                 </td>
 
-                                <!-- SELLING PRICE -->
+                                {{-- SELLING PRICE --}}
+
                                 <td class="price">
                                     ₱{{ number_format((float)($product->item_price ?? 0), 2) }}
                                 </td>
 
-                                <!-- PACKAGE PRICE -->
+                                {{-- PACKAGE PRICE --}}
+
                                 <td class="price">
                                     ₱{{ number_format((float)($product->unit_price ?? 0), 2) }}
                                 </td>
 
-                                <!-- STOCK -->
+                                {{-- STOCK --}}
+
                                 <td>
                                     <span class="stock-number">
                                         {{ number_format($stock, 2) }}
                                     </span>
                                 </td>
 
-                                <!-- STATUS -->
+                                {{-- STATUS --}}
+
                                 <td>
                                     <span class="stock-status {{ $statusClass }}">
                                         <i class="fas fa-circle"></i>
@@ -1694,7 +1687,8 @@
                                     </span>
                                 </td>
 
-                                <!-- ACTIONS -->
+                                {{-- ACTIONS --}}
+
                                 <td>
                                     <div class="actions">
 
@@ -1702,9 +1696,7 @@
                                            class="action-btn edit"
                                            title="Edit Product"
                                            aria-label="Edit Product">
-
                                             <i class="fas fa-pen"></i>
-
                                         </a>
 
                                         <form
@@ -1719,9 +1711,7 @@
                                                     class="action-btn delete"
                                                     title="Delete Product"
                                                     aria-label="Delete Product">
-
                                                 <i class="fas fa-trash"></i>
-
                                             </button>
 
                                         </form>
@@ -1764,7 +1754,8 @@
 
                         @endforelse
 
-                        <!-- FILTER EMPTY STATE -->
+                        {{-- FILTER EMPTY STATE --}}
+
                         <tr id="noFilterResults" style="display:none;">
 
                             <td colspan="8">
@@ -1802,7 +1793,8 @@
 
             </div>
 
-            <!-- PANEL FOOTER -->
+            {{-- PANEL FOOTER --}}
+
             <div class="panel-footer">
 
                 <span id="productCount">
@@ -1823,47 +1815,48 @@
 </div>
 
 <script>
-
     /* =====================================
        MOBILE SIDEBAR
     ===================================== */
 
-    function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('show');
-
+    function closeSidebar() {
+        sidebar.classList.remove('open');
+        sidebarOverlay.classList.remove('show');
     }
 
+    if (mobileMenuButton) {
+        mobileMenuButton.addEventListener('click', function () {
+            sidebar.classList.toggle('open');
+            sidebarOverlay.classList.toggle('show');
+        });
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    }
 
     /* =====================================
        DELETE CONFIRMATION
     ===================================== */
 
     function confirmDelete(form) {
-
         return confirm(
             'Are you sure you want to delete this product from your inventory?'
         );
-
     }
-
 
     /* =====================================
        STOCK FILTER BUTTONS
     ===================================== */
 
     const stockFilterButtons = document.querySelectorAll('.stock-filter-btn');
-
     const productRows = document.querySelectorAll('.product-row');
-
     const noFilterResults = document.getElementById('noFilterResults');
-
     const productCount = document.getElementById('productCount');
-
 
     function setStockFilter(selected) {
 
@@ -1872,7 +1865,6 @@
         productRows.forEach(function(row) {
 
             const status = row.dataset.status;
-
             const show = selected === 'all' || selected === status;
 
             row.style.display = show ? '' : 'none';
@@ -1883,7 +1875,6 @@
 
         });
 
-
         stockFilterButtons.forEach(function(button) {
 
             button.classList.toggle(
@@ -1892,7 +1883,6 @@
             );
 
         });
-
 
         if (noFilterResults) {
 
@@ -1903,7 +1893,6 @@
 
         }
 
-
         if (productCount) {
 
             productCount.textContent =
@@ -1912,7 +1901,6 @@
         }
 
     }
-
 
     /* =====================================
        SEARCH INPUT
@@ -1931,7 +1919,6 @@
         });
 
     }
-
 
     /* =====================================
        AUTO-HIDE SUCCESS MESSAGE
@@ -1953,7 +1940,6 @@
         }
 
     }, 4000);
-
 
 </script>
 

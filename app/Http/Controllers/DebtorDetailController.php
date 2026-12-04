@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class DebtorDetailController extends Controller
 
     /**
      * Get a debtor belonging to the logged-in user.
+     * Add safe defaults for optional database columns.
      */
     private function getDebtor($id, $userId)
     {
@@ -39,7 +41,31 @@ class DebtorDetailController extends Controller
             $query->whereNull('deleted_at');
         }
 
-        return $query->first();
+        $debtor = $query->first();
+
+        if (!$debtor) {
+            return null;
+        }
+
+        // Prevent undefined property errors in Blade.
+        $optionalFields = [
+            'id_number',
+            'address',
+            'credit_limit',
+            'notes',
+            'profile_photo_uri',
+            'id_photo_uri',
+            'contact_number',
+            'full_name',
+        ];
+
+        foreach ($optionalFields as $field) {
+            if (!property_exists($debtor, $field)) {
+                $debtor->{$field} = null;
+            }
+        }
+
+        return $debtor;
     }
 
     /**
@@ -51,7 +77,6 @@ class DebtorDetailController extends Controller
             return;
         }
 
-        // Only delete files stored on Laravel's public disk.
         $path = preg_replace('#^storage/#', '', $fileUri);
 
         if (
@@ -69,7 +94,7 @@ class DebtorDetailController extends Controller
     {
         $type = strtolower($transaction->type ?? '');
 
-        return in_array($type, ['payment', 'paid']);
+        return in_array($type, ['payment', 'paid'], true);
     }
 
     /**
@@ -133,9 +158,6 @@ class DebtorDetailController extends Controller
             abort(404, 'Customer not found.');
         }
 
-        /*
-         * Validate customer information.
-         */
         $validated = $request->validate([
             'full_name' => [
                 'required',
@@ -205,9 +227,6 @@ class DebtorDetailController extends Controller
             ],
         ]);
 
-        /*
-         * Check whether the password column exists.
-         */
         if (
             !empty($validated['password']) &&
             !Schema::hasColumn('debtors', 'password')
@@ -243,8 +262,7 @@ class DebtorDetailController extends Controller
         }
 
         /*
-         * Update password only when a new password is provided.
-         * Never save a plain-text password.
+         * Update password only when provided.
          */
         if (!empty($validated['password'])) {
             $updates['password'] = Hash::make(
@@ -262,7 +280,7 @@ class DebtorDetailController extends Controller
         $filesToDelete = [];
 
         /*
-         * Upload a new profile photo.
+         * Upload profile photo.
          */
         if ($request->hasFile('profile_photo')) {
             if (!Schema::hasColumn('debtors', 'profile_photo_uri')) {
@@ -278,7 +296,6 @@ class DebtorDetailController extends Controller
 
             $newFiles[] = $path;
 
-            // Save URI in the format expected by asset().
             $updates['profile_photo_uri'] = 'storage/' . $path;
 
             if ($oldProfilePhoto) {
@@ -295,11 +312,10 @@ class DebtorDetailController extends Controller
         }
 
         /*
-         * Upload a new ID photo.
+         * Upload ID photo.
          */
         if ($request->hasFile('id_photo')) {
             if (!Schema::hasColumn('debtors', 'id_photo_uri')) {
-                // Remove the newly uploaded profile file if applicable.
                 foreach ($newFiles as $file) {
                     Storage::disk('public')->delete($file);
                 }
@@ -353,18 +369,17 @@ class DebtorDetailController extends Controller
                 $query->whereNull('deleted_at');
             }
 
-            $query->update($updates);
+            if (!empty($updates)) {
+                $query->update($updates);
+            }
 
             /*
-             * Delete old photos after the database update succeeds.
+             * Delete old photos after successful update.
              */
             foreach (array_unique($filesToDelete) as $fileUri) {
                 $this->deleteStoredFile($fileUri);
             }
         } catch (\Throwable $e) {
-            /*
-             * Clean up newly uploaded files if updating fails.
-             */
             foreach ($newFiles as $file) {
                 Storage::disk('public')->delete($file);
             }

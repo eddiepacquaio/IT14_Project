@@ -3,15 +3,36 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="Track & Tally debtor transactions">
 
     <title>Transactions | Track&Tally</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    @php
+        $selectedType = strtolower(trim((string) request('type', '')));
+        $searchValue = request('search', '');
+
+        if ($selectedType === 'credit') {
+            $summaryTitle = 'CREDIT TRANSACTIONS';
+            $summaryDescription = 'Total recorded credit transactions';
+            $amountTitle = 'TOTAL CREDIT AMOUNT';
+        } elseif ($selectedType === 'payment') {
+            $summaryTitle = 'PAYMENT TRANSACTIONS';
+            $summaryDescription = 'Total recorded payment transactions';
+            $amountTitle = 'TOTAL PAYMENT AMOUNT';
+        } else {
+            $summaryTitle = 'ALL TRANSACTIONS';
+            $summaryDescription = 'Total recorded transactions';
+            $amountTitle = 'TOTAL TRANSACTION AMOUNT';
+        }
+    @endphp
 
     <style>
         :root {
@@ -22,9 +43,8 @@
             --muted: #8995a4;
             --border: #edf0f4;
             --green: #219653;
-            --green-bg: #eaf8ef;
             --red: #d64545;
-            --red-bg: #fff0f0;
+            --blue: #355779;
         }
 
         * {
@@ -32,6 +52,10 @@
             padding: 0;
             box-sizing: border-box;
             font-family: 'Inter', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -45,16 +69,21 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        button:focus-visible, a:focus-visible,
-        input:focus-visible, select:focus-visible {
-            outline: 2px solid var(--gold);
-            outline-offset: 3px;
+        button, input, select {
+            font: inherit;
         }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* BRAND */
 
         .brand {
             display: flex;
             align-items: center;
             gap: 10px;
+            min-width: 0;
         }
 
         .brand-logo {
@@ -62,19 +91,25 @@
             height: 42px;
             object-fit: contain;
             border-radius: 11px;
+            flex-shrink: 0;
         }
 
         .brand-name {
             font-size: 19px;
             font-weight: 900;
             letter-spacing: -.7px;
+            white-space: nowrap;
+            color: var(--navy);
         }
 
         .brand-name span {
             color: var(--gold);
         }
 
+        /* HEADER */
+
         .app-header {
+            width: 100%;
             max-width: 650px;
             margin: auto;
             padding: 16px 20px 12px;
@@ -89,29 +124,37 @@
             gap: 9px;
         }
 
-        .avatar, .icon-button {
+        .icon-button {
             width: 40px;
             height: 40px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-        }
-
-        .avatar {
-            background: linear-gradient(135deg, #fff5dc, #e6c46e);
-            color: var(--navy);
-        }
-
-        .icon-button {
             border: 1px solid var(--border);
+            border-radius: 12px;
             background: white;
             color: var(--navy);
+            font-size: 15px;
             cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: .2s;
         }
 
         .icon-button:hover {
-            background: #f1f4f8;
+            background: var(--navy);
+            color: white;
         }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #fff5dc, #e6c46e);
+            display: grid;
+            place-items: center;
+            color: var(--navy);
+            flex-shrink: 0;
+        }
+
+        /* MAIN */
 
         .main {
             width: 100%;
@@ -127,14 +170,16 @@
             margin: 5px 0 15px;
         }
 
+        /* WELCOME */
+
         .welcome {
             position: relative;
             overflow: hidden;
             background: linear-gradient(135deg, #355779, #172943 80%);
             border-radius: 20px;
-            padding: 24px 22px;
+            padding: 25px 22px;
             color: white;
-            margin-bottom: 22px;
+            margin-bottom: 23px;
             box-shadow: 0 12px 28px rgba(23,41,67,.15);
         }
 
@@ -152,6 +197,7 @@
         .welcome-content {
             position: relative;
             z-index: 2;
+            max-width: 85%;
         }
 
         .welcome-tag {
@@ -166,13 +212,13 @@
             font-size: 9px;
             font-weight: 800;
             letter-spacing: 1px;
-            margin-bottom: 13px;
+            margin-bottom: 14px;
         }
 
         .welcome h1 {
-            font-size: 25px;
+            font-size: clamp(21px, 6vw, 27px);
             font-weight: 900;
-            line-height: 1.4;
+            line-height: 1.35;
         }
 
         .welcome h1 span {
@@ -183,13 +229,29 @@
             color: #c7d3df;
             font-size: 11px;
             line-height: 1.8;
-            margin-top: 8px;
+            margin-top: 9px;
         }
+
+        .welcome-icon {
+            position: absolute;
+            right: 25px;
+            bottom: 22px;
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: rgba(255,255,255,.12);
+            color: #f1d48d;
+            font-size: 27px;
+        }
+
+        /* SECTION */
 
         .section-heading {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
             margin-bottom: 13px;
         }
@@ -203,6 +265,7 @@
             font-size: 10px;
             color: var(--muted);
             margin-top: 5px;
+            line-height: 1.6;
         }
 
         .account-tag {
@@ -214,31 +277,41 @@
             font-size: 9px;
             font-weight: 800;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .summary-grid {
+        /* SUMMARY */
+
+        .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 11px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
-        .summary-card {
+        .info-card {
+            min-width: 0;
             background: white;
             border: 1px solid var(--border);
             border-radius: 15px;
             padding: 16px 14px;
             box-shadow: 0 5px 18px rgba(23,41,67,.035);
-            min-width: 0;
+            transition: transform .2s, box-shadow .2s;
         }
 
-        .summary-icon {
-            width: 36px;
-            height: 36px;
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(23,41,67,.07);
+        }
+
+        .info-icon {
+            width: 37px;
+            height: 37px;
             display: grid;
             place-items: center;
             border-radius: 11px;
             margin-bottom: 12px;
+            font-size: 15px;
         }
 
         .blue {
@@ -251,40 +324,51 @@
             color: #c39432;
         }
 
-        .summary-label {
+        .green {
+            background: #e8f7ef;
+            color: var(--green);
+        }
+
+        .info-label {
             color: var(--muted);
             font-size: 8px;
             font-weight: 800;
-            letter-spacing: .4px;
+            letter-spacing: .5px;
         }
 
-        .summary-value {
+        .info-value {
             margin-top: 7px;
-            font-size: 17px;
+            font-size: 18px;
             font-weight: 900;
             overflow-wrap: anywhere;
+            line-height: 1.5;
         }
 
-        .summary-description {
+        .info-description {
             color: #a2acb8;
             font-size: 8px;
+            line-height: 1.6;
             margin-top: 5px;
         }
+
+        /* PANELS */
 
         .panel {
             background: white;
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 17px 15px;
-            margin-bottom: 14px;
+            margin-bottom: 13px;
             box-shadow: 0 5px 18px rgba(23,41,67,.035);
+            min-width: 0;
         }
 
         .panel-heading {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 13px;
         }
 
         .panel-heading h3 {
@@ -296,65 +380,136 @@
             font-size: 9px;
             color: var(--muted);
             margin-top: 5px;
+            line-height: 1.6;
         }
 
-        .panel-heading i {
+        .panel-heading > i {
             color: var(--gold);
             font-size: 16px;
+            flex-shrink: 0;
         }
 
-        .filters {
+        /* FILTER FORM */
+
+        .filter-form {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 135px auto;
-            gap: 8px;
-            margin-bottom: 16px;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
-        .filters input, .filters select {
-            width: 100%;
+        .filter-group {
             min-width: 0;
-            height: 40px;
-            border: 1px solid var(--border);
-            background: #fbfcfe;
-            border-radius: 10px;
-            padding: 0 10px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 8px;
+            font-weight: 800;
+            color: #8995a4;
+            letter-spacing: .6px;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ba7b6;
+            font-size: 12px;
+        }
+
+        .filter-input,
+        .filter-select {
+            width: 100%;
+            height: 43px;
+            border: 1px solid #e1e7ef;
+            border-radius: 9px;
+            outline: none;
+            background: white;
             color: var(--navy);
             font-size: 10px;
-            outline: none;
+            transition: .2s;
         }
 
-        .filters input:focus, .filters select:focus {
+        .filter-input {
+            padding: 0 10px 0 34px;
+        }
+
+        .filter-select {
+            padding: 0 10px;
+            cursor: pointer;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
             border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(213,170,72,.12);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            grid-column: span 2;
+        }
+
+        .filter-btn,
+        .reset-btn {
+            min-height: 42px;
+            flex: 1;
+            padding: 10px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 9px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
         }
 
         .filter-btn {
-            height: 40px;
-            padding: 0 13px;
-            border: none;
-            border-radius: 10px;
             background: var(--navy);
             color: white;
-            font-size: 10px;
-            font-weight: 800;
-            cursor: pointer;
+            border: 1px solid var(--navy);
         }
 
         .filter-btn:hover {
             background: var(--navy2);
         }
 
-        .clear-link {
-            display: inline-block;
-            color: #a47b25;
-            font-size: 9px;
-            font-weight: 700;
-            text-decoration: none;
-            margin: 0 0 12px;
+        .reset-btn {
+            background: #f2f4f7;
+            color: #687589;
+            border: 1px solid #e8edf3;
         }
 
-        .clear-link:hover {
-            text-decoration: underline;
+        .reset-btn:hover {
+            background: #e8edf3;
         }
+
+        /* RECORD COUNT */
+
+        .record-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff8e8;
+            color: #a47b25;
+            border: 1px solid #f1e3c1;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 8px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* TRANSACTION LIST */
 
         .transaction-list {
             display: flex;
@@ -363,9 +518,10 @@
 
         .transaction-item {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 11px;
-            padding: 13px 0;
+            gap: 12px;
+            padding: 16px 0;
             border-bottom: 1px solid #f0f2f5;
         }
 
@@ -373,110 +529,127 @@
             border-bottom: none;
         }
 
+        .transaction-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            min-width: 0;
+            flex: 1;
+        }
+
         .transaction-icon {
             width: 39px;
             height: 39px;
             min-width: 39px;
+            border-radius: 12px;
             display: grid;
             place-items: center;
-            border-radius: 12px;
+            font-size: 14px;
         }
 
-        /* CREDIT IS RED */
-        .transaction-item.credit .transaction-icon {
-            background: var(--red-bg);
-            color: var(--red);
-        }
-
-        /* PAYMENT REMAINS GREEN */
-        .transaction-item.payment .transaction-icon {
-            background: var(--green-bg);
-            color: var(--green);
-        }
-
-        .transaction-item.other .transaction-icon {
+        .transaction-icon.credit {
+            color: var(--blue);
             background: #eaf1f9;
-            color: #355779;
         }
 
-        .transaction-info {
-            flex: 1;
+        .transaction-icon.payment {
+            color: var(--green);
+            background: #e8f7ef;
+        }
+
+        .transaction-details {
             min-width: 0;
         }
 
-        .transaction-info h4 {
+        .transaction-details h4 {
             font-size: 10px;
             font-weight: 800;
+            color: var(--navy);
             overflow-wrap: anywhere;
+            line-height: 1.6;
         }
 
-        .transaction-info p {
+        .transaction-details p {
             font-size: 8px;
             color: var(--muted);
             margin-top: 5px;
-            line-height: 1.6;
+            line-height: 1.7;
             overflow-wrap: anywhere;
         }
 
-        .transaction-amount {
+        .transaction-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 7px;
+        }
+
+        .meta-tag {
+            background: #f1f4f8;
+            color: #718096;
+            padding: 5px 7px;
+            border-radius: 5px;
+            font-size: 7px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .transaction-right {
             text-align: right;
-            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .transaction-amount {
+            font-size: 12px;
             font-weight: 900;
-            white-space: nowrap;
-        }
-
-        .transaction-item.credit .transaction-amount {
-            color: var(--red);
-        }
-
-        .transaction-item.payment .transaction-amount {
-            color: var(--green);
+            color: var(--navy);
+            overflow-wrap: anywhere;
         }
 
         .transaction-type {
-            display: inline-block;
-            margin-top: 5px;
-            padding: 4px 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 9px;
             border-radius: 20px;
             font-size: 7px;
             font-weight: 800;
-            text-transform: uppercase;
+            margin-top: 7px;
         }
 
-        .transaction-item.credit .transaction-type {
-            background: var(--red-bg);
-            color: var(--red);
+        .transaction-type.credit {
+            background: #eaf1f9;
+            color: var(--blue);
         }
 
-        .transaction-item.payment .transaction-type {
-            background: var(--green-bg);
+        .transaction-type.payment {
+            background: #e8f7ef;
             color: var(--green);
         }
 
-        .transaction-item.other .transaction-type {
-            background: #eaf1f9;
-            color: #355779;
-        }
+        /* EMPTY STATE */
 
         .empty-state {
             text-align: center;
-            padding: 35px 12px;
+            padding: 35px 10px;
+            white-space: normal;
         }
 
         .empty-icon {
-            width: 55px;
-            height: 55px;
-            margin: 0 auto 13px;
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
             display: grid;
             place-items: center;
-            border-radius: 16px;
             background: #fff8e8;
             color: #c39432;
-            font-size: 20px;
+            font-size: 19px;
+            margin: 0 auto 12px;
         }
 
-        .empty-state h4 {
-            font-size: 12px;
+        .empty-state h3 {
+            font-size: 11px;
+            font-weight: 800;
             margin-bottom: 7px;
         }
 
@@ -486,40 +659,75 @@
             line-height: 1.8;
         }
 
-        .pagination {
+        /* NOTICE */
+
+        .notice {
+            padding: 13px 14px;
+            border-radius: 10px;
+            background: #fff4df;
+            border: 1px solid #f4dfb8;
+            color: #8a5b00;
+            font-size: 10px;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        /* PAGINATION */
+
+        .pagination-wrapper {
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            margin-top: 5px;
+            overflow-x: auto;
+        }
+
+        .pagination-wrapper nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
             gap: 10px;
-            margin-top: 15px;
+        }
+
+        .pagination-wrapper nav > div {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .pagination-wrapper p {
             font-size: 9px;
             color: var(--muted);
         }
 
-        .pagination-links {
-            display: flex;
-            gap: 5px;
-        }
-
-        .pagination-links a, .pagination-links span {
-            display: inline-block;
-            padding: 8px 10px;
-            border-radius: 8px;
-            background: #f1f4f8;
+        .pagination-wrapper a,
+        .pagination-wrapper span[aria-current="page"] span,
+        .pagination-wrapper span[aria-disabled="true"] span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            font-size: 9px;
             color: var(--navy);
-            text-decoration: none;
-            font-weight: 800;
         }
 
-        .pagination-links a:hover,
-        .pagination-links span[aria-current="page"] {
+        .pagination-wrapper span[aria-current="page"] span {
             background: var(--navy);
             color: white;
+            border-color: var(--navy);
         }
 
-        .pagination-links span[aria-disabled="true"] {
-            opacity: .4;
+        .pagination-wrapper a:hover {
+            background: #fff6df;
+            border-color: var(--gold);
         }
+
+        /* FOOTER */
 
         .footer {
             text-align: center;
@@ -535,6 +743,7 @@
         }
 
         /* SIDEBAR */
+
         .overlay {
             position: fixed;
             inset: 0;
@@ -557,6 +766,7 @@
             right: 0;
             width: min(290px, 85vw);
             height: 100%;
+            height: 100dvh;
             background: linear-gradient(180deg, #172943, #102035);
             color: white;
             padding: 22px 18px;
@@ -565,6 +775,7 @@
             display: flex;
             flex-direction: column;
             overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .sidebar.show {
@@ -595,6 +806,7 @@
             color: white;
             border-radius: 10px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .menu-label {
@@ -617,7 +829,6 @@
             gap: 12px;
             padding: 13px;
             color: #bdc9d7;
-            text-decoration: none;
             border-radius: 11px;
             font-size: 11px;
             font-weight: 600;
@@ -680,13 +891,15 @@
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
+            transition: .2s;
         }
 
         .logout-btn:hover {
-            background: rgba(214,69,69,.25);
+            background: rgba(214,69,69,.22);
         }
 
-        /* MOBILE NAV */
+        /* BOTTOM NAV */
+
         .bottom-nav {
             position: fixed;
             z-index: 900;
@@ -702,7 +915,8 @@
             backdrop-filter: blur(15px);
         }
 
-        .bottom-nav a, .bottom-nav button {
+        .bottom-nav a,
+        .bottom-nav button {
             border: 0;
             background: none;
             display: flex;
@@ -718,24 +932,306 @@
             min-height: 42px;
         }
 
-        .bottom-nav a:hover,
-        .bottom-nav button:hover,
-        .bottom-nav .active {
-            color: #bd9132;
-        }
-
         .bottom-nav i {
             font-size: 16px;
+        }
+
+        .bottom-nav .active {
+            color: #bd9132;
         }
 
         body.menu-open {
             overflow: hidden;
         }
 
+        /* TABLET */
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .app-header,
+            .main {
+                max-width: 820px;
+            }
+
+            .app-header {
+                padding: 20px 28px 14px;
+            }
+
+            .main {
+                padding: 10px 28px 60px;
+            }
+
+            .welcome {
+                padding: 30px 28px;
+            }
+
+            .welcome h1 {
+                font-size: 30px;
+            }
+
+            .welcome p {
+                font-size: 12px;
+                max-width: 75%;
+            }
+
+            .info-grid {
+                gap: 15px;
+            }
+
+            .info-card {
+                padding: 20px;
+            }
+
+            .info-value {
+                font-size: 21px;
+            }
+
+            .panel {
+                padding: 21px;
+            }
+
+            .transaction-details h4 {
+                font-size: 12px;
+            }
+
+            .transaction-details p {
+                font-size: 10px;
+            }
+
+            .transaction-amount {
+                font-size: 14px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* LAPTOP */
+
+        @media (min-width: 1025px) and (max-width: 1366px) {
+            .app-header,
+            .main {
+                max-width: 1000px;
+            }
+
+            .app-header {
+                padding: 22px 30px 15px;
+            }
+
+            .main {
+                padding: 10px 30px 60px;
+            }
+
+            .brand-logo {
+                width: 45px;
+                height: 45px;
+            }
+
+            .brand-name {
+                font-size: 21px;
+            }
+
+            .welcome {
+                padding: 34px 32px;
+                border-radius: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 32px;
+            }
+
+            .welcome p {
+                font-size: 12px;
+                max-width: 70%;
+            }
+
+            .welcome-icon {
+                width: 75px;
+                height: 75px;
+                font-size: 30px;
+            }
+
+            .section-heading h2 {
+                font-size: 18px;
+            }
+
+            .info-grid {
+                gap: 16px;
+            }
+
+            .info-card {
+                padding: 21px;
+            }
+
+            .info-value {
+                font-size: 22px;
+            }
+
+            .panel {
+                padding: 22px;
+                border-radius: 18px;
+            }
+
+            .panel-heading h3 {
+                font-size: 15px;
+            }
+
+            .transaction-details h4 {
+                font-size: 13px;
+            }
+
+            .transaction-details p {
+                font-size: 10px;
+            }
+
+            .transaction-amount {
+                font-size: 15px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* DESKTOP */
+
+        @media (min-width: 1367px) {
+            .app-header,
+            .main {
+                max-width: 1150px;
+            }
+
+            .app-header {
+                padding: 25px 35px 17px;
+            }
+
+            .main {
+                padding: 12px 35px 70px;
+            }
+
+            .brand-logo {
+                width: 48px;
+                height: 48px;
+            }
+
+            .brand-name {
+                font-size: 22px;
+            }
+
+            .icon-button,
+            .avatar {
+                width: 44px;
+                height: 44px;
+            }
+
+            .welcome {
+                padding: 38px;
+                border-radius: 24px;
+                margin-bottom: 28px;
+            }
+
+            .welcome h1 {
+                font-size: 36px;
+            }
+
+            .welcome p {
+                font-size: 13px;
+                max-width: 65%;
+            }
+
+            .welcome-icon {
+                width: 85px;
+                height: 85px;
+                font-size: 34px;
+                right: 35px;
+                bottom: 30px;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+
+            .info-grid {
+                gap: 18px;
+                margin-bottom: 27px;
+            }
+
+            .info-card {
+                padding: 24px;
+                border-radius: 18px;
+            }
+
+            .info-icon {
+                width: 43px;
+                height: 43px;
+                font-size: 17px;
+            }
+
+            .info-label {
+                font-size: 9px;
+            }
+
+            .info-value {
+                font-size: 25px;
+            }
+
+            .info-description {
+                font-size: 9px;
+            }
+
+            .panel {
+                padding: 26px;
+                border-radius: 19px;
+                margin-bottom: 17px;
+            }
+
+            .panel-heading h3 {
+                font-size: 16px;
+            }
+
+            .transaction-item {
+                padding: 20px 0;
+            }
+
+            .transaction-details h4 {
+                font-size: 14px;
+            }
+
+            .transaction-details p {
+                font-size: 11px;
+            }
+
+            .transaction-amount {
+                font-size: 17px;
+            }
+
+            .transaction-type {
+                font-size: 9px;
+            }
+
+            .filter-input,
+            .filter-select {
+                height: 47px;
+                font-size: 12px;
+            }
+
+            .filter-btn,
+            .reset-btn {
+                font-size: 10px;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        /* MOBILE */
+
         @media (max-width: 768px) {
-            .app-header, .main {
+            .app-header,
+            .main {
                 width: 100%;
-                max-width: 480px;
+                max-width: 520px;
             }
 
             .app-header {
@@ -752,7 +1248,8 @@
                 font-size: 16px;
             }
 
-            .avatar, .icon-button {
+            .avatar,
+            .icon-button {
                 width: 35px;
                 height: 35px;
             }
@@ -766,26 +1263,119 @@
                 border-radius: 17px;
             }
 
+            .welcome-content {
+                max-width: 83%;
+            }
+
             .welcome h1 {
                 font-size: 21px;
             }
 
-            .filters {
-                grid-template-columns: 1fr 1fr;
+            .welcome p {
+                font-size: 10px;
             }
 
-            .filters input {
-                grid-column: 1 / -1;
+            .welcome-icon {
+                width: 48px;
+                height: 48px;
+                right: 16px;
+                bottom: 17px;
+                font-size: 19px;
+                border-radius: 14px;
             }
 
-            .filter-btn {
-                width: 100%;
+            .section-heading h2 {
+                font-size: 14px;
+            }
+
+            .section-heading p {
+                font-size: 9px;
+            }
+
+            .info-grid {
+                gap: 9px;
+                margin-bottom: 18px;
+            }
+
+            .info-card {
+                padding: 13px 11px;
+                border-radius: 13px;
+            }
+
+            .info-icon {
+                width: 33px;
+                height: 33px;
+                font-size: 13px;
+                margin-bottom: 10px;
+            }
+
+            .info-value {
+                font-size: 15px;
+            }
+
+            .panel {
+                padding: 15px 13px;
+                border-radius: 14px;
+            }
+
+            .panel-heading h3 {
+                font-size: 12px;
+            }
+
+            .panel-heading p {
+                font-size: 8px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                grid-column: auto;
+            }
+
+            .transaction-item {
+                gap: 8px;
+            }
+
+            .transaction-left {
+                gap: 9px;
+            }
+
+            .transaction-icon {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+                font-size: 12px;
+            }
+
+            .transaction-details h4 {
+                font-size: 9px;
+            }
+
+            .transaction-details p {
+                font-size: 8px;
+            }
+
+            .transaction-amount {
+                font-size: 10px;
+            }
+
+            .transaction-type {
+                font-size: 7px;
+                padding: 5px 7px;
             }
 
             .sidebar {
                 width: min(280px, 85vw);
             }
+
+            .bottom-nav {
+                display: grid;
+            }
         }
+
+        /* SMALL MOBILE */
 
         @media (max-width: 360px) {
             .app-header {
@@ -798,18 +1388,93 @@
                 padding-right: 12px;
             }
 
-            .summary-value {
-                font-size: 14px;
+            .welcome {
+                padding: 17px 14px;
+            }
+
+            .welcome-content {
+                max-width: 85%;
+            }
+
+            .welcome h1 {
+                font-size: 19px;
+            }
+
+            .welcome p {
+                font-size: 9px;
+            }
+
+            .welcome-icon {
+                width: 40px;
+                height: 40px;
+                right: 12px;
+                bottom: 14px;
+                font-size: 16px;
+            }
+
+            .info-grid {
+                gap: 7px;
+            }
+
+            .info-card {
+                padding: 11px 9px;
+            }
+
+            .info-value {
+                font-size: 13px;
+            }
+
+            .info-label {
+                font-size: 7px;
+            }
+
+            .account-tag {
+                font-size: 8px;
+                padding: 6px 7px;
+            }
+
+            .panel {
+                padding: 13px 11px;
+            }
+
+            .section-heading h2 {
+                font-size: 13px;
+            }
+
+            .section-heading p {
+                font-size: 8px;
             }
 
             .transaction-amount {
                 font-size: 9px;
             }
+
+            .bottom-nav a,
+            .bottom-nav button {
+                font-size: 7px;
+            }
+
+            .bottom-nav i {
+                font-size: 15px;
+            }
         }
 
-        @media (min-width: 769px) {
-            .bottom-nav {
-                display: none;
+        /* ACCESSIBILITY */
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid rgba(213,170,72,.65);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -817,476 +1482,644 @@
 
 <body>
 
-<div class="overlay" id="overlay"></div>
+    <!-- MENU OVERLAY -->
+    <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-<!-- SIDEBAR -->
-<aside class="sidebar" id="sidebar" aria-hidden="true">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Debtor navigation">
 
-    <div class="sidebar-top">
-        <div class="brand">
-            <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
-            <div class="brand-name">Track<span>&</span>Tally</div>
-        </div>
+        <div class="sidebar-top">
 
-        <button class="close-menu" type="button" id="closeMenu" aria-label="Close menu">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-    </div>
+            <div class="brand">
+                <img src="{{ asset('icon.png') }}"
+                     alt="Track&Tally Logo"
+                     class="brand-logo">
 
-    <div class="menu-label">MAIN MENU</div>
-
-<nav class="menu-links">
-    <a href="{{ route('debtor.dashboard') }}">
-        <i class="fa-solid fa-house"></i> Dashboard
-    </a>
-
-    <a href="{{ route('debtor.debts') }}">
-        <i class="fa-solid fa-wallet"></i> My Debts
-    </a>
-
-    <a href="{{ route('debtor.transactions') }}" class="active" aria-current="page">
-        <i class="fa-solid fa-receipt"></i> Transactions
-    </a>
-
-    <a href="{{ route('debtor.payment-history') }}">
-        <i class="fa-solid fa-clock-rotate-left"></i> Payment History
-    </a>
-
-    <a href="{{ route('debtor.notifications') }}">
-        <i class="fa-solid fa-bell"></i> Notifications
-    </a>
-</nav>
-
-<div class="menu-label">ACCOUNT</div>
-
-<nav class="menu-links">
-    <a href="{{ route('debtor.profile') }}">
-        <i class="fa-solid fa-user"></i> My Profile
-    </a>
-</nav>
-
-    <div class="menu-bottom">
-        <div class="help-card">
-            <i class="fa-solid fa-circle-question"></i>
-            <h4>Need Assistance?</h4>
-            <p>Contact your store owner if you have questions about your account or payments.</p>
-        </div>
-
-        <form method="POST" action="{{ route('debtor.logout') }}" class="logout-form">
-            @csrf
-            <button type="submit" class="logout-btn">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                &nbsp; Logout
-            </button>
-        </form>
-    </div>
-</aside>
-
-<!-- HEADER -->
-<header class="app-header">
-    <div class="brand">
-        <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
-        <div class="brand-name">Track<span>&</span>Tally</div>
-    </div>
-
-    <div class="header-actions">
-        <div class="avatar">
-            <i class="fa-solid fa-user"></i>
-        </div>
-
-        <button class="icon-button" type="button" id="openMenu"
-                aria-label="Open menu" aria-expanded="false">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-    </div>
-</header>
-
-<main class="main">
-
-    <div class="date-label">
-        <i class="fa-regular fa-calendar"></i>
-        {{ now()->format('l, F d, Y') }}
-    </div>
-
-    <!-- WELCOME -->
-    <section class="welcome">
-        <div class="welcome-content">
-            <div class="welcome-tag">
-                <i class="fa-solid fa-receipt"></i>
-                TRANSACTION RECORDS
-            </div>
-
-            <h1>Your <span>Transactions</span></h1>
-
-            <p>
-                Hello, {{ $debtor->full_name }}!
-                View your credit and payment records and check your account activity here.
-            </p>
-        </div>
-    </section>
-
-    <!-- SUMMARY -->
-    <div class="section-heading">
-        <div>
-            <h2>Transaction Overview</h2>
-            <p>Your account transaction summary.</p>
-        </div>
-
-        <div class="account-tag">
-            <i class="fa-solid fa-shield-halved"></i>
-            MY ACCOUNT
-        </div>
-    </div>
-
-    <section class="summary-grid">
-
-        <div class="summary-card">
-            <div class="summary-icon blue">
-                <i class="fa-solid fa-receipt"></i>
-            </div>
-
-            <div class="summary-label">TOTAL TRANSACTIONS</div>
-
-            <div class="summary-value">
-                {{ number_format($allTransactionsCount) }}
-            </div>
-
-            <div class="summary-description">
-                All recorded credit and payment transactions
-            </div>
-        </div>
-
-        <div class="summary-card">
-            <div class="summary-icon gold">
-                <i class="fa-solid fa-peso-sign"></i>
-            </div>
-
-            <div class="summary-label">TOTAL AMOUNT</div>
-
-            <div class="summary-value">
-                ₱{{ number_format($allTransactionsAmount, 2) }}
-            </div>
-
-            <div class="summary-description">
-                Combined credit and payment amounts
-            </div>
-        </div>
-
-    </section>
-
-    <!-- TRANSACTION LIST -->
-    <section class="panel">
-
-        <div class="panel-heading">
-            <div>
-                <h3>All Transactions</h3>
-                <p>Search and filter your records.</p>
-            </div>
-
-            <i class="fa-solid fa-clock-rotate-left"></i>
-        </div>
-
-        @if($tableUnavailable)
-
-            <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="fa-solid fa-database"></i>
+                <div class="brand-name">
+                    Track<span>&</span>Tally
                 </div>
+            </div>
 
-                <h4>Transaction records are not available</h4>
+            <button class="close-menu"
+                    type="button"
+                    onclick="closeMenu()"
+                    aria-label="Close menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav class="menu-links">
+
+            <a href="{{ route('debtor.dashboard') }}">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="{{ route('debtor.debts') }}">
+                <i class="fa-solid fa-wallet"></i>
+                My Debts
+            </a>
+
+            <a href="{{ route('debtor.transactions') }}"
+               class="active"
+               aria-current="page">
+                <i class="fa-solid fa-receipt"></i>
+                Transactions
+            </a>
+
+            <a href="{{ route('debtor.payment-history') }}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Payment History
+            </a>
+
+            <a href="{{ route('debtor.notifications') }}">
+                <i class="fa-solid fa-bell"></i>
+                Notifications
+            </a>
+
+        </nav>
+
+        <div class="menu-label">ACCOUNT</div>
+
+        <nav class="menu-links">
+
+            <a href="{{ route('debtor.profile') }}">
+                <i class="fa-solid fa-user"></i>
+                My Profile
+            </a>
+
+        </nav>
+
+        <div class="menu-bottom">
+
+            <div class="help-card">
+                <i class="fa-solid fa-circle-question"></i>
+
+                <h4>Need Assistance?</h4>
 
                 <p>
-                    The transactions table or debtor reference column
-                    has not been created in the database yet.
+                    Contact your store owner if you have questions
+                    about your account or transactions.
                 </p>
             </div>
 
-        @else
+            <form method="POST"
+                  action="{{ route('debtor.logout') }}"
+                  class="logout-form">
 
-            <form method="GET"
-                  action="{{ route('debtor.transactions') }}"
-                  class="filters"
-                  id="filterForm">
+                @csrf
 
-                <input
-                    type="search"
-                    name="search"
-                    id="transactionSearch"
-                    placeholder="Search transactions..."
-                    value="{{ request('search') }}"
-                    aria-label="Search transactions"
-                >
-
-                <select name="type" id="transactionType"
-                        aria-label="Filter by transaction type">
-
-                    <option value="">All Types</option>
-
-                    @foreach($transactionTypes as $type)
-                        <option value="{{ $type }}"
-                            {{ request('type') == $type ? 'selected' : '' }}>
-                            {{ ucfirst($type) }}
-                        </option>
-                    @endforeach
-
-                </select>
-
-                <button type="submit" class="filter-btn">
-                    <i class="fa-solid fa-filter"></i>
-                    Filter
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    &nbsp; Logout
                 </button>
 
             </form>
 
-            @if(request()->filled('search') || request()->filled('type'))
-                <a href="{{ route('debtor.transactions') }}" class="clear-link">
-                    <i class="fa-solid fa-xmark"></i> Clear filters
-                </a>
-            @endif
+        </div>
 
-            <div class="transaction-list">
+    </aside>
 
-                @forelse($transactions as $transaction)
+    <!-- APP HEADER -->
+    <header class="app-header">
 
-                    @php
-                        $rawType = strtolower(trim((string) ($transaction->type ?? 'transaction')));
+        <div class="brand">
 
-                        // Recognize common credit and payment type labels.
-                        $isPayment = str_contains($rawType, 'payment')
-                            || str_contains($rawType, 'paid');
+            <img src="{{ asset('icon.png') }}"
+                 alt="Track&Tally Logo"
+                 class="brand-logo">
 
-                        $isCredit = str_contains($rawType, 'credit')
-                            || str_contains($rawType, 'borrow');
+            <div class="brand-name">
+                Track<span>&</span>Tally
+            </div>
 
-                        $transactionClass = $isPayment
-                            ? 'payment'
-                            : ($isCredit ? 'credit' : 'other');
+        </div>
 
-                        $icon = $isPayment
-                            ? 'fa-money-bill-wave'
-                            : ($isCredit ? 'fa-credit-card' : 'fa-receipt');
+        <div class="header-actions">
 
-                        $displayType = ucfirst($transaction->type ?? 'Transaction');
-                    @endphp
+            <div class="avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
 
-                    <div class="transaction-item {{ $transactionClass }}">
+            <button class="icon-button"
+                    id="menuButton"
+                    type="button"
+                    onclick="toggleMenu()"
+                    aria-label="Open menu"
+                    aria-expanded="false"
+                    aria-controls="sidebar">
 
-                        <div class="transaction-icon">
-                            <i class="fa-solid {{ $icon }}"></i>
-                        </div>
+                <i class="fa-solid fa-bars"></i>
 
-                        <div class="transaction-info">
+            </button>
 
-                            <h4>
-                                {{ $transaction->description ?: $displayType }}
-                            </h4>
+        </div>
 
-                            <p>
-                                @if(!empty($transaction->created_at))
-                                    {{ \Carbon\Carbon::parse($transaction->created_at)->format('M d, Y • h:i A') }}
-                                @else
-                                    Date not available
-                                @endif
+    </header>
 
-                                @if(!empty($transaction->payment_method))
-                                    <br>Payment: {{ $transaction->payment_method }}
-                                @endif
+    <!-- MAIN CONTENT -->
+    <main class="main">
 
-                                @if(!empty($transaction->payment_provider))
-                                    <br>Provider: {{ $transaction->payment_provider }}
-                                @endif
+        <div class="date-label">
+            <i class="fa-regular fa-calendar"></i>
+            {{ now()->format('l, F d, Y') }}
+        </div>
 
-                                @if(!empty($transaction->payment_reference))
-                                    <br>Reference: {{ $transaction->payment_reference }}
-                                @endif
+        <!-- WELCOME BANNER -->
+        <section class="welcome">
 
-                                @if(!empty($transaction->quantity))
-                                    <br>Quantity: {{ $transaction->quantity }}
-                                @endif
-                            </p>
+            <div class="welcome-content">
 
-                            <span class="transaction-type">
-                                {{ $displayType }}
-                            </span>
+                <div class="welcome-tag">
+                    <i class="fa-solid fa-receipt"></i>
+                    TRANSACTION HISTORY
+                </div>
 
-                        </div>
+                <h1>
+                    Your Account<br>
+                    <span>Transactions</span>
+                </h1>
 
-                        <div class="transaction-amount">
-                            ₱{{ number_format((float) ($transaction->amount ?? 0), 2) }}
-                        </div>
-
-                    </div>
-
-                @empty
-
-                    <div class="empty-state">
-                        <div class="empty-icon">
-                            <i class="fa-solid fa-file-invoice"></i>
-                        </div>
-
-                        <h4>No Transactions Found</h4>
-
-                        <p>
-                            No transaction records match your search.
-                            Your transactions will appear here once recorded.
-                        </p>
-                    </div>
-
-                @endforelse
+                <p>
+                    Monitor your credit transactions and recorded payments.
+                    Review your transaction activities and account records
+                    in one convenient place.
+                </p>
 
             </div>
 
-            @if($transactions instanceof \Illuminate\Contracts\Pagination\Paginator
-                && $transactions->hasPages())
+            <div class="welcome-icon">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </div>
 
-                <div class="pagination">
-                    <span>
-                        Page {{ $transactions->currentPage() }}
-                        of {{ $transactions->lastPage() }}
-                    </span>
+        </section>
 
-                    <div class="pagination-links">
+        <!-- TRANSACTION OVERVIEW -->
+        <div class="section-heading">
 
-                        @if($transactions->previousPageUrl())
-                            <a href="{{ $transactions->previousPageUrl() }}"
-                               aria-label="Previous page">
-                                <i class="fa-solid fa-chevron-left"></i>
-                            </a>
-                        @else
-                            <span aria-disabled="true">
-                                <i class="fa-solid fa-chevron-left"></i>
-                            </span>
-                        @endif
+            <div>
+                <h2>Transaction Overview</h2>
+                <p>Your account transaction summary.</p>
+            </div>
 
-                        @if($transactions->nextPageUrl())
-                            <a href="{{ $transactions->nextPageUrl() }}"
-                               aria-label="Next page">
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </a>
-                        @else
-                            <span aria-disabled="true">
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </span>
-                        @endif
+            <div class="account-tag">
+                <i class="fa-solid fa-shield-halved"></i>
+                MY ACCOUNT
+            </div>
+
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <section class="info-grid">
+
+            <div class="info-card">
+
+                <div class="info-icon blue">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+
+                <div class="info-label">
+                    {{ $summaryTitle }}
+                </div>
+
+                <div class="info-value">
+                    {{ number_format($totalTransactions ?? 0) }}
+                </div>
+
+                <div class="info-description">
+                    {{ $summaryDescription }}
+                </div>
+
+            </div>
+
+            <div class="info-card">
+
+                <div class="info-icon green">
+                    <i class="fa-solid fa-peso-sign"></i>
+                </div>
+
+                <div class="info-label">
+                    {{ $amountTitle }}
+                </div>
+
+                <div class="info-value">
+                    ₱{{ number_format((float) ($totalAmount ?? 0), 2) }}
+                </div>
+
+                <div class="info-description">
+                    Total amount based on your selected filter
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FILTER PANEL -->
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h3>Filter Transactions</h3>
+                    <p>Search records or select a transaction type.</p>
+                </div>
+
+                <i class="fa-solid fa-filter"></i>
+
+            </div>
+
+            <form action="{{ route('debtor.transactions') }}"
+                  method="GET"
+                  class="filter-form"
+                  id="transactionFilterForm">
+
+                <div class="filter-group">
+
+                    <label for="search">
+                        SEARCH TRANSACTIONS
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            type="text"
+                            name="search"
+                            id="search"
+                            class="filter-input"
+                            placeholder="Search description, reference..."
+                            value="{{ $searchValue }}"
+                        >
 
                     </div>
+
+                </div>
+
+                <div class="filter-group">
+
+                    <label for="type">
+                        TRANSACTION TYPE
+                    </label>
+
+                    <select name="type"
+                            id="type"
+                            class="filter-select">
+
+                        <option value=""
+                            {{ $selectedType === '' ? 'selected' : '' }}>
+                            All Types
+                        </option>
+
+                        <option value="credit"
+                            {{ $selectedType === 'credit' ? 'selected' : '' }}>
+                            Credit
+                        </option>
+
+                        <option value="payment"
+                            {{ $selectedType === 'payment' ? 'selected' : '' }}>
+                            Payment
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="filter-actions">
+
+                    <button type="submit" class="filter-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Apply Filter
+                    </button>
+
+                    <a href="{{ route('debtor.transactions') }}"
+                       class="reset-btn">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- TRANSACTION RECORDS -->
+        <section class="panel">
+
+            <div class="panel-heading">
+
+                <div>
+                    <h3>Transaction Records</h3>
+                    <p>Your recorded credit and payment activities.</p>
+                </div>
+
+                <div class="record-count">
+                    <i class="fa-solid fa-list"></i>
+                    {{ number_format($transactions->total()) }} RECORDS
+                </div>
+
+            </div>
+
+            @if(isset($tableUnavailable) && $tableUnavailable)
+
+                <div class="notice">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Transaction records could not be loaded.
+                    Please check your database configuration.
+                </div>
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+
+                    <h3>Transaction Records Unavailable</h3>
+
+                    <p>
+                        Please check your transactions table and database configuration.
+                    </p>
+
+                </div>
+
+            @elseif($transactions->count() > 0)
+
+                <div class="transaction-list">
+
+                    @foreach($transactions as $transaction)
+
+                        @php
+                            $transactionType = strtolower(
+                                trim((string) ($transaction->type ?? ''))
+                            );
+
+                            $isPayment = str_contains($transactionType, 'payment')
+                                || str_contains($transactionType, 'paid');
+
+                            $isCredit = str_contains($transactionType, 'credit')
+                                || str_contains($transactionType, 'borrow');
+
+                            $displayType = $isPayment
+                                ? 'Payment'
+                                : ($isCredit ? 'Credit' : ucfirst($transactionType));
+
+                            $iconClass = $isPayment ? 'payment' : 'credit';
+
+                            $transactionIcon = $isPayment
+                                ? 'fa-wallet'
+                                : 'fa-file-invoice-dollar';
+
+                            $transactionAmount = (float) (
+                                $transaction->amount ?? 0
+                            );
+
+                            $transactionDate = !empty($transaction->created_at)
+                                ? \Carbon\Carbon::parse(
+                                    $transaction->created_at
+                                )->format('M d, Y h:i A')
+                                : 'Date unavailable';
+                        @endphp
+
+                        <div class="transaction-item">
+
+                            <div class="transaction-left">
+
+                                <div class="transaction-icon {{ $iconClass }}">
+                                    <i class="fa-solid {{ $transactionIcon }}"></i>
+                                </div>
+
+                                <div class="transaction-details">
+
+                                    <h4>
+                                        {{ $transaction->description ?? $displayType . ' Transaction' }}
+                                    </h4>
+
+                                    <p>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        {{ $transactionDate }}
+                                    </p>
+
+                                    <div class="transaction-meta">
+
+                                        <span class="meta-tag">
+                                            <i class="fa-solid fa-tag"></i>
+                                            {{ $displayType }}
+                                        </span>
+
+                                        @if(!empty($transaction->quantity))
+
+                                            <span class="meta-tag">
+                                                <i class="fa-solid fa-box"></i>
+                                                Quantity: {{ $transaction->quantity }}
+                                            </span>
+
+                                        @endif
+
+                                        @if(!empty($transaction->payment_method))
+
+                                            <span class="meta-tag">
+                                                <i class="fa-solid fa-credit-card"></i>
+                                                {{ ucfirst($transaction->payment_method) }}
+                                            </span>
+
+                                        @endif
+
+                                        @if(!empty($transaction->payment_reference))
+
+                                            <span class="meta-tag">
+                                                Reference: {{ $transaction->payment_reference }}
+                                            </span>
+
+                                        @endif
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="transaction-right">
+
+                                <div class="transaction-amount">
+                                    ₱{{ number_format($transactionAmount, 2) }}
+                                </div>
+
+                                <span class="transaction-type {{ $iconClass }}">
+                                    {{ strtoupper($displayType) }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+                <!-- PAGINATION -->
+                @if($transactions->hasPages())
+
+                    <div class="pagination-wrapper">
+
+                        {{ $transactions->withQueryString()->links() }}
+
+                    </div>
+
+                @endif
+
+            @else
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+
+                    <h3>No Transactions Found</h3>
+
+                    <p>
+
+                        @if($searchValue || $selectedType)
+
+                            No transactions match your selected filter.
+                            Try changing your search or transaction type.
+
+                        @else
+
+                            You don't have any recorded transactions yet.
+
+                        @endif
+
+                    </p>
+
                 </div>
 
             @endif
 
-        @endif
+        </section>
 
-    </section>
+        <!-- FOOTER -->
+        <footer class="footer">
 
-    <footer class="footer">
-        © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.
-        <br>
-        Debtor Portal
-        <i class="fa-solid fa-shield-halved" style="color:#d5aa48;"></i>
-    </footer>
+            © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.
 
-</main>
+            <br>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
-<nav class="bottom-nav">
+            Debtor Portal
 
-    <a href="{{ route('debtor.dashboard') }}">
-        <i class="fa-solid fa-house"></i>
-        <span>Home</span>
-    </a>
+            <i class="fa-solid fa-shield-halved"
+               style="color:#d5aa48;"></i>
 
-    <a href="{{ route('debtor.debts') }}">
-        <i class="fa-solid fa-wallet"></i>
-        <span>Debts</span>
-    </a>
+        </footer>
 
-    <a href="{{ route('debtor.transactions') }}" class="active" aria-current="page">
-        <i class="fa-solid fa-receipt"></i>
-        <span>Transactions</span>
-    </a>
+    </main>
 
-    <button type="button" id="openMenuMobile" aria-label="Open more menu">
-        <i class="fa-solid fa-bars"></i>
-        <span>More</span>
-    </button>
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
 
-</nav>
+        <a href="{{ route('debtor.dashboard') }}">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
+        <a href="{{ route('debtor.debts') }}">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Debts</span>
+        </a>
 
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('overlay');
-    const openMenuButton = document.getElementById('openMenu');
-    const openMenuMobileButton = document.getElementById('openMenuMobile');
-    const closeMenuButton = document.getElementById('closeMenu');
+        <a href="{{ route('debtor.transactions') }}" class="active">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Transactions</span>
+        </a>
 
-    function openMenu() {
-        sidebar.classList.add('show');
-        overlay.classList.add('show');
-        document.body.classList.add('menu-open');
+        <button type="button"
+                onclick="toggleMenu()"
+                aria-label="Open more menu">
 
-        sidebar.setAttribute('aria-hidden', 'false');
+            <i class="fa-solid fa-bars"></i>
+            <span>More</span>
 
-        if (openMenuButton) {
-            openMenuButton.setAttribute('aria-expanded', 'true');
+        </button>
+
+    </nav>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const menuButton = document.getElementById('menuButton');
+
+        // OPEN AND CLOSE MENU
+        function toggleMenu() {
+
+            const isOpen = !sidebar.classList.contains('show');
+
+            sidebar.classList.toggle('show', isOpen);
+            overlay.classList.toggle('show', isOpen);
+
+            document.body.classList.toggle('menu-open', isOpen);
+
+            if (menuButton) {
+
+                menuButton.setAttribute('aria-expanded', isOpen);
+
+                menuButton.setAttribute(
+                    'aria-label',
+                    isOpen ? 'Close menu' : 'Open menu'
+                );
+
+            }
         }
-    }
 
-    function closeMenu() {
-        sidebar.classList.remove('show');
-        overlay.classList.remove('show');
-        document.body.classList.remove('menu-open');
+        // CLOSE MENU
+        function closeMenu() {
 
-        sidebar.setAttribute('aria-hidden', 'true');
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
 
-        if (openMenuButton) {
-            openMenuButton.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('menu-open');
+
+            if (menuButton) {
+
+                menuButton.setAttribute('aria-expanded', 'false');
+                menuButton.setAttribute('aria-label', 'Open menu');
+
+            }
         }
-    }
 
-    function toggleMenu() {
-        if (sidebar.classList.contains('show')) {
-            closeMenu();
-        } else {
-            openMenu();
-        }
-    }
+        // ESCAPE KEY
+        document.addEventListener('keydown', function(event) {
 
-    if (openMenuButton) {
-        openMenuButton.addEventListener('click', toggleMenu);
-    }
+            if (event.key === 'Escape') {
+                closeMenu();
+            }
 
-    if (openMenuMobileButton) {
-        openMenuMobileButton.addEventListener('click', toggleMenu);
-    }
-
-    if (closeMenuButton) {
-        closeMenuButton.addEventListener('click', closeMenu);
-    }
-
-    if (overlay) {
-        overlay.addEventListener('click', closeMenu);
-    }
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            closeMenu();
-        }
-    });
-
-    // Automatically submit when transaction type changes.
-    const typeSelect = document.getElementById('transactionType');
-    const filterForm = document.getElementById('filterForm');
-
-    if (typeSelect && filterForm) {
-        typeSelect.addEventListener('change', function () {
-            filterForm.requestSubmit();
         });
-    }
 
-});
-</script>
+        // CLOSE MENU AFTER NAVIGATION
+        sidebar.querySelectorAll('.menu-links a').forEach(function(link) {
+
+            link.addEventListener('click', function() {
+                closeMenu();
+            });
+
+        });
+
+        // AUTOMATICALLY APPLY TYPE FILTER
+        document.getElementById('type').addEventListener('change', function() {
+
+            document.getElementById('transactionFilterForm').submit();
+
+        });
+
+    </script>
 
 </body>
 </html>
