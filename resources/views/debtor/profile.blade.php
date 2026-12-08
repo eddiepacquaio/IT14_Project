@@ -1536,34 +1536,11 @@
             </div>
         </div>
 
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-id-card"></i>
-            </div>
 
-            <div class="row-info">
-                <h4>National ID Number</h4>
-                <p>Registered identification number</p>
-            </div>
 
-            <div class="row-value">
-                {{ $nationalIdNumber ?: 'Not provided' }}
-            </div>
-        </div>
 
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-hashtag"></i>
-            </div>
 
-            <div class="row-info">
-                <h4>Account ID</h4>
-                <p>Debtor account reference</p>
-            </div>
 
-            <div class="row-value">
-                {{ $debtorId }}
-            </div>
         </div>
 
         <div class="account-row">
@@ -1588,42 +1565,6 @@
 
     </section>
 
-    <!-- NATIONAL ID -->
-    <section class="panel">
-
-        <div class="panel-heading">
-
-            <div>
-                <h3>National ID</h3>
-                <p>Your registered identification document.</p>
-            </div>
-
-            <i class="fa-solid fa-id-card"></i>
-
-        </div>
-
-        <div class="national-preview">
-
-            @if($nationalIdImage)
-                <img
-                    src="{{ asset('storage/' . $nationalIdImage) }}"
-                    alt="Registered National ID"
-                >
-            @else
-                <div class="no-image">
-                    <i class="fa-solid fa-id-card"></i>
-                    <span>No National ID image registered.</span>
-                </div>
-            @endif
-
-        </div>
-
-        <div class="account-note">
-            <i class="fa-solid fa-shield-halved"></i>
-            Your identification document is displayed for viewing only. It cannot be changed through this page.
-        </div>
-
-    </section>
 
     <!-- CHANGE PASSWORD -->
     <section class="panel">
