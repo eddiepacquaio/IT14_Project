@@ -1,0 +1,571 @@
+@media screen {
+    .debtor-theme-settings {
+        background: #fff;
+        border: 1px solid #e5e9ef;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgb(23 45 72 / 5%);
+        margin-bottom: 22px;
+        padding: 22px;
+    }
+
+    .appearance-heading {
+        align-items: flex-start;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .appearance-heading h3 {
+        color: #172943;
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .appearance-heading p {
+        color: #8995a4;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .appearance-tag {
+        background: #f7f3e7;
+        border-radius: 8px;
+        color: #9b772d;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 7px 10px;
+        white-space: nowrap;
+    }
+
+    .debtor-theme-settings .theme-options {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .debtor-theme-settings .theme-option {
+        align-items: center;
+        background: #fbfcfd;
+        border: 1px solid #e5e9ef;
+        border-radius: 14px;
+        color: #24364b;
+        cursor: pointer;
+        display: flex;
+        gap: 12px;
+        min-width: 0;
+        padding: 14px;
+    }
+
+    .debtor-theme-settings .theme-option input {
+        accent-color: #c9a24b;
+        flex: 0 0 auto;
+        height: 18px;
+        width: 18px;
+    }
+
+    .debtor-theme-settings .theme-option-icon {
+        align-items: center;
+        background: #f4ead0;
+        border-radius: 10px;
+        color: #8e6a25;
+        display: inline-flex;
+        flex: 0 0 40px;
+        font-size: 21px;
+        height: 40px;
+        justify-content: center;
+    }
+
+    .debtor-theme-settings .theme-option-copy {
+        min-width: 0;
+    }
+
+    .debtor-theme-settings .theme-option-copy strong {
+        color: #172d48;
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .debtor-theme-settings .theme-option-copy small {
+        color: #8793a2;
+        display: block;
+        font-size: 10px;
+        line-height: 1.4;
+        margin-top: 4px;
+    }
+
+    .theme-save-status {
+        font-size: 12px;
+        margin-top: 10px;
+        min-height: 18px;
+    }
+
+    @media (max-width: 600px) {
+        .debtor-theme-settings {
+            padding: 18px;
+        }
+
+        .debtor-theme-settings .theme-options {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    html[data-theme="light"] {
+        color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+        color-scheme: dark;
+        --tt-page: #151923;
+        --tt-surface: #252c39;
+        --tt-surface-secondary: #1d2430;
+        --tt-text: #f5f7fa;
+        --tt-muted: #aab3c2;
+        --tt-border: #374151;
+    }
+
+    html[data-theme="dark"] body {
+        --cream: var(--tt-page);
+        --bg: var(--tt-page);
+        --background: var(--tt-page);
+        --page-bg: var(--tt-page);
+        --surface: var(--tt-surface);
+        --surface-secondary: var(--tt-surface-secondary);
+        --text: var(--tt-text);
+        --ink: var(--tt-text);
+        --muted: var(--tt-muted);
+        --border: var(--tt-border);
+        --bulk-cream: var(--tt-page);
+        --bulk-ink: var(--tt-text);
+        --bulk-muted: var(--tt-muted);
+        --bulk-border: var(--tt-border);
+        background: var(--tt-page) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        .card,
+        [class$="-card"],
+        [class*="-card "],
+        .container,
+        [class$="-container"],
+        [class*="-container "],
+        .products-section,
+        #productList .product-row,
+        .bulk-product-row,
+        .category-edit[open],
+        .category-empty,
+        .alert,
+        .panel,
+        [class$="-panel"],
+        [class*="-panel "],
+        .table-wrap,
+        .table-wrapper,
+        .table-container,
+        .table-responsive,
+        .content-box,
+        .form-box,
+        .modal-content,
+        .modal-card,
+        .co-modal,
+        .tt-modal,
+        .credit-modal,
+        .receipt-modal,
+        .security-intro,
+        .debtor-theme-settings,
+        .responsive-more-menu
+    ) {
+        background-color: var(--tt-surface) !important;
+        background-image: none !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+        box-shadow: 0 8px 26px rgb(0 0 0 / 14%);
+    }
+
+    html[data-theme="dark"] body :is(.feature, .card-features span) {
+        background-color: var(--tt-surface-secondary) !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body .feature span {
+        background-color: #302d27 !important;
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body .welcome-badge,
+    html[data-theme="dark"] body .account-card .card-label {
+        background-color: #302d27 !important;
+        background-image: none !important;
+        border-color: #5a4b2c !important;
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body .debtor .card-label {
+        background-color: #233244 !important;
+        background-image: none !important;
+        border-color: #3a516c !important;
+        color: #c4daf0 !important;
+    }
+
+    html[data-theme="dark"] body .footer strong {
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        label,
+        .page-title,
+        .section-title,
+        .card-title,
+        .form-title,
+        .bulk-heading h1,
+        .bulk-card h2,
+        .bulk-field label,
+        .brand-name,
+        .theme-option-copy strong,
+        .date,
+        .glance-value,
+        .stat-value,
+        .summary-value,
+        .product-name,
+        .stock-number,
+        .period-title,
+        .period-btn,
+        .category-card-heading strong,
+        .category-edit summary,
+        .bulk-row-heading strong,
+        .current,
+        .strength-header strong
+    ) {
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body .metric-value {
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        .metric-value.red,
+        .glance-value.red,
+        .summary-value.red,
+        .amount.red
+    ) {
+        color: #ffaaa5 !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        .metric-value.green,
+        .summary-value.green,
+        .amount.green
+    ) {
+        color: #88dfac !important;
+    }
+
+    html[data-theme="dark"] body .alert {
+        background-color: #40272b !important;
+        background-image: none !important;
+        border-color: #74434a !important;
+    }
+
+    html[data-theme="dark"] body .alert-title {
+        color: #ffaaa5 !important;
+    }
+
+    html[data-theme="dark"] body .category-card-heading small {
+        background-color: var(--tt-surface-secondary) !important;
+        background-image: none !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body .category-edit summary::after {
+        background-color: var(--tt-surface-secondary) !important;
+        background-image: none !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body .status-badge {
+        background-color: #16372b !important;
+        border-color: #2f634f !important;
+        color: #b7ebce !important;
+    }
+
+    html[data-theme="dark"] body .add-button:disabled {
+        background-color: var(--tt-surface-secondary) !important;
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        p,
+        small,
+        .muted,
+        .subtitle,
+        .description,
+        .help-text,
+        .bulk-help,
+        .page-description,
+        .page-subtitle,
+        .text-muted,
+        .form-hint,
+        .profile-store
+    ) {
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body #productList .product-price-inline {
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="color"]),
+        textarea,
+        select
+    ) {
+        background-color: var(--tt-surface-secondary) !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+        color-scheme: dark;
+    }
+
+    html[data-theme="dark"] body :is(input, textarea)::placeholder {
+        color: #8994a5 !important;
+        opacity: 1;
+    }
+
+    html[data-theme="dark"] body :is(input[type="checkbox"], input[type="radio"]) {
+        accent-color: #d9a928;
+    }
+
+    html[data-theme="dark"] body option {
+        background: var(--tt-surface-secondary);
+        color: var(--tt-text);
+    }
+
+    html[data-theme="dark"] body :is(table, th, td) {
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text);
+    }
+
+    html[data-theme="dark"] body thead th {
+        background: var(--tt-surface-secondary) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body tbody tr {
+        background-color: var(--tt-surface) !important;
+    }
+
+    html[data-theme="dark"] body tbody tr:nth-child(even) {
+        background-color: var(--tt-surface-secondary) !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        .table-responsive-data tr,
+        table.responsive-data-table tr
+    ) {
+        background: var(--tt-surface) !important;
+        border-color: var(--tt-border) !important;
+    }
+
+    html[data-theme="dark"] body table.responsive-data-table td {
+        border-color: var(--tt-border) !important;
+    }
+
+    html[data-theme="dark"] body :is(
+        .bulk-button-secondary,
+        .btn-secondary,
+        .button-secondary,
+        .secondary-button,
+        .back-link,
+        .back-button,
+        .filter-chip,
+        .filter-button
+    ) {
+        background-color: var(--tt-surface-secondary) !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body .bulk-back-link {
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body .breadcrumb a {
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body :is(.bulk-back-link, .back-link, .back-button, .breadcrumb a):hover {
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body :is(.alert, .notice, [role="alert"]) {
+        border-color: var(--tt-border);
+    }
+
+    html[data-theme="dark"] body :is(.alert-success, .notice.success, .success-message) {
+        background-color: #16372b !important;
+        color: #b7ebce !important;
+    }
+
+    html[data-theme="dark"] body :is(.alert-error, .notice.error, .error-message) {
+        background-color: #40272b !important;
+        color: #ffc2c6 !important;
+    }
+
+    html[data-theme="dark"] body :is(.alert-warning, .notice.warning, .warning-message) {
+        background-color: #403821 !important;
+        color: #f4df9b !important;
+    }
+
+    html[data-theme="dark"] body .responsive-more-menu {
+        background: var(--tt-surface) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body .responsive-more-menu :is(a, button) {
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body .responsive-more-menu :is(a, button):hover {
+        background: var(--tt-surface-secondary) !important;
+    }
+
+    html[data-theme="dark"] body .theme-option {
+        background: var(--tt-surface-secondary);
+        border-color: var(--tt-border);
+        color: var(--tt-text);
+    }
+
+    html[data-theme="dark"] body .theme-option:has(input:checked) {
+        background: #302d27;
+        border-color: #d9a928;
+    }
+
+    html[data-theme="dark"] body .theme-option small {
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body .appearance-tag {
+        background: var(--tt-surface-secondary) !important;
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body .card-tag {
+        background: var(--tt-surface-secondary) !important;
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body .toggle-password {
+        color: #e8c66e !important;
+    }
+
+    html[data-theme="dark"] body hr {
+        border-color: var(--tt-border);
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-panel {
+        background: var(--tt-surface) !important;
+        border-color: var(--tt-border) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-panel-head {
+        color: var(--tt-text) !important;
+        border-color: var(--tt-border) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-item {
+        border-color: var(--tt-border) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal :is(
+        .co-item-name,
+        .co-item-total,
+        .co-pay-name,
+        .co-label,
+        .co-money-wrap .co-peso,
+        .co-sum-row strong,
+        .co-total-row > span,
+        .co-total-amount
+    ) {
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal :is(.co-item-meta, .co-pay-desc, .co-sum-row) {
+        color: var(--tt-muted) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-pay-card {
+        background: var(--tt-surface-secondary) !important;
+        border-color: var(--tt-border) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-pay-option input:checked + .co-pay-card {
+        background: #302d27 !important;
+        border-color: #d9a928 !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal :is(.co-cash, .co-debtor) {
+        background: #1d3028 !important;
+        border-color: #315b47 !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal :is(.co-input, .co-select) {
+        background: var(--tt-surface-secondary) !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+        color-scheme: dark;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-quick button {
+        background: var(--tt-surface) !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-quick button:hover {
+        background: #302d27 !important;
+        border-color: #d9a928 !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-change-box {
+        background: var(--tt-surface) !important;
+        border-color: #315b47 !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal :is(.co-change-label, .co-change-value) {
+        color: #88dfac !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-change-box.short {
+        background: #40272b !important;
+        border-color: #74434a !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-change-box.short :is(.co-change-label, .co-change-value) {
+        color: #ffaaa5 !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-hint {
+        color: #f4df9b !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-cancel {
+        background: var(--tt-surface-secondary) !important;
+        border-color: var(--tt-border) !important;
+        color: var(--tt-text) !important;
+    }
+
+    html[data-theme="dark"] body #checkoutModal .co-cancel:hover {
+        border-color: #d9a928 !important;
+        color: #e8c66e !important;
+    }
+}

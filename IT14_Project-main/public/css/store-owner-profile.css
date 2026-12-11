@@ -1,0 +1,58 @@
+.store-owner-sidebar-bottom {
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.store-owner-profile {
+    align-items: center;
+    display: flex;
+    gap: 11px;
+    min-width: 0;
+    padding: 10px 10px 14px;
+}
+
+.store-owner-profile__avatar {
+    align-items: center;
+    background: #e5ad20;
+    border-radius: 12px;
+    color: #192e50;
+    display: inline-flex;
+    flex: 0 0 40px;
+    font-size: 15px;
+    font-weight: 900;
+    height: 40px;
+    justify-content: center;
+    width: 40px;
+}
+
+.store-owner-profile__details {
+    min-width: 0;
+}
+
+.store-owner-profile__label {
+    color: #fff;
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.store-owner-profile__store {
+    color: #aebbd0;
+    display: block;
+    font-size: 10px;
+    line-height: 1.35;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.store-owner-sidebar-bottom > form {
+    margin: 0 10px;
+}
+
+.store-owner-sidebar-bottom > form > button {
+    width: 100%;
+}
