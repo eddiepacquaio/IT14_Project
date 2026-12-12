@@ -444,6 +444,7 @@
             border: 1px solid #F1D9D4;
             border-radius: 14px;
             text-decoration: none;
+            cursor: pointer;
             transition: .2s;
             min-width: 0;
         }
@@ -451,6 +452,11 @@
         .alert:hover {
             transform: translateY(-2px);
             box-shadow: var(--shadow);
+        }
+
+        .alert:focus-visible {
+            outline: 3px solid rgba(217, 75, 75, .28);
+            outline-offset: 3px;
         }
 
         .alert-icon {
@@ -1463,7 +1469,7 @@
 
             @if(($stats['lowStockCount'] ?? 0) > 0)
 
-                <a href="{{ url('/inventory?filter=low') }}" class="alert">
+                <a href="{{ route('inventory.index', ['filter' => 'low']) }}" class="alert" aria-label="View low-stock products in Inventory">
 
                     <div class="alert-icon">
                         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1491,7 +1497,7 @@
 
             @if(($stats['outOfStockCount'] ?? 0) > 0)
 
-                <a href="{{ url('/inventory?filter=out') }}" class="alert">
+                <a href="{{ route('inventory.index', ['filter' => 'out']) }}" class="alert" aria-label="View out-of-stock products in Inventory">
 
                     <div class="alert-icon">
                         <i class="fa-solid fa-box-open"></i>

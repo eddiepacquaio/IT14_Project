@@ -2184,6 +2184,14 @@
 
     }
 
+    const initialStockFilter = @json($initialStockFilter ?? 'all');
+
+    if (initialStockFilter !== 'all') {
+        setStockFilter(initialStockFilter);
+    } else {
+        setStockFilter('all');
+    }
+
     /* =====================================
        SEARCH INPUT
     ===================================== */

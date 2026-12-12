@@ -55,6 +55,11 @@ class InventoryController extends Controller
             ? $request->query('sort')
             : 'name';
         $sortDirection = $request->query('direction') === 'desc' ? 'desc' : 'asc';
+        $initialStockFilter = in_array(
+            $request->query('filter'),
+            ['all', 'in', 'low', 'out'],
+            true
+        ) ? $request->query('filter') : 'all';
 
         $query = DB::table('products')
             ->leftJoin('categories', function ($join) use ($userId): void {
@@ -114,7 +119,8 @@ class InventoryController extends Controller
             'categoryId',
             'activeCategory',
             'sortBy',
-            'sortDirection'
+            'sortDirection',
+            'initialStockFilter'
         ));
     }
 

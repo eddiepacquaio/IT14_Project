@@ -46,6 +46,55 @@ test('store owners can log in and reach protected pages', function () {
     $this->get(route('inventory.index'))->assertOk();
 });
 
+test('dashboard stock alerts link to automatically filtered inventory views', function () {
+    $user = User::factory()->create();
+
+    DB::table('products')->insert([
+        [
+            'user_id' => $user->id,
+            'name' => 'Low Stock Soap',
+            'category' => 'Personal Care',
+            'unit' => 'piece',
+            'unit_price' => 20,
+            'item_price' => 20,
+            'stock_quantity' => 3,
+            'low_stock_threshold' => 5,
+            'created_at' => now(),
+        ],
+        [
+            'user_id' => $user->id,
+            'name' => 'Out of Stock Rice',
+            'category' => 'Grocery',
+            'unit' => 'piece',
+            'unit_price' => 50,
+            'item_price' => 50,
+            'stock_quantity' => 0,
+            'low_stock_threshold' => 5,
+            'created_at' => now(),
+        ],
+    ]);
+
+    $this->withSession(['user_id' => $user->id])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Low Stock Alert')
+        ->assertSee('Out of Stock Alert')
+        ->assertSee(route('inventory.index', ['filter' => 'low']), false)
+        ->assertSee(route('inventory.index', ['filter' => 'out']), false);
+
+    $this->withSession(['user_id' => $user->id])
+        ->get(route('inventory.index', ['filter' => 'low']))
+        ->assertOk()
+        ->assertSee('Low Stock Soap')
+        ->assertSee('const initialStockFilter = "low";', false);
+
+    $this->withSession(['user_id' => $user->id])
+        ->get(route('inventory.index', ['filter' => 'out']))
+        ->assertOk()
+        ->assertSee('Out of Stock Rice')
+        ->assertSee('const initialStockFilter = "out";', false);
+});
+
 test('dashboard date follows the Philippines local calendar day', function () {
     $user = User::factory()->create();
     $this->travelTo(\Carbon\Carbon::parse('2026-12-10 16:30:00', 'UTC'));
