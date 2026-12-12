@@ -891,6 +891,56 @@ test('receipt OCR extracts compact product quantities and prices', function () {
         ->and($rows[1]['price'])->toBe(15.0);
 });
 
+test('sell page displays database categories and category product counts', function () {
+    $user = User::factory()->create();
+    $categoryId = DB::table('categories')->insertGetId([
+        'user_id' => $user->id,
+        'name' => 'Sabon',
+        'name_key' => 'sabon',
+        'icon' => 'care',
+        'color' => '#ec4899',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    DB::table('products')->insert([
+        [
+            'user_id' => $user->id,
+            'name' => 'Bath Soap',
+            'category_id' => $categoryId,
+            'category' => 'Sabon',
+            'unit' => 'piece',
+            'unit_price' => 25,
+            'item_price' => 25,
+            'stock_quantity' => 16,
+            'low_stock_threshold' => 5,
+            'created_at' => now(),
+        ],
+        [
+            'user_id' => $user->id,
+            'name' => 'Rice',
+            'category_id' => null,
+            'category' => 'Food',
+            'unit' => 'piece',
+            'unit_price' => 58,
+            'item_price' => 58,
+            'stock_quantity' => 8,
+            'low_stock_threshold' => 5,
+            'created_at' => now(),
+        ],
+    ]);
+
+    $this->withSession(['user_id' => $user->id])
+        ->get(route('sell.index'))
+        ->assertOk()
+        ->assertSee('All Products')
+        ->assertSee('Sabon')
+        ->assertSee('1 product')
+        ->assertSee('data-category-key="category-'.$categoryId.'"', false)
+        ->assertSee('data-category-key="category-'.$categoryId.'"', false)
+        ->assertSee('Bath Soap');
+});
+
 test('sell page displays available stock and low-stock status', function () {
     $user = User::factory()->create();
     $productId = DB::table('products')->insertGetId([

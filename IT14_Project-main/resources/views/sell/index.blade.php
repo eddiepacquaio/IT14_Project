@@ -393,8 +393,8 @@
 
         .product-list {
             padding: 12px 18px;
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 12px;
         }
 
@@ -403,11 +403,62 @@
             align-items: center;
             gap: 13px;
             padding: 12px;
-            min-height: 70px;
+            min-height: 112px;
             background: #fff;
             border: 1px solid #f0d28a;
             border-radius: 15px;
             transition: border-color .2s, box-shadow .2s;
+        }
+
+        .category-browser {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            padding: 0 18px 12px;
+        }
+
+        .category-card {
+            min-height: 68px;
+            border: 1px solid #e8e3d4;
+            border-radius: 12px;
+            background: #fff;
+            color: var(--navy);
+            cursor: pointer;
+            padding: 12px 13px;
+            text-align: left;
+            transition: .15s ease;
+        }
+
+        .category-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-1px);
+        }
+
+        .category-card.active {
+            border-color: var(--gold);
+            background: #fff7df;
+            box-shadow: 0 3px 12px rgba(229,173,32,.12);
+        }
+
+        .category-card-name {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .category-card-count {
+            display: block;
+            margin-top: 5px;
+            color: #7c8798;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
         }
 
         .product-row:hover {
@@ -856,6 +907,12 @@
 
             .product-list {
                 padding: 12px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .category-browser {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                padding: 0 12px 12px;
             }
 
             .product-row {
@@ -910,6 +967,10 @@
         }
 
         @media (max-width: 390px) {
+            .product-list {
+                grid-template-columns: 1fr;
+            }
+
             .product-icon {
                 width: 38px;
                 height: 38px;
@@ -1190,12 +1251,40 @@
 
             </div>
 
+            <div class="category-browser" id="categoryBrowser" aria-label="Product categories">
+                <button type="button"
+                        class="category-card active"
+                        data-category-key="all"
+                        aria-pressed="true">
+                    <span class="category-card-name">All Products</span>
+                    <span class="category-card-count">{{ $products->count() }} {{ \Illuminate\Support\Str::plural('product', $products->count()) }}</span>
+                </button>
+
+                @foreach($categoryCards as $category)
+                    <button type="button"
+                            class="category-card"
+                            data-category-key="{{ $category['key'] }}"
+                            aria-pressed="false">
+                        <span class="category-card-name">{{ $category['name'] }}</span>
+                        <span class="category-card-count">{{ $category['count'] }} {{ \Illuminate\Support\Str::plural('product', $category['count']) }}</span>
+                    </button>
+                @endforeach
+            </div>
+
             <div class="product-list" id="productList">
 
                 @forelse($products as $product)
 
                     @php
                         $stock = (float) $product->stock_quantity;
+                        $categoryName = trim((string) ($product->category_name ?: $product->category ?: 'Other'));
+                        $categoryMatch = collect($categoryCards)->first(function (array $category) use ($categoryName): bool {
+                            return strcasecmp(trim($category['name']), $categoryName) === 0;
+                        });
+                        $categoryKey = $categoryMatch['key']
+                            ?? (! empty($product->category_id)
+                                ? 'category-'.$product->category_id
+                                : 'legacy-'.\Illuminate\Support\Str::slug($categoryName, '-'));
 
                         $cartItem = $cart[$product->id] ?? null;
 
@@ -1217,7 +1306,9 @@
                         data-add-url="{{ route('sell.cart.add', $product->id) }}"
                         data-update-url="{{ route('sell.cart.update', $product->id) }}"
                         data-remove-url="{{ route('sell.cart.remove', $product->id) }}"
-                        data-search="{{ strtolower($product->name . ' ' . ($product->category ?? '')) }}"
+                        data-category-key="{{ $categoryKey }}"
+                        data-category-name="{{ strtolower($categoryName) }}"
+                        data-search="{{ strtolower($product->name . ' ' . $categoryName) }}"
                     >
 
                         <!-- PRODUCT ICON -->
@@ -1442,6 +1533,8 @@
     const searchInput = document.getElementById('productSearch');
     const productRows = document.querySelectorAll('.product-row');
     const noResults = document.getElementById('noResults');
+    const categoryButtons = document.querySelectorAll('.category-card');
+    let selectedCategory = 'all';
 
     function searchProducts() {
         const searchValue = searchInput.value.toLowerCase().trim();
@@ -1449,8 +1542,11 @@
 
         productRows.forEach(function (row) {
             const productText = row.dataset.search || '';
+            const categoryMatches =
+                selectedCategory === 'all'
+                || row.dataset.categoryKey === selectedCategory;
 
-            if (productText.includes(searchValue)) {
+            if (categoryMatches && productText.includes(searchValue)) {
                 row.style.display = 'flex';
                 visibleCount++;
             } else {
@@ -1463,6 +1559,20 @@
                 ? 'block'
                 : 'none';
     }
+
+    categoryButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            selectedCategory = button.dataset.categoryKey;
+
+            categoryButtons.forEach(function (categoryButton) {
+                const active = categoryButton === button;
+                categoryButton.classList.toggle('active', active);
+                categoryButton.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+
+            searchProducts();
+        });
+    });
 
     searchInput.addEventListener('input', searchProducts);
 
