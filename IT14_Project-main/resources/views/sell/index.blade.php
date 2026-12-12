@@ -1095,6 +1095,7 @@
     </style>
         <x-responsive-assets />
         <link rel="stylesheet" href="{{ asset('css/store-owner-profile.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/tracktally-unified.css') }}">
             <style>
                 @media (min-width: 761px) and (max-width: 1024px) {
                     body:has(.responsive-navigation) .sidebar {

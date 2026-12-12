@@ -939,6 +939,7 @@
     </style>
         <x-responsive-assets />
         <link rel="stylesheet" href="{{ asset('css/store-owner-profile.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/tracktally-unified.css') }}">
 </head>
 
 <body>
