@@ -865,6 +865,28 @@
 
         /* TABLET */
 
+        @media (max-width: 1024px) {
+            .sidebar,
+            .sidebar-overlay,
+            .mobile-menu-button,
+            #mobileMenuButton,
+            #sidebarOverlay {
+                display: none !important;
+            }
+
+            .app {
+                display: block;
+                width: 100%;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+        }
+
         @media (max-width: 1000px) {
             .main {
                 padding: 28px 25px;
@@ -886,6 +908,18 @@
         /* MOBILE */
 
         @media (max-width: 760px) {
+            .category-view-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .back-to-categories {
+                width: 100%;
+                justify-content: center;
+            }
+
             .sidebar {
                 transform: translateX(-100%);
                 transition: transform .25s ease;
@@ -938,7 +972,7 @@
 
             .product-list {
                 padding: 12px;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: 1fr;
             }
 
             .category-browser {
