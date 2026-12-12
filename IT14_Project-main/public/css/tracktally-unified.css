@@ -149,17 +149,54 @@ body {
 .sidebar .logout-btn,
 .sidebar .store-owner-sidebar-bottom > form > button {
     align-items: center;
-    background: rgba(255,255,255,.08);
+    background: #263a57;
     border: 1px solid rgba(255,255,255,.08);
-    border-radius: 10px;
+    border-radius: 11px;
     color: #fff;
     cursor: pointer;
     display: flex;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
+    gap: 8px;
     justify-content: center;
     min-height: 44px;
+    padding: 0 12px;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
     width: 100%;
+}
+
+.sidebar .logout:hover,
+.sidebar .logout-btn:hover,
+.sidebar .store-owner-sidebar-bottom > form > button:hover {
+    background: #304867;
+    border-color: rgba(255,255,255,.16);
+    color: #fff;
+}
+
+.sidebar .logout:focus-visible,
+.sidebar .logout-btn:focus-visible,
+.sidebar .store-owner-sidebar-bottom > form > button:focus-visible {
+    outline: 3px solid rgba(240,199,94,.65);
+    outline-offset: 2px;
+}
+
+.sidebar .store-owner-sidebar-bottom > form {
+    margin: 0 10px;
+}
+
+.responsive-more-menu form[action*="logout"] button {
+    background: #263a57;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 11px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    justify-content: center;
+}
+
+.responsive-more-menu form[action*="logout"] button:hover {
+    background: #304867;
+    color: #fff;
 }
 
 body .main,
