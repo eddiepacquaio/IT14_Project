@@ -1308,7 +1308,7 @@
                 <h2 id="selectedCategoryHeading">All Products</h2>
                 <button type="button" class="back-to-categories" id="backToCategories">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                    Back to Categories
+                    Back to Product List
                 </button>
             </div>
 
