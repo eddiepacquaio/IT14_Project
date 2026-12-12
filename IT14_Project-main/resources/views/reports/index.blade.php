@@ -1213,7 +1213,7 @@
                                 <th>Date</th>
                                 <th>Items sold</th>
                                 <th>Cash sales</th>
-                                <th>Utang sales</th>
+                                <th class="amount">Utang sales</th>
                                 <th class="amount">Total sales</th>
                             </tr>
                         </thead>
