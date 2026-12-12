@@ -686,7 +686,7 @@
             <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
 
             <div>
-                <h2>Track<span></span>Tally</h2>
+                <h2>Track<span>&</span>Tally</h2>
                 <small>SMART BUSINESS TRACKING</small>
             </div>
         </div>
