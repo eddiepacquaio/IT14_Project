@@ -840,12 +840,52 @@
 
             .sidebar-bottom {
                 padding-top: 12px;
+                width: 100%;
+            }
+
+            .store-owner-profile {
+                flex-direction: column;
+                gap: 5px;
+                padding: 8px 0 10px;
+                text-align: center;
+            }
+
+            .store-owner-profile__avatar {
+                flex-basis: 40px;
+                height: 40px;
+                width: 40px;
+            }
+
+            .store-owner-profile__details {
+                max-width: 62px;
+            }
+
+            .store-owner-profile__label {
+                display: none;
+            }
+
+            .store-owner-profile__store {
+                font-size: 9px;
+                margin-top: 0;
+            }
+
+            .store-owner-sidebar-bottom > form {
+                margin: 0;
             }
 
             .logout {
                 min-height: 47px;
                 padding: 7px 2px;
                 font-size: 10px;
+                flex-direction: column;
+                align-items: center;
+                display: flex;
+                justify-content: center;
+                gap: 4px;
+            }
+
+            .logout i {
+                font-size: 16px;
             }
 
             .main {
