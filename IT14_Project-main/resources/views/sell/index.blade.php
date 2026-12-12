@@ -1119,64 +1119,7 @@
 
 <div class="app">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-
-        <div class="brand">
-            <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
-
-            <div class="brand-name">
-                Track<span>&</span>Tally
-            </div>
-        </div>
-
-        <div class="menu-heading">MAIN MENU</div>
-
-        <nav class="nav-menu">
-
-            <a href="{{ url('/dashboard') }}" class="nav-link">
-                <i class="fa-solid fa-house"></i>
-                <span>Home</span>
-            </a>
-
-            <a href="{{ url('/debtors') }}" class="nav-link">
-                <i class="fa-solid fa-users"></i>
-                <span>Debtors</span>
-            </a>
-
-            <a href="{{ url('/sell') }}" class="nav-link active">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span>Sell</span>
-            </a>
-
-            <a href="{{ url('/inventory') }}" class="nav-link">
-                <i class="fa-solid fa-boxes-stacked"></i>
-                <span>Inventory</span>
-            </a>
-
-            <a href="{{ url('/reports') }}" class="nav-link">
-                <i class="fa-solid fa-chart-column"></i>
-                <span>Reports</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom store-owner-sidebar-bottom">
-            @include('components.store-owner-profile', [
-                'storeName' => auth()->user()?->store_name ?? session('store_name', 'My Store'),
-            ])
-
-            <form method="POST" action="{{ url('/logout') }}">
-                @csrf
-
-                <button type="submit" class="logout-btn">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Log Out</span>
-                </button>
-            </form>
-
-        </div>
-    </aside>
+    <x-tracktally-sidebar :storeName="auth()->user()?->store_name ?? session('store_name', 'My Store')" />
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 

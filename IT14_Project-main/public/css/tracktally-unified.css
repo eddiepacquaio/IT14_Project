@@ -168,6 +168,15 @@ body .page-content {
     max-width: 100%;
 }
 
+@media (min-width: 1025px) {
+    body:has(.tracktally-sidebar) .main,
+    body:has(.tracktally-sidebar) .main-content,
+    body:has(.tracktally-sidebar) .page-content {
+        margin-left: 260px !important;
+        width: calc(100% - 260px) !important;
+    }
+}
+
 .summary-card,
 .metric-card,
 .stat-card,
@@ -195,16 +204,22 @@ textarea,
 }
 
 @media (min-width: 761px) and (max-width: 1024px) {
+    body:has(.tracktally-sidebar) .sidebar,
     body:has(.responsive-navigation) .sidebar {
         display: flex !important;
         width: 260px !important;
     }
 
+    body:has(.tracktally-sidebar) .responsive-tablet-bar,
+    body:has(.tracktally-sidebar) .responsive-mobile-bar,
     body:has(.responsive-navigation) .responsive-tablet-bar,
     body:has(.responsive-navigation) .responsive-mobile-bar {
         display: none !important;
     }
 
+    body:has(.tracktally-sidebar) .main,
+    body:has(.tracktally-sidebar) .main-content,
+    body:has(.tracktally-sidebar) .page-content,
     body:has(.responsive-navigation) .main,
     body:has(.responsive-navigation) .main-content,
     body:has(.responsive-navigation) .page-content {
@@ -238,11 +253,17 @@ textarea,
 }
 
 @media (max-width: 760px) {
+    body:has(.tracktally-sidebar) .sidebar,
+    body:has(.tracktally-sidebar) .sidebar-overlay,
+    body:has(.tracktally-sidebar) .mobile-menu-button,
     body:has(.responsive-navigation) .sidebar,
     body:has(.responsive-navigation) .sidebar-overlay {
         display: none !important;
     }
 
+    body:has(.tracktally-sidebar) .main,
+    body:has(.tracktally-sidebar) .main-content,
+    body:has(.tracktally-sidebar) .page-content,
     body:has(.responsive-navigation) .main,
     body:has(.responsive-navigation) .main-content,
     body:has(.responsive-navigation) .page-content {

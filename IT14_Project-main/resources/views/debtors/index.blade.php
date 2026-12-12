@@ -987,59 +987,7 @@
 
 {{-- SIDEBAR --}}
 
-<aside class="sidebar" id="sidebar">
-
-    <div class="brand">
-        <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
-        <div class="brand-name">Track<span>&</span>Tally</div>
-    </div>
-
-    <div class="menu-label">MAIN MENU</div>
-
-    <nav class="nav-menu">
-
-        <a href="{{ url('/dashboard') }}" class="nav-link">
-            <i class="fa-solid fa-house"></i>
-            <span>Home</span>
-        </a>
-
-        <a href="{{ route('debtors.index') }}" class="nav-link active">
-            <i class="fa-solid fa-users"></i>
-            <span>Debtors</span>
-        </a>
-
-        <a href="{{ url('/sell') }}" class="nav-link">
-            <i class="fa-solid fa-cart-shopping"></i>
-            <span>Sell</span>
-        </a>
-
-        <a href="{{ route('inventory.index') }}" class="nav-link">
-            <i class="fa-solid fa-boxes-stacked"></i>
-            <span>Inventory</span>
-        </a>
-
-        {{-- FUNCTIONAL REPORTS LINK --}}
-        <a href="{{ route('reports.index') }}" class="nav-link">
-            <i class="fa-solid fa-chart-column"></i>
-            <span>Reports</span>
-        </a>
-
-    </nav>
-
-    <div class="sidebar-bottom store-owner-sidebar-bottom">
-        @include('components.store-owner-profile', ['storeName' => $storeName])
-
-        <form method="POST" action="{{ url('/logout') }}">
-            @csrf
-            <button type="submit" class="logout-button">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                Log Out
-            </button>
-        </form>
-
-    </div>
-
-</aside>
+<x-tracktally-sidebar :storeName="$storeName" />
 
 {{-- MAIN CONTENT --}}
 

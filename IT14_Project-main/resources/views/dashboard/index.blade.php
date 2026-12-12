@@ -1370,59 +1370,7 @@
         $stats = $stats ?? [];
     @endphp
 
-    <aside class="sidebar">
-
-        <div class="brand">
-            <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
-            <div class="brand-name">Track<span>&</span>Tally</div>
-        </div>
-
-        <div class="nav-label">MAIN MENU</div>
-
-        <nav class="nav-links">
-
-            <a href="{{ url('/dashboard') }}" class="active">
-                <span class="nav-icon"><i class="fa-solid fa-house"></i></span>
-                Home
-            </a>
-
-            <a href="{{ url('/debtors') }}">
-                <span class="nav-icon"><i class="fa-solid fa-users"></i></span>
-                Debtors
-            </a>
-
-            <a href="{{ url('/sell') }}">
-                <span class="nav-icon"><i class="fa-solid fa-cart-shopping"></i></span>
-                Sell
-            </a>
-
-            <a href="{{ url('/inventory') }}">
-                <span class="nav-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
-                Inventory
-            </a>
-
-            <a href="{{ route('reports.index') }}">
-                <span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span>
-                Reports
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom store-owner-sidebar-bottom">
-            @include('components.store-owner-profile', ['storeName' => $displayStore])
-
-            <form method="POST" action="{{ url('/logout') }}">
-                @csrf
-
-                <button type="submit" class="logout">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    &nbsp; Log Out
-                </button>
-            </form>
-
-        </div>
-
-    </aside>
+    <x-tracktally-sidebar :storeName="$displayStore" />
 
     <main class="main">
 

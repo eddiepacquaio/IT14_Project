@@ -46,6 +46,32 @@ test('store owners can log in and reach protected pages', function () {
     $this->get(route('inventory.index'))->assertOk();
 });
 
+test('core store pages render the shared standardized sidebar', function () {
+    $user = User::factory()->create([
+        'store_name' => 'Jade Store',
+    ]);
+
+    $pages = [
+        route('dashboard') => 'Home',
+        route('debtors.index') => 'Debtors',
+        route('sell.index') => 'Sell',
+        route('inventory.index') => 'Inventory',
+        route('reports.index') => 'Reports',
+    ];
+
+    foreach ($pages as $url => $activeLabel) {
+        $this->withSession(['user_id' => $user->id])
+            ->get($url)
+            ->assertOk()
+            ->assertSee('tracktally-sidebar', false)
+            ->assertSee('Track&amp;Tally', false)
+            ->assertSee('Store Owner')
+            ->assertSee('Jade Store')
+            ->assertSee('Log Out')
+            ->assertSee('nav-link active', false);
+    }
+});
+
 test('dashboard stock alerts link to automatically filtered inventory views', function () {
     $user = User::factory()->create();
 
