@@ -870,6 +870,55 @@ test('receipt OCR totals prefer grand total over subtotal', function () {
     ))->toBe(50.0);
 });
 
+test('receipt OCR extracts compact product quantities and prices', function () {
+    $parser = new ReflectionMethod(
+        ReceiptScannerController::class,
+        'extractProducts'
+    );
+    $parser->setAccessible(true);
+
+    $rows = $parser->invoke(
+        app(ReceiptScannerController::class),
+        "Milk 2x25.00\nBread 3 X 15.00\n"
+    );
+
+    expect($rows)->toHaveCount(2)
+        ->and($rows[0]['name'])->toBe('Milk')
+        ->and($rows[0]['quantity'])->toBe(2.0)
+        ->and($rows[0]['price'])->toBe(25.0)
+        ->and($rows[1]['name'])->toBe('Bread')
+        ->and($rows[1]['quantity'])->toBe(3.0)
+        ->and($rows[1]['price'])->toBe(15.0);
+});
+
+test('sell page displays available stock and low-stock status', function () {
+    $user = User::factory()->create();
+    $productId = DB::table('products')->insertGetId([
+        'user_id' => $user->id,
+        'name' => 'Low Stock Milk',
+        'category' => 'Drinks',
+        'unit' => 'piece',
+        'unit_price' => 25,
+        'item_price' => 25,
+        'stock_quantity' => 3,
+        'low_stock_threshold' => 5,
+        'created_at' => now(),
+    ]);
+
+    $this->withSession(['user_id' => $user->id])
+        ->get(route('sell.index'))
+        ->assertOk()
+        ->assertSee('Low Stock Milk')
+        ->assertSee('Low stock: 3')
+        ->assertSee('data-stock="3"', false)
+        ->assertSee('max="3"', false);
+
+    $this->assertDatabaseHas('products', [
+        'id' => $productId,
+        'stock_quantity' => 3,
+    ]);
+});
+
 test('receipt import updates matching stock without overwriting product details', function () {
     $user = User::factory()->create();
     $productId = DB::table('products')->insertGetId([

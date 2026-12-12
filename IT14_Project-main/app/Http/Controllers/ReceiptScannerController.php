@@ -184,51 +184,51 @@ class ReceiptScannerController extends Controller
                 continue;
             }
 
+            $line = preg_replace('/\bX(?=\s*\d)/i', 'x', $line);
+
             $name = '';
             $quantity = 1;
             $price = 0;
 
             /*
-             * Pattern 1:
-             * Product Name 2 100.00
-             * Product Name 2 x 100.00
+             * Product Name 2x25.00
+             * Product Name 2 X 25.00
              */
-            $pattern = '/^(.+?)\s+(\d+(?:\.\d+)?)\s*(?:x|×)?\s*[₱P]?\s*([\d,]+(?:\.\d{1,2})?)$/iu';
+            $compact = '/^(.+?)\s+(\d+(?:\.\d+)?)\s*[x×]\s*[₱P]?\s*([\d,]+(?:\.\d{1,2})?)$/iu';
 
-            if (preg_match($pattern, $line, $matches)) {
-
+            if (preg_match($compact, $line, $matches)) {
                 $name = trim($matches[1]);
-
                 $quantity = (float) $matches[2];
-
-                $price = (float) str_replace(
-                    ',',
-                    '',
-                    $matches[3]
-                );
-
+                $price = (float) str_replace(',', '', $matches[3]);
             } else {
+                /*
+                 * Pattern 1:
+                 * Product Name 2 100.00
+                 * Product Name 2 x 100.00
+                 */
+                $pattern = '/^(.+?)\s+(\d+(?:\.\d+)?)\s*(?:x|×)?\s*[₱P]?\s*([\d,]+(?:\.\d{1,2})?)$/iu';
+
+                if (preg_match($pattern, $line, $matches)) {
+                    $name = trim($matches[1]);
+                    $quantity = (float) $matches[2];
+                    $price = (float) str_replace(',', '', $matches[3]);
+                } else {
 
                 /*
                  * Pattern 2:
                  * Product Name 100.00
                  * Default quantity is 1.
                  */
-                $fallback = '/^(.+?)\s+[₱P]?\s*([\d,]+\.\d{2})$/iu';
+                    $fallback = '/^(.+?)\s+[₱P]?\s*([\d,]+\.\d{2})$/iu';
 
-                if (! preg_match($fallback, $line, $matches)) {
-                    continue;
+                    if (! preg_match($fallback, $line, $matches)) {
+                        continue;
+                    }
+
+                    $name = trim($matches[1]);
+                    $quantity = 1;
+                    $price = (float) str_replace(',', '', $matches[2]);
                 }
-
-                $name = trim($matches[1]);
-
-                $quantity = 1;
-
-                $price = (float) str_replace(
-                    ',',
-                    '',
-                    $matches[2]
-                );
             }
 
             $name = preg_replace('/\s+/', ' ', $name);

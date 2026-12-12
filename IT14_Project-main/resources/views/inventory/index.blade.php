@@ -1394,7 +1394,7 @@
 
     $lowStockCount = $products->filter(function ($product) {
         $stock = (float) ($product->stock_quantity ?? 0);
-        $threshold = (float) ($product->low_stock_threshold ?? 0);
+        $threshold = (float) ($product->low_stock_threshold ?? 5);
 
         return $stock > 0 && $stock <= $threshold;
     })->count();
@@ -1405,7 +1405,7 @@
 
     $inStockCount = $products->filter(function ($product) {
         $stock = (float) ($product->stock_quantity ?? 0);
-        $threshold = (float) ($product->low_stock_threshold ?? 0);
+        $threshold = (float) ($product->low_stock_threshold ?? 5);
 
         return $stock > 0 && $stock > $threshold;
     })->count();
@@ -1890,7 +1890,7 @@
                 @forelse($products as $product)
                     @php
                         $stock = (float) ($product->stock_quantity ?? 0);
-                        $threshold = (float) ($product->low_stock_threshold ?? 0);
+                        $threshold = (float) ($product->low_stock_threshold ?? 5);
 
                         if ($stock <= 0) {
                             $status = 'out';

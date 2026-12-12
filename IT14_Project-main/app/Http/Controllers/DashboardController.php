@@ -80,7 +80,7 @@ class DashboardController extends Controller
         // Low stock products
         $stats['lowStockCount'] = DB::table('products')
             ->where('user_id', $userId)
-            ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
+            ->whereRaw('stock_quantity <= COALESCE(low_stock_threshold, 5)')
             ->where('stock_quantity', '>', 0)
             ->count();
 

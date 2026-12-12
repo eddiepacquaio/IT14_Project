@@ -434,16 +434,39 @@
         }
 
         .product-name {
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 900;
             color: var(--navy);
             margin-bottom: 5px;
         }
 
         .product-price-inline {
-            font-size: 10px;
+            font-size: 12px;
             color: var(--navy);
             font-weight: 700;
+        }
+
+        .product-stock-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 6px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #edf7f1;
+            color: #21875a;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .product-stock-inline.low {
+            background: #fff3d6;
+            color: #9a6810;
+        }
+
+        .product-stock-inline.out {
+            background: #fdebec;
+            color: #b83a3a;
         }
 
         .add-form {
@@ -1214,6 +1237,19 @@
                                 / {{ $product->unit ?? 'Piece' }}
                             </div>
 
+                            @php
+                                $threshold = (float) ($product->low_stock_threshold ?? 5);
+                                $stockStatusClass = $stock <= 0 ? 'out' : ($stock <= $threshold ? 'low' : '');
+                                $stockStatusText = $stock <= 0
+                                    ? 'Out of stock'
+                                    : ($stock <= $threshold ? 'Low stock' : 'Available');
+                            @endphp
+                            <div class="product-stock-inline {{ $stockStatusClass }}">
+                                <i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i>
+                                {{ $stockStatusText }}: {{ \App\Support\DisplayFormat::quantity($stock, false) }}
+                                {{ $product->unit ?? 'Piece' }}
+                            </div>
+
                         </div>
 
                         <!-- PRODUCT ACTIONS -->
@@ -1250,6 +1286,7 @@
                                     autocomplete="off"
                                     class="quantity-input js-qty-input"
                                     value="{{ $cartItemQuantityText }}"
+                                    max="{{ $stock }}"
                                     aria-label="Quantity for {{ $product->name }}"
                                     title="Type a quantity then press Enter"
                                 >
