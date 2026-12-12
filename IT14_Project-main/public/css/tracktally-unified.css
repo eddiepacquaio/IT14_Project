@@ -273,6 +273,11 @@ body .page-content {
     max-width: 100%;
 }
 
+.tracktally-sidebar-toggle,
+.tracktally-sidebar-overlay {
+    display: none;
+}
+
 @media (min-width: 1025px) {
     body:has(.tracktally-sidebar) .main,
     body:has(.tracktally-sidebar) .main-content,
@@ -358,32 +363,78 @@ textarea,
 }
 
 @media (max-width: 760px) {
-    body:has(.tracktally-sidebar) .sidebar,
+    body:has(.tracktally-sidebar) .tracktally-sidebar {
+        bottom: 0;
+        display: flex !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        left: 0;
+        max-width: min(290px, 86vw);
+        overflow-x: hidden;
+        overflow-y: auto;
+        position: fixed !important;
+        top: 0;
+        transform: translateX(-105%);
+        transition: transform .24s ease;
+        width: 260px !important;
+        z-index: 1450 !important;
+    }
+
+    body:has(.tracktally-sidebar) .tracktally-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .tracktally-sidebar-toggle {
+        align-items: center;
+        background: var(--tt-navy);
+        border: 1px solid rgba(255,255,255,.16);
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(16,33,61,.2);
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex !important;
+        height: 44px;
+        justify-content: center;
+        left: 12px;
+        position: fixed;
+        top: 12px;
+        width: 44px;
+        z-index: 1460;
+    }
+
+    .tracktally-sidebar-toggle:focus-visible {
+        outline: 3px solid rgba(217,169,40,.6);
+        outline-offset: 2px;
+    }
+
+    .tracktally-sidebar-overlay:not([hidden]) {
+        background: rgba(8,18,34,.55);
+        display: block !important;
+        inset: 0;
+        position: fixed;
+        z-index: 1440;
+    }
+
+    body.tracktally-sidebar-open {
+        overflow: hidden;
+    }
+
+    body:has(.tracktally-sidebar) .responsive-tablet-bar,
+    body:has(.tracktally-sidebar) .responsive-mobile-bar,
     body:has(.tracktally-sidebar) .sidebar-overlay,
-    body:has(.tracktally-sidebar) .mobile-menu-button,
-    body:has(.responsive-navigation) .sidebar,
-    body:has(.responsive-navigation) .sidebar-overlay {
+    body:has(.tracktally-sidebar) .mobile-menu-button {
         display: none !important;
     }
 
     body:has(.tracktally-sidebar) .main,
     body:has(.tracktally-sidebar) .main-content,
-    body:has(.tracktally-sidebar) .page-content,
-    body:has(.responsive-navigation) .main,
-    body:has(.responsive-navigation) .main-content,
-    body:has(.responsive-navigation) .page-content {
+    body:has(.tracktally-sidebar) .page-content {
         margin-left: 0 !important;
+        padding-top: 68px !important;
         width: 100% !important;
     }
 
-    .summary-grid,
-    .summary-cards,
-    .stats-grid,
-    .metric-grid,
-    .actions-grid,
-    .glance-grid,
-    .content-grid,
-    .form-grid {
-        grid-template-columns: minmax(0, 1fr) !important;
+    body:has(.tracktally-sidebar) {
+        padding-bottom: 0 !important;
     }
 }

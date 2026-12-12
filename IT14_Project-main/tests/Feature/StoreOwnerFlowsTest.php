@@ -64,6 +64,8 @@ test('core store pages render the shared standardized sidebar', function () {
             ->get($url)
             ->assertOk()
             ->assertSee('tracktally-sidebar', false)
+            ->assertSee('tracktallySidebarToggle', false)
+            ->assertSee('tracktallySidebarOverlay', false)
             ->assertSee('Track&amp;Tally', false)
             ->assertSee('Store Owner')
             ->assertSee('Jade Store')
