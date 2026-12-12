@@ -24,7 +24,6 @@ body {
     width: 260px !important;
 }
 
-.sidebar .brand,
 .sidebar .brand {
     align-items: center;
     display: flex;
@@ -78,6 +77,8 @@ body {
     border-radius: 11px;
     color: #d6dde8;
     display: flex;
+    font-size: 13px;
+    font-weight: 600;
     gap: 13px;
     min-height: 48px;
     padding: 12px 14px;
@@ -108,6 +109,11 @@ body {
 .sidebar .nav-list .nav-link.active {
     border-left: 3px solid var(--tt-gold) !important;
     background: linear-gradient(90deg, rgba(217,169,40,.19), rgba(255,255,255,.08));
+    font-weight: 800;
+}
+
+.tracktally-sidebar .nav-link.active i {
+    color: var(--tt-gold-light);
 }
 
 .sidebar .sidebar-bottom,
