@@ -987,6 +987,9 @@ test('sell page displays database categories and category product counts', funct
         ->assertSee('1 product')
         ->assertSee('data-category-key="category-'.$categoryId.'"', false)
         ->assertSee('data-category-key="category-'.$categoryId.'"', false)
+        ->assertSee('class="product-list is-hidden"', false)
+        ->assertSee('class="category-view-heading is-hidden"', false)
+        ->assertSee('Back to Categories')
         ->assertSee('Bath Soap');
 });
 

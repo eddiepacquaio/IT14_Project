@@ -457,6 +457,37 @@
             font-weight: 700;
         }
 
+        .category-view-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 18px 12px;
+        }
+
+        .category-view-heading h2 {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--navy);
+        }
+
+        .back-to-categories {
+            min-height: 38px;
+            border: 1px solid #e2d7b7;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--navy);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 9px 12px;
+        }
+
+        .back-to-categories:hover {
+            border-color: var(--gold);
+            background: #fff7df;
+        }
+
         .no-results {
             grid-column: 1 / -1;
         }
@@ -1255,6 +1286,7 @@
                 <button type="button"
                         class="category-card active"
                         data-category-key="all"
+                        data-category-name="All Products"
                         aria-pressed="true">
                     <span class="category-card-name">All Products</span>
                     <span class="category-card-count">{{ $products->count() }} {{ \Illuminate\Support\Str::plural('product', $products->count()) }}</span>
@@ -1264,6 +1296,7 @@
                     <button type="button"
                             class="category-card"
                             data-category-key="{{ $category['key'] }}"
+                            data-category-name="{{ $category['name'] }}"
                             aria-pressed="false">
                         <span class="category-card-name">{{ $category['name'] }}</span>
                         <span class="category-card-count">{{ $category['count'] }} {{ \Illuminate\Support\Str::plural('product', $category['count']) }}</span>
@@ -1271,7 +1304,15 @@
                 @endforeach
             </div>
 
-            <div class="product-list" id="productList">
+            <div class="category-view-heading is-hidden" id="categoryViewHeading">
+                <h2 id="selectedCategoryHeading">All Products</h2>
+                <button type="button" class="back-to-categories" id="backToCategories">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Back to Categories
+                </button>
+            </div>
+
+            <div class="product-list is-hidden" id="productList">
 
                 @forelse($products as $product)
 
@@ -1534,9 +1575,19 @@
     const productRows = document.querySelectorAll('.product-row');
     const noResults = document.getElementById('noResults');
     const categoryButtons = document.querySelectorAll('.category-card');
-    let selectedCategory = 'all';
+    const categoryBrowser = document.getElementById('categoryBrowser');
+    const categoryViewHeading = document.getElementById('categoryViewHeading');
+    const selectedCategoryHeading = document.getElementById('selectedCategoryHeading');
+    const backToCategories = document.getElementById('backToCategories');
+    const productList = document.getElementById('productList');
+    let selectedCategory = null;
 
     function searchProducts() {
+        if (!selectedCategory) {
+            noResults.style.display = 'none';
+            return;
+        }
+
         const searchValue = searchInput.value.toLowerCase().trim();
         let visibleCount = 0;
 
@@ -1563,6 +1614,7 @@
     categoryButtons.forEach(function (button) {
         button.addEventListener('click', function () {
             selectedCategory = button.dataset.categoryKey;
+            const categoryName = button.dataset.categoryName || 'All Products';
 
             categoryButtons.forEach(function (categoryButton) {
                 const active = categoryButton === button;
@@ -1570,7 +1622,30 @@
                 categoryButton.setAttribute('aria-pressed', active ? 'true' : 'false');
             });
 
+            categoryBrowser.classList.add('is-hidden');
+            categoryViewHeading.classList.remove('is-hidden');
+            productList.classList.remove('is-hidden');
+            selectedCategoryHeading.textContent = categoryName;
             searchProducts();
+        });
+    });
+
+    backToCategories.addEventListener('click', function () {
+        selectedCategory = null;
+        searchInput.value = '';
+        categoryBrowser.classList.remove('is-hidden');
+        categoryViewHeading.classList.add('is-hidden');
+        productList.classList.add('is-hidden');
+        noResults.style.display = 'none';
+
+        categoryButtons.forEach(function (categoryButton) {
+            const active = categoryButton.dataset.categoryKey === 'all';
+            categoryButton.classList.toggle('active', active);
+            categoryButton.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        productRows.forEach(function (row) {
+            row.style.display = 'flex';
         });
     });
 
