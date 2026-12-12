@@ -865,25 +865,40 @@
 
         /* TABLET */
 
-        @media (max-width: 1024px) {
-            .sidebar,
-            .sidebar-overlay,
-            .mobile-menu-button,
-            #mobileMenuButton,
-            #sidebarOverlay {
+        @media (min-width: 761px) and (max-width: 1024px) {
+            .sidebar {
+                display: flex;
+                width: 260px;
+                min-width: 260px;
+            }
+
+            .responsive-tablet-bar {
                 display: none !important;
             }
 
-            .app {
-                display: block;
-                width: 100%;
-            }
-
             .main {
-                margin-left: 0;
-                width: 100%;
+                margin-left: 260px;
+                width: calc(100% - 260px);
                 max-width: 100%;
                 overflow-x: hidden;
+                padding: 28px 25px;
+            }
+
+            .category-browser {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .section-header {
+                align-items: center;
+                flex-direction: row;
+            }
+
+            .search-box {
+                width: 280px;
             }
         }
 
@@ -908,6 +923,10 @@
         /* MOBILE */
 
         @media (max-width: 760px) {
+            body:has(.responsive-navigation) .sidebar {
+                display: none !important;
+            }
+
             .category-view-heading {
                 align-items: flex-start;
                 flex-direction: column;
@@ -1076,6 +1095,22 @@
     </style>
         <x-responsive-assets />
         <link rel="stylesheet" href="{{ asset('css/store-owner-profile.css') }}">
+            <style>
+                @media (min-width: 761px) and (max-width: 1024px) {
+                    body:has(.responsive-navigation) .sidebar {
+                        display: flex !important;
+                    }
+
+                    body:has(.responsive-navigation) .responsive-tablet-bar {
+                        display: none !important;
+                    }
+
+                    body:has(.responsive-navigation) .main {
+                        margin-left: 260px !important;
+                        width: calc(100% - 260px) !important;
+                    }
+                }
+            </style>
 </head>
 
 <body>
