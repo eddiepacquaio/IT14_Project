@@ -1304,6 +1304,46 @@ test('store owners can record payments against a debtor balance', function () {
     ]);
 });
 
+test('debtor transaction history lists payments before credits and keeps chronological balances', function () {
+    $user = User::factory()->create();
+    $debtorId = DB::table('debtors')->insertGetId([
+        'user_id' => $user->id,
+        'full_name' => 'Payment Priority Customer',
+        'credit_limit' => 200,
+        'created_at' => now(),
+    ]);
+
+    foreach ([
+        ['type' => 'credit', 'amount' => 100, 'description' => 'First credit', 'created_at' => '2026-12-01 09:00:00'],
+        ['type' => 'payment', 'amount' => 40, 'description' => 'First payment', 'payment_method' => 'cash', 'created_at' => '2026-12-02 09:00:00'],
+        ['type' => 'payment', 'amount' => 10, 'description' => 'Second payment', 'payment_method' => 'e_wallet', 'created_at' => '2026-12-03 09:00:00'],
+        ['type' => 'credit', 'amount' => 20, 'description' => 'Second credit', 'created_at' => '2026-12-04 09:00:00'],
+    ] as $transaction) {
+        DB::table('transactions')->insert(array_merge($transaction, [
+            'user_id' => $user->id,
+            'debtor_id' => $debtorId,
+        ]));
+    }
+
+    $response = $this->withSession(['user_id' => $user->id])
+        ->get(route('debtors.show', $debtorId))
+        ->assertOk();
+
+    $transactions = $response->viewData('transactions')->values();
+
+    expect($transactions->pluck('type')->all())
+        ->toBe(['payment', 'payment', 'credit', 'credit'])
+        ->and($transactions->pluck('description')->all())
+        ->toBe(['First payment', 'Second payment', 'First credit', 'Second credit'])
+        ->and(array_map(
+            fn ($transaction): float => (float) $transaction->running_balance,
+            $transactions->all()
+        ))
+        ->toBe([60.0, 50.0, 100.0, 70.0])
+        ->and((float) $response->viewData('balance'))
+        ->toBe(70.0);
+});
+
 test('debtor pages require debtor authentication', function () {
     $this->get(route('debtor.dashboard'))->assertRedirect(route('debtor.login'));
     $this->get(route('inventory.index'))->assertRedirect(route('login'));

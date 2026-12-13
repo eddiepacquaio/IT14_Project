@@ -469,6 +469,14 @@ class DebtorDetailController extends Controller
 
         $balance = max($runningBalance, 0);
 
+        $payments = $transactions->filter(
+            fn ($transaction): bool => $this->isPayment($transaction)
+        );
+        $credits = $transactions->reject(
+            fn ($transaction): bool => $this->isPayment($transaction)
+        );
+        $transactions = $payments->concat($credits)->values();
+
         return view('debtors.show', compact(
             'debtor',
             'transactions',
