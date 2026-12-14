@@ -26,7 +26,7 @@ COPY . .
 COPY --from=assets /app/public ./public
 
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && composer install --no-interaction --prefer-dist --optimize-autoloader \
+    && COMPOSER_MAX_PARALLEL_HTTP=4 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
