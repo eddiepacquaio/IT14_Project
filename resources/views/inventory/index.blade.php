@@ -1141,7 +1141,22 @@
                 box-shadow: none;
             }
         }
-    </style>
+    
+        /* CATEGORY FILTER + PRODUCT CARDS */
+        .category-group { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:14px 24px; }
+        .card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; padding:18px; }
+        .item-card { position:relative; border:1px solid #e8e8e4; border-radius:14px; background:#fff; padding:18px; }
+        .item-card:hover { border-color:#d9a928; box-shadow:0 4px 14px rgba(0,0,0,.05); }
+        .card-link { display:block; color:inherit; text-decoration:none; }
+        .card-top { display:flex; align-items:center; gap:13px; padding-right:26px; margin-bottom:18px; }
+        .card-sub { font-size:11px; color:#777; margin-top:4px; }
+        .card-hint { font-size:10px; font-weight:800; color:#b48a20; margin-top:7px; }
+        .card-details { display:grid; grid-template-columns:1fr 1fr; gap:14px 10px; }
+        .card-label { display:block; font-size:10px; color:#888; margin-bottom:5px; }
+        .card-value { font-size:12px; font-weight:800; }
+        .card-delete { position:absolute; top:10px; right:10px; }
+        .card-grid .empty-card { grid-column:1 / -1; }
+</style>
 </head>
 
 <body>
@@ -1571,225 +1586,143 @@
 
             </div>
 
-            {{-- TABLE --}}
+            {{-- CATEGORY FILTER --}}
 
-            <div class="table-wrapper">
+            <div class="category-group">
 
-                <table class="inventory-table">
+                <span class="filter-label">CATEGORY:</span>
 
-                    <thead>
-                        <tr>
-                            <th>PRODUCT</th>
-                            <th>CATEGORY</th>
-                            <th>UNIT</th>
-                            <th>SELLING PRICE</th>
-                            <th>PACKAGE PRICE</th>
-                            <th>STOCK</th>
-                            <th>STATUS</th>
-                            <th>ACTIONS</th>
-                        </tr>
-                    </thead>
+                <button type="button" class="stock-filter-btn category-btn active" data-category="">
+                    All <span class="filter-count">{{ $products->count() }}</span>
+                </button>
 
-                    <tbody id="inventoryTableBody">
+                @foreach($products->countBy(function ($item) { return trim($item->category ?? '') ?: 'Uncategorized'; })->sortKeys() as $category => $count)
+                    <button type="button" class="stock-filter-btn category-btn" data-category="{{ $category }}">
+                        {{ $category }} <span class="filter-count">{{ $count }}</span>
+                    </button>
+                @endforeach
 
-                        @forelse($products as $product)
+            </div>
 
-                            @php
-                                $stock = (float) ($product->stock_quantity ?? 0);
-                                $threshold = (float) ($product->low_stock_threshold ?? 0);
+            {{-- PRODUCT CARDS --}}
 
-                                if ($stock <= 0) {
-                                    $status = 'out';
-                                    $statusText = 'Out of Stock';
-                                    $statusClass = 'out-stock';
-                                } elseif ($stock <= $threshold) {
-                                    $status = 'low';
-                                    $statusText = 'Low Stock';
-                                    $statusClass = 'low-stock';
-                                } else {
-                                    $status = 'in';
-                                    $statusText = 'In Stock';
-                                    $statusClass = 'in-stock';
-                                }
-                            @endphp
+            <div class="card-grid" id="inventoryTableBody">
 
-                            <tr class="product-row"
-                                data-status="{{ $status }}">
+                @forelse($products as $product)
 
-                                {{-- PRODUCT --}}
+                    @php
+                        $stock = (float) ($product->stock_quantity ?? 0);
+                        $threshold = (float) ($product->low_stock_threshold ?? 0);
 
-                                <td>
-                                    <div class="product-cell">
+                        if ($stock <= 0) {
+                            $status = 'out';
+                            $statusText = 'Out of Stock';
+                            $statusClass = 'out-stock';
+                        } elseif ($stock <= $threshold) {
+                            $status = 'low';
+                            $statusText = 'Low Stock';
+                            $statusClass = 'low-stock';
+                        } else {
+                            $status = 'in';
+                            $statusText = 'In Stock';
+                            $statusClass = 'in-stock';
+                        }
 
-                                        <div class="product-icon">
-                                            <i class="fas fa-box"></i>
-                                        </div>
+                        $category = trim($product->category ?? '') ?: 'Uncategorized';
+                        $unit = $product->unit ?: 'piece';
 
-                                        <div>
-                                            <div class="product-name">
-                                                {{ $product->name }}
-                                            </div>
+                        if (strtolower($unit) === 'piece' && $stock != 1) {
+                            $unit .= 's';
+                        }
+                    @endphp
 
-                                            <span class="product-category">
-                                                Product ID: #{{ $product->id }}
-                                            </span>
-                                        </div>
+                    <div class="product-row item-card"
+                         data-status="{{ $status }}"
+                         data-category="{{ $category }}">
 
-                                    </div>
-                                </td>
+                        <a href="{{ route('inventory.edit', $product->id) }}" class="card-link">
 
-                                {{-- CATEGORY --}}
+                            <div class="card-top">
+                                <div class="product-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
 
-                                <td>
-                                    <span class="category-badge">
-                                        {{ $product->category ?: 'Uncategorized' }}
-                                    </span>
-                                </td>
+                                <div>
+                                    <div class="product-name">{{ $product->name }}</div>
+                                    <div class="card-sub">{{ $category }}</div>
+                                    <div class="card-hint">Tap to select and edit</div>
+                                </div>
+                            </div>
 
-                                {{-- UNIT --}}
+                            <div class="card-details">
+                                <div>
+                                    <span class="card-label">Selling price</span>
+                                    <span class="card-value">₱{{ number_format((float) ($product->item_price ?? 0), 2) }}</span>
+                                </div>
 
-                                <td>
-                                    {{ $product->unit ?: 'Piece' }}
+                                <div>
+                                    <span class="card-label">Package price</span>
+                                    <span class="card-value">₱{{ number_format((float) ($product->unit_price ?? 0), 2) }}</span>
+                                </div>
 
-                                    @if(!empty($product->measurement_value))
-                                        <span style="color:var(--muted);">
-                                            ({{ $product->measurement_value }})
-                                        </span>
-                                    @endif
-                                </td>
+                                <div>
+                                    <span class="card-label">Stock quantity</span>
+                                    <span class="card-value">{{ rtrim(rtrim(number_format($stock, 2), '0'), '.') }} {{ $unit }}</span>
+                                </div>
 
-                                {{-- SELLING PRICE --}}
-
-                                <td class="price">
-                                    ₱{{ number_format((float)($product->item_price ?? 0), 2) }}
-                                </td>
-
-                                {{-- PACKAGE PRICE --}}
-
-                                <td class="price">
-                                    ₱{{ number_format((float)($product->unit_price ?? 0), 2) }}
-                                </td>
-
-                                {{-- STOCK --}}
-
-                                <td>
-                                    <span class="stock-number">
-                                        {{ number_format($stock, 2) }}
-                                    </span>
-                                </td>
-
-                                {{-- STATUS --}}
-
-                                <td>
+                                <div>
+                                    <span class="card-label">Stock status</span>
                                     <span class="stock-status {{ $statusClass }}">
                                         <i class="fas fa-circle"></i>
                                         {{ $statusText }}
                                     </span>
-                                </td>
-
-                                {{-- ACTIONS --}}
-
-                                <td>
-                                    <div class="actions">
-
-                                        <a href="{{ route('inventory.edit', $product->id) }}"
-                                           class="action-btn edit"
-                                           title="Edit Product"
-                                           aria-label="Edit Product">
-                                            <i class="fas fa-pen"></i>
-                                        </a>
-
-                                        <form
-                                            action="{{ route('inventory.destroy', $product->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirmDelete(this);">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="action-btn delete"
-                                                    title="Delete Product"
-                                                    aria-label="Delete Product">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-
-                                        </form>
-
-                                    </div>
-                                </td>
-
-                            </tr>
-
-                        @empty
-
-                            <tr>
-                                <td colspan="8">
-
-                                    <div class="empty-state">
-
-                                        <div class="empty-icon">
-                                            <i class="fas fa-box-open"></i>
-                                        </div>
-
-                                        <h3>No Products Found</h3>
-
-                                        <p>
-                                            Your inventory is currently empty.
-                                            Add your first product to get started.
-                                        </p>
-
-                                        <a href="{{ route('inventory.create') }}"
-                                           class="btn btn-primary">
-
-                                            <i class="fas fa-plus"></i>
-                                            Add Your First Product
-
-                                        </a>
-
-                                    </div>
-
-                                </td>
-                            </tr>
-
-                        @endforelse
-
-                        {{-- FILTER EMPTY STATE --}}
-
-                        <tr id="noFilterResults" style="display:none;">
-
-                            <td colspan="8">
-
-                                <div class="empty-state">
-
-                                    <div class="empty-icon">
-                                        <i class="fas fa-filter"></i>
-                                    </div>
-
-                                    <h3>No Matching Products</h3>
-
-                                    <p>
-                                        There are no products matching your selected stock filter.
-                                    </p>
-
-                                    <button type="button"
-                                            class="btn btn-dark"
-                                            onclick="setStockFilter('all')">
-
-                                        <i class="fas fa-rotate-left"></i>
-                                        Show All Products
-
-                                    </button>
-
                                 </div>
+                            </div>
 
-                            </td>
+                        </a>
 
-                        </tr>
+                        <form class="card-delete actions"
+                              action="{{ route('inventory.destroy', $product->id) }}"
+                              method="POST"
+                              onsubmit="return confirmDelete(this);">
 
-                    </tbody>
+                            @csrf
+                            @method('DELETE')
 
-                </table>
+                            <button type="submit"
+                                    class="action-btn delete"
+                                    title="Delete Product"
+                                    aria-label="Delete Product">
+                                <i class="fas fa-trash"></i>
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                @empty
+
+                    <div class="empty-card empty-state">
+                        <div class="empty-icon"><i class="fas fa-box-open"></i></div>
+                        <h3>No Products Found</h3>
+                        <p>Your inventory is currently empty. Add your first product to get started.</p>
+                        <a href="{{ route('inventory.create') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Your First Product
+                        </a>
+                    </div>
+
+                @endforelse
+
+                <div class="empty-card" id="noFilterResults" style="display:none;">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-filter"></i></div>
+                        <h3>No Matching Products</h3>
+                        <p>No products match the selected filters.</p>
+                        <button type="button" class="btn btn-dark" onclick="showAllProducts()">
+                            <i class="fas fa-rotate-left"></i> Show All Products
+                        </button>
+                    </div>
+                </div>
 
             </div>
 
@@ -1853,19 +1786,41 @@
        STOCK FILTER BUTTONS
     ===================================== */
 
-    const stockFilterButtons = document.querySelectorAll('.stock-filter-btn');
+    const stockFilterButtons = document.querySelectorAll('.stock-filter-btn[data-filter]');
     const productRows = document.querySelectorAll('.product-row');
     const noFilterResults = document.getElementById('noFilterResults');
     const productCount = document.getElementById('productCount');
 
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    let selectedStock = 'all';
+    let selectedCategory = '';
+
+    categoryButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            selectedCategory = button.dataset.category;
+            categoryButtons.forEach(function (b) {
+                b.classList.toggle('active', b === button);
+            });
+            setStockFilter(selectedStock);
+        });
+    });
+
+    function showAllProducts() {
+        selectedStock = 'all';
+        categoryButtons[0].click();
+    }
+
     function setStockFilter(selected) {
+
+        selectedStock = selected;
 
         let visibleCount = 0;
 
         productRows.forEach(function(row) {
 
             const status = row.dataset.status;
-            const show = selected === 'all' || selected === status;
+            const show = (selected === 'all' || selected === status)
+                && (selectedCategory === '' || row.dataset.category === selectedCategory);
 
             row.style.display = show ? '' : 'none';
 
