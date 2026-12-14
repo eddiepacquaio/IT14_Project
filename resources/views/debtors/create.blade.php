@@ -434,7 +434,7 @@
         .field label,
         .credit-box label {
             color: var(--navy);
-            font-size: 10px;
+            font-size: 13px;
             font-weight: 800;
         }
 
@@ -452,7 +452,7 @@
             left: 12px;
             transform: translateY(-50%);
             color: #A48B54;
-            font-size: 14px;
+            font-size: 16px;
             pointer-events: none;
         }
 
@@ -463,9 +463,9 @@
             border: 1px solid #E8E7E1;
             border-radius: 9px;
             background: #FCFBF8;
-            padding: 11px 12px;
+            padding: 13px 14px;
             color: var(--text);
-            font-size: 11px;
+            font-size: 14px;
             transition: .2s;
         }
 
@@ -486,14 +486,14 @@
         }
 
         textarea {
-            min-height: 85px;
+            min-height: 105px;
             resize: vertical;
             line-height: 1.6;
         }
 
         .field-hint {
             color: #9AA2AC;
-            font-size: 9px;
+            font-size: 11px;
             line-height: 1.5;
         }
 
