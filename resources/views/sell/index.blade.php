@@ -966,7 +966,24 @@
                 width: 100%;
             }
         }
-    </style>
+    
+        /* CATEGORY FILTER */
+        .category-filter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:16px 24px; border-bottom:1px solid var(--border); }
+        .category-filter-label { font-size:11px; font-weight:800; color:var(--muted); margin-right:6px; }
+        .category-chip { display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid var(--border); border-radius:9px; background:#fff; color:var(--navy); font-size:11px; font-weight:800; cursor:pointer; }
+        .category-chip span { padding:1px 7px; border-radius:20px; background:#f1f1ee; font-size:10px; }
+        .category-chip.active { background:var(--navy); border-color:var(--navy); color:#fff; }
+        .category-chip.active span { background:rgba(255,255,255,.18); }
+
+        /* PRODUCT CARD GRID */
+        .product-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+        .product-row { flex-wrap:wrap; align-content:center; min-height:120px; }
+        .product-list .empty-state { grid-column:1 / -1; }
+        .product-name { font-size:13px; }
+        .product-price-inline { font-size:12px; }
+        .product-stock { display:inline-block; margin-top:7px; padding:4px 8px; border-radius:7px; background:#eef6f0; color:#1f7a4d; font-size:10px; font-weight:800; }
+        .product-row .add-form:has(.quantity-control:not(.is-hidden)) { width:100%; }
+</style>
 </head>
 
 <body>
@@ -1225,6 +1242,26 @@
 
             </div>
 
+            @php
+                $categoryCounts = $products->countBy(function ($product) {
+                    return trim($product->category ?? '') ?: 'Uncategorized';
+                })->sortKeys();
+            @endphp
+
+            <div class="category-filter">
+                <strong class="category-filter-label">Category:</strong>
+
+                <button type="button" class="category-chip active" data-category="">
+                    All <span>{{ $products->count() }}</span>
+                </button>
+
+                @foreach($categoryCounts as $category => $count)
+                    <button type="button" class="category-chip" data-category="{{ $category }}">
+                        {{ $category }} <span>{{ $count }}</span>
+                    </button>
+                @endforeach
+            </div>
+
             <div class="product-list" id="productList">
 
                 @forelse($products as $product)
@@ -1252,6 +1289,7 @@
                         data-add-url="{{ route('sell.cart.add', $product->id) }}"
                         data-update-url="{{ route('sell.cart.update', $product->id) }}"
                         data-remove-url="{{ route('sell.cart.remove', $product->id) }}"
+                        data-category="{{ trim($product->category ?? '') ?: 'Uncategorized' }}"
                         data-search="{{ strtolower($product->name . ' ' . ($product->category ?? '')) }}"
                     >
 
@@ -1270,6 +1308,11 @@
                             <div class="product-price-inline">
                                 ₱{{ number_format((float) $product->item_price, 2) }}
                                 / {{ $product->unit ?? 'Piece' }}
+                            </div>
+
+                            <div class="product-stock">
+                                <i class="fa-solid fa-cubes"></i>
+                                Available: {{ rtrim(rtrim(number_format($stock, 2, '.', ''), '0'), '.') }} {{ $product->unit ?? 'Piece' }}
                             </div>
 
                         </div>
@@ -1464,6 +1507,19 @@
     const productRows = document.querySelectorAll('.product-row');
     const noResults = document.getElementById('noResults');
 
+    let selectedCategory = '';
+    const categoryChips = document.querySelectorAll('.category-chip');
+
+    categoryChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            selectedCategory = chip.dataset.category;
+            categoryChips.forEach(function (c) {
+                c.classList.toggle('active', c === chip);
+            });
+            searchProducts();
+        });
+    });
+
     function searchProducts() {
         const searchValue = searchInput.value.toLowerCase().trim();
         let visibleCount = 0;
@@ -1471,7 +1527,10 @@
         productRows.forEach(function (row) {
             const productText = row.dataset.search || '';
 
-            if (productText.includes(searchValue)) {
+            const inCategory = selectedCategory === ''
+                || row.dataset.category === selectedCategory;
+
+            if (inCategory && productText.includes(searchValue)) {
                 row.style.display = 'flex';
                 visibleCount++;
             } else {
