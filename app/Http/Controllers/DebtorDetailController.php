@@ -469,6 +469,9 @@ class DebtorDetailController extends Controller
 
         $balance = max($runningBalance, 0);
 
+        // Display newest transaction first (running balance was computed oldest -> newest above)
+        $transactions = $transactions->reverse()->values();
+
         return view('debtors.show', compact(
             'debtor',
             'transactions',
