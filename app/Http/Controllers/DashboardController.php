@@ -1,119 +1,91 @@
+
 <?php
 
 namespace App\Http\Controllers;
-
-
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Get the logged-in user ID
-        $authUser = Auth::user();
-        $userId = $authUser?->id ?? session('user_id');
+        // Make sure the user is logged in.
+        $userId = session('user_id');
 
-        // Redirect to login if no user is logged in
         if (!$userId) {
             return redirect('/login');
         }
 
-        // Get the actual logged-in user's record
-        $user = DB::table('users')
-            ->where('id', $userId)
-            ->first();
+        $today = now()->toDateString();
 
-        if (!$user) {
-            session()->forget('user_id');
-            return redirect('/login');
-        }
-
-        // Get owner's name from the users table
-        // Adjust these column names to match your actual migration.
-        $ownerName = $user->full_name
-            ?? $user->name
-            ?? $user->owner_name
-            ?? 'Store Owner';
-
-        // Get store name
-        $storeName = $user->store_name ?? 'My Store';
-
-        // Today's date
-        $today = Carbon::today();
-
-        $todayLabel = Carbon::now()->format('l, F d, Y');
-
-        // Default dashboard values
-        $stats = [
-            'todaySales' => 0,
-            'outstanding' => 0,
-            'lowStockCount' => 0,
-            'outOfStockCount' => 0,
-            'cashSales' => 0,
-            'utangSales' => 0,
-            'itemsSold' => 0,
-        ];
-
-        // Today's sales
-        $stats['todaySales'] = DB::table('sales')
+        // Get today's sales.
+        $todaySales = DB::table('sales')
             ->where('user_id', $userId)
             ->whereDate('created_at', $today)
-            ->sum('total_amount');
+            ->get();
 
-        // Outstanding utang
-        $credit = DB::table('transactions')
-            ->where('user_id', $userId)
-            ->where('type', 'credit')
-            ->sum('amount');
-
-        $payments = DB::table('transactions')
-            ->where('user_id', $userId)
-            ->where('type', 'payment')
-            ->sum('amount');
-
-        $stats['outstanding'] = max(0, $credit - $payments);
-
-        // Low stock products
-        $stats['lowStockCount'] = DB::table('products')
-            ->where('user_id', $userId)
-            ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')
-            ->where('stock_quantity', '>', 0)
-            ->count();
-
-        // Out of stock products
-        $stats['outOfStockCount'] = DB::table('products')
-            ->where('user_id', $userId)
-            ->where('stock_quantity', '<=', 0)
-            ->count();
-
-        // Cash sales today
-        $stats['cashSales'] = DB::table('sales')
-            ->where('user_id', $userId)
-            ->whereDate('created_at', $today)
+        $cashSales = $todaySales
             ->where('sale_type', 'cash')
             ->sum('total_amount');
 
-        // Utang sales today
-        $stats['utangSales'] = DB::table('sales')
-            ->where('user_id', $userId)
-            ->whereDate('created_at', $today)
-            ->where('sale_type', 'utang')
+        $utangSales = $todaySales
+            ->where('sale_type', 'credit')
             ->sum('total_amount');
 
-        // Total items sold today
-        $stats['itemsSold'] = DB::table('sale_items')
+        $totalSales = $cashSales + $utangSales;
+
+        // Get the number of items sold today.
+        $itemsSold = DB::table('sale_items')
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
             ->where('sales.user_id', $userId)
             ->whereDate('sales.created_at', $today)
             ->sum('sale_items.quantity');
 
-        return view('dashboard.index', compact(
-            'stats',
-            'storeName',
-            'ownerName',
-            'todayLabel'
-        ));
+        // Calculate outstanding utang:
+        // Credit transactions increase the balance.
+        // Payment transactions decrease the balance.
+        $outstanding = DB::table('transactions')
+            ->where('user_id', $userId)
+            ->selectRaw("
+                COALESCE(
+                    SUM(
+                        CASE
+                            WHEN type = 'credit' THEN amount
+                            WHEN type = 'payment' THEN -amount
+                            ELSE 0
+                        END
+                    ), 0
+                ) as balance
+            ")
+            ->value('balance');
+
+        // Get products that are low in stock but not out of stock.
+        $lowStockProducts = DB::table('products')
+            ->where('user_id', $userId)
+            ->where('stock_quantity', '>', 0)
+            ->whereRaw('stock_quantity <= COALESCE(low_stock_threshold, 5)')
+            ->get();
+
+        // Get products with zero or negative stock.
+        $outOfStockProducts = DB::table('products')
+            ->where('user_id', $userId)
+            ->where('stock_quantity', '<=', 0)
+            ->get();
+
+        $stats = [
+            'todaySales' => $totalSales,
+            'cashSales' => $cashSales,
+            'utangSales' => $utangSales,
+            'outstanding' => $outstanding ?? 0,
+            'itemsSold' => $itemsSold,
+            'lowStockCount' => $lowStockProducts->count(),
+            'outOfStockCount' => $outOfStockProducts->count(),
+        ];
+
+        return view('dashboard', [
+            'stats' => $stats,
+            'storeName' => session('store_name', 'My Store'),
+            'ownerName' => session('owner_name', ''),
+            'todayLabel' => now()->format('l, F j'),
+        ]);
     }
 }

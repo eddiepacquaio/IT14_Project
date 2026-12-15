@@ -621,13 +621,13 @@
 
         .history-summary span {
             color: #8A7650;
-            font-size: 14px;
+            font-size: 10px;
             font-weight: 700;
         }
 
         .history-summary strong {
             color: var(--navy);
-            font-size: 15px;
+            font-size: 11px;
             font-weight: 800;
         }
 
@@ -666,22 +666,14 @@
 
         .transaction-title {
             color: var(--navy);
-            font-size: 17px;
+            font-size: 11px;
             font-weight: 800;
-        }
-
-        .transaction-debtor {
-            margin-top: 3px;
-            color: var(--navy);
-            font-size: 20px;
-            font-weight: 800;
-            line-height: 1.25;
         }
 
         .transaction-description {
             margin-top: 5px;
             color: var(--muted);
-            font-size: 14px;
+            font-size: 9px;
             line-height: 1.7;
             overflow-wrap: anywhere;
         }
@@ -691,8 +683,8 @@
             align-items: center;
             gap: 5px;
             margin-top: 6px;
-            color: #7D8793;
-            font-size: 13px;
+            color: #A2ABB5;
+            font-size: 9px;
         }
 
         .transaction-right {
@@ -705,7 +697,7 @@
         .transaction-amount {
             text-align: right;
             font-family: 'Manrope', sans-serif;
-            font-size: 22px;
+            font-size: 13px;
             font-weight: 800;
             white-space: nowrap;
         }
@@ -721,7 +713,7 @@
         .running-balance {
             margin-top: 5px;
             color: var(--muted);
-            font-size: 13px;
+            font-size: 9px;
             text-align: right;
         }
 
@@ -730,14 +722,14 @@
             align-items: center;
             justify-content: center;
             gap: 5px;
-            min-height: 36px;
-            padding: 0 14px;
+            min-height: 29px;
+            padding: 0 10px;
             border: 1px solid #F0DADA;
             border-radius: 8px;
             background: #FFF8F8;
             color: var(--red);
             cursor: pointer;
-            font-size: 13px;
+            font-size: 9px;
             font-weight: 800;
             transition: .2s ease;
         }
@@ -1411,10 +1403,6 @@
                         <div>
                             <div class="transaction-title">
                                 {{ $isPayment ? 'Customer Payment' : 'Credit / Utang' }}
-                            </div>
-
-                            <div class="transaction-debtor">
-                                {{ $debtor->full_name ?? 'Unknown Customer' }}
                             </div>
 
                             <div class="transaction-description">

@@ -1926,7 +1926,5 @@
 
 </script>
 
-@include('partials.sidebar-toggle')
-
 </body>
 </html>

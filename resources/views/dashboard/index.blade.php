@@ -1724,7 +1724,5 @@
 
     </main>
 
-@include('partials.sidebar-toggle')
-
 </body>
 </html>

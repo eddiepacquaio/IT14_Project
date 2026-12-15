@@ -3,187 +3,96 @@
 namespace App\Http\Controllers;
 
 
-
-namespace App\Http\Controllers;
-
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SellCartController extends Controller
 {
-    private function getUserId()
+    public function index()
     {
-        return session('user_id');
-    }
+        $cart = session()->get('sell_cart', []);
 
-    /**
-     * Compute cart totals.
-     */
-    private function totals(array $cart): array
-    {
-        $total = 0;
-        $quantity = 0;
+        $subtotal = collect($cart)->sum(function ($item) {
+            return $item['unit_price'] * $item['quantity'];
+        });
 
-        foreach ($cart as $item) {
-            $q = (float) ($item['quantity'] ?? 0);
-            $total += (float) ($item['price'] ?? 0) * $q;
-            $quantity += $q;
-        }
-
-        return [
-            'total'        => $total,
-            'cartQuantity' => $quantity,
-            'cartCount'    => count($cart),
-        ];
-    }
-
-    /**
-     * Error response: JSON for fetch/AJAX requests, redirect for normal requests.
-     */
-    private function fail(Request $request, string $message, int $status = 422)
-    {
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => false,
-                'message' => $message,
-            ], $status);
-        }
-
-        return redirect()->route('sell.index')->with('error', $message);
-    }
-
-    /**
-     * Success response: JSON for fetch/AJAX requests, redirect for normal requests.
-     */
-    private function done(Request $request, string $message, array $cart, array $extra = [])
-    {
-        if ($request->expectsJson()) {
-            return response()->json(array_merge([
-                'success' => true,
-                'message' => $message,
-            ], $this->totals($cart), $extra));
-        }
-
-        return redirect()->route('sell.index')->with('success', $message);
-    }
-
-    private function unauthenticated(Request $request)
-    {
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Please log in first.',
-            ], 401);
-        }
-
-        return redirect('/login')->with('error', 'Please log in first.');
+        return view('sell.cart', compact('cart', 'subtotal'));
     }
 
     public function add(Request $request, $id)
     {
-        $userId = $this->getUserId();
-
-        if (!$userId) {
-            return $this->unauthenticated($request);
-        }
-
         $product = DB::table('products')
             ->where('id', $id)
-            ->where('user_id', $userId)
+            ->where('user_id', Auth::id())
             ->first();
 
         if (!$product) {
-            return $this->fail($request, 'Product not found.', 404);
+            return back()->with('error', 'Product not found.');
         }
 
-        $quantity = max(1, (float) $request->input('quantity', 1));
-        $stock = (float) $product->stock_quantity;
-
-        if ($stock <= 0) {
-            return $this->fail($request, 'This product is out of stock.');
-        }
+        $quantity = max(1, (int) $request->input('quantity', 1));
 
         $cart = session()->get('sell_cart', []);
 
-        $currentQuantity = isset($cart[$id])
-            ? (float) $cart[$id]['quantity']
-            : 0;
+        $key = (string) $product->id;
 
-        $newQuantity = $currentQuantity + $quantity;
+        $existingQuantity = $cart[$key]['quantity'] ?? 0;
 
-        if ($newQuantity > $stock) {
-            return $this->fail($request, 'Not enough stock available for ' . $product->name . '.');
+        $stock = (int) $product->stock_quantity;
+
+        if ($existingQuantity + $quantity > $stock) {
+            return back()->with('error', 'Not enough stock available.');
         }
 
-        $cart[$id] = [
+        $cart[$key] = [
             'product_id' => $product->id,
-            'name'       => $product->name,
-            'price'      => (float) $product->item_price,
-            'quantity'   => $newQuantity,
-            'unit'       => $product->unit ?? 'Piece',
-            'mode'       => 'item',
+            'product_name' => $product->name,
+            'unit_price' => (float) $product->unit_price,
+            'quantity' => $existingQuantity + $quantity,
         ];
 
         session()->put('sell_cart', $cart);
 
-        return $this->done($request, $product->name . ' added to cart.', $cart, [
-            'quantity' => $newQuantity,
-        ]);
+        return back()->with('success', 'Product added to cart!');
     }
 
     public function update(Request $request, $id)
     {
-        $userId = $this->getUserId();
-
-        if (!$userId) {
-            return $this->unauthenticated($request);
-        }
-
         $request->validate([
-            'quantity' => 'required|numeric|min:1',
+            'quantity' => 'required|integer|min:1',
         ]);
 
         $cart = session()->get('sell_cart', []);
 
         if (!isset($cart[$id])) {
-            return $this->fail($request, 'Product is not in your cart.', 404);
+            return back()->with('error', 'Product not found in cart.');
         }
 
         $product = DB::table('products')
             ->where('id', $id)
-            ->where('user_id', $userId)
+            ->where('user_id', Auth::id())
             ->first();
 
         if (!$product) {
             unset($cart[$id]);
             session()->put('sell_cart', $cart);
 
-            return $this->fail($request, 'Product not found. It was removed from your cart.', 404);
+            return back()->with('error', 'Product not found.');
         }
 
-        $quantity = (float) $request->input('quantity');
-        $stock = (float) $product->stock_quantity;
-
-        if ($quantity > $stock) {
-            return $this->fail(
-                $request,
-                'Only ' . rtrim(rtrim(number_format($stock, 2, '.', ''), '0'), '.') . ' ' . ($product->unit ?? 'Piece') . ' available for ' . $product->name . '.'
-            );
+        if ($request->quantity > $product->stock_quantity) {
+            return back()->with('error', 'Quantity exceeds available stock.');
         }
 
-        $cart[$id]['quantity'] = $quantity;
-        $cart[$id]['price'] = (float) $product->item_price;
-        $cart[$id]['name'] = $product->name;
-        $cart[$id]['unit'] = $product->unit ?? 'Piece';
+        $cart[$id]['quantity'] = (int) $request->quantity;
 
         session()->put('sell_cart', $cart);
 
-        return $this->done($request, 'Cart quantity updated.', $cart, [
-            'quantity' => $quantity,
-        ]);
+        return back()->with('success', 'Cart updated.');
     }
 
-    public function remove(Request $request, $id)
+    public function remove($id)
     {
         $cart = session()->get('sell_cart', []);
 
@@ -191,22 +100,13 @@ class SellCartController extends Controller
 
         session()->put('sell_cart', $cart);
 
-        return $this->done($request, 'Product removed from cart.', $cart, [
-            'quantity' => 0,
-        ]);
+        return back()->with('success', 'Product removed from cart.');
     }
 
-    public function clear(Request $request)
+    public function clear()
     {
         session()->forget('sell_cart');
 
-        return $this->done($request, 'Cart cleared successfully.', []);
-    }
-
-    // Legacy route compatibility.
-    // The cart is now displayed on the Sell page.
-    public function index()
-    {
-        return redirect()->route('sell.index');
+        return back()->with('success', 'Cart cleared.');
     }
 }

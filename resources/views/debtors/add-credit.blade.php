@@ -705,20 +705,20 @@
             display: block;
             margin-bottom: 8px;
             color: var(--navy);
-            font-size: 16px;
+            font-size: 11px;
             font-weight: 800;
         }
 
         .description {
             width: 100%;
-            min-height: 160px;
-            font-size: 18px;
+            min-height: 112px;
             resize: vertical;
             border: 1px solid var(--border);
             border-radius: 13px;
             background: #fafaf8;
             padding: 14px;
             color: var(--text);
+            font-size: 13px;
             line-height: 1.7;
             outline: none;
             transition: .2s;

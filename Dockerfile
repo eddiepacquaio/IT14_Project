@@ -1,34 +1,81 @@
-FROM node:22-slim AS assets
+# ==================================
+# FRONTEND BUILD
+# ==================================
+FROM node:22-alpine AS frontend
+
 WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
 COPY . .
-RUN if [ -f package.json ]; then npm install && npm run build; fi
+RUN npm run build
 
-FROM php:8.4-apache
 
-RUN apt-get update \
-    && apt-get install -y git unzip libzip-dev \
-    && docker-php-ext-install zip bcmath \
-    && a2enmod rewrite \
+# ==================================
+# LARAVEL PHP + APACHE
+# ==================================
+FROM php:8.2-apache
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libzip-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
+    libicu-dev \
+    libxml2-dev \
+    libonig-dev \
+    libsqlite3-dev \
+    libcurl4-openssl-dev \
+    && docker-php-ext-configure gd \
+       --with-freetype \
+       --with-jpeg \
+    && docker-php-ext-install \
+       pdo_sqlite \
+       sqlite3 \
+       mbstring \
+       bcmath \
+       exif \
+       pcntl \
+       gd \
+       zip \
+       intl \
+       opcache \
+       xml \
+       curl \
     && rm -rf /var/lib/apt/lists/*
 
-RUN sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
-    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel
-
-RUN apt-get update && apt-get install -y libicu-dev && docker-php-ext-install intl
-
-RUN apt-get update && apt-get install -y tesseract-ocr
-
+# Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www/html
-COPY . .
-COPY --from=assets /app/public ./public
+# Enable Apache rewrite
+RUN a2enmod rewrite
 
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && COMPOSER_MAX_PARALLEL_HTTP=4 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+WORKDIR /var/www/html
+
+# Copy Laravel project
+COPY . .
+
+# Install Laravel dependencies
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
+
+# Copy Vite frontend build
+COPY --from=frontend /app/public/build ./public/build
+
+# Apache configuration
+COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
+
+# Set base permissions
+RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
 
-CMD ["sh", "-c", "touch database/trackandtally.sqlite && php artisan migrate --force && chown -R www-data:www-data database storage bootstrap/cache && exec apache2-foreground"]
+CMD ["apache2-foreground"]
