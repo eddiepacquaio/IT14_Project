@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers;
@@ -81,7 +80,7 @@ class DashboardController extends Controller
             'outOfStockCount' => $outOfStockProducts->count(),
         ];
 
-        return view('dashboard', [
+        return view('dashboard.index', [
             'stats' => $stats,
             'storeName' => session('store_name', 'My Store'),
             'ownerName' => session('owner_name', ''),

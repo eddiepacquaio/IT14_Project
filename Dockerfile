@@ -34,9 +34,6 @@ RUN apt-get update && apt-get install -y \
        --with-freetype \
        --with-jpeg \
     && docker-php-ext-install \
-       pdo_sqlite \
-       sqlite3 \
-       mbstring \
        bcmath \
        exif \
        pcntl \
@@ -44,8 +41,6 @@ RUN apt-get update && apt-get install -y \
        zip \
        intl \
        opcache \
-       xml \
-       curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Composer

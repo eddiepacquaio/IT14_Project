@@ -11,6 +11,10 @@ services:
       - .env
     volumes:
       - ./database:/var/www/html/database
+      - ./app:/var/www/html/app
+      - ./routes:/var/www/html/routes
+      - ./resources/views:/var/www/html/resources/views
+      - ./config:/var/www/html/config
       - app_storage:/var/www/html/storage/app
       - ./docker-php.ini:/usr/local/etc/php/conf.d/zz-local.ini
     restart: unless-stopped
