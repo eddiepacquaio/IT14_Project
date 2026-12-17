@@ -11,8 +11,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: ['logout', 'debtor/logout']);
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->respond(function ($response, $e, $request) {
+            if ($response->getStatusCode() !== 419) {
+                return $response;
+            }
+            $login = $request->is('debtor/*') ? '/debtor/login' : '/login';
+            return redirect($login)->with('error', 'Na-expire ang page. Palihug login usab.');
+        });
         //
     })->create();

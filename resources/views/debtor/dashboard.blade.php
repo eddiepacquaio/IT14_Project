@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,9 +36,7 @@
             font-family: 'Inter', sans-serif;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
+        html { scroll-behavior: smooth; }
 
         body {
             background: var(--bg);
@@ -48,18 +45,10 @@
             overflow-x: hidden;
         }
 
-        button, a {
-            -webkit-tap-highlight-color: transparent;
-        }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        button { font-family: inherit; }
 
-        button {
-            font-family: inherit;
-        }
-
-        /* =========================
-           BRAND
-        ========================= */
-
+        /* BRAND */
         .brand {
             display: flex;
             align-items: center;
@@ -82,14 +71,9 @@
             white-space: nowrap;
         }
 
-        .brand-name span {
-            color: var(--gold);
-        }
+        .brand-name span { color: var(--gold); }
 
-        /* =========================
-           HEADER
-        ========================= */
-
+        /* HEADER */
         .app-header {
             width: 100%;
             max-width: 1180px;
@@ -136,10 +120,7 @@
             font-size: 16px;
         }
 
-        /* =========================
-           MAIN CONTENT
-        ========================= */
-
+        /* MAIN */
         .main {
             width: 100%;
             max-width: 1180px;
@@ -157,10 +138,7 @@
             gap: 8px;
         }
 
-        /* =========================
-           WELCOME CARD
-        ========================= */
-
+        /* WELCOME */
         .welcome {
             position: relative;
             overflow: hidden;
@@ -221,9 +199,7 @@
             overflow-wrap: anywhere;
         }
 
-        .welcome h1 span {
-            color: var(--gold);
-        }
+        .welcome h1 span { color: var(--gold); }
 
         .welcome p {
             color: #c7d3df;
@@ -243,10 +219,7 @@
             margin-top: 18px;
         }
 
-        /* =========================
-           SECTION HEADING
-        ========================= */
-
+        /* SECTION HEADING */
         .section-heading {
             display: flex;
             align-items: center;
@@ -277,10 +250,7 @@
             white-space: nowrap;
         }
 
-        /* =========================
-           STATUS CARD
-        ========================= */
-
+        /* STATUS CARD */
         .status-card {
             background: white;
             border: 1px solid var(--border);
@@ -334,10 +304,7 @@
             white-space: nowrap;
         }
 
-        /* =========================
-           PERSONAL INFORMATION GRID
-        ========================= */
-
+        /* INFO GRID */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,15 +337,8 @@
             font-size: 17px;
         }
 
-        .blue {
-            background: #eaf1f9;
-            color: #355779;
-        }
-
-        .gold {
-            background: #fff5dc;
-            color: #c39432;
-        }
+        .blue { background: #eaf1f9; color: #355779; }
+        .gold { background: #fff5dc; color: #c39432; }
 
         .info-label {
             color: var(--muted);
@@ -402,10 +362,7 @@
             margin-top: 6px;
         }
 
-        /* =========================
-           ACCOUNT INFORMATION PANEL
-        ========================= */
-
+        /* PANEL */
         .panel {
             background: white;
             border: 1px solid var(--border);
@@ -440,9 +397,7 @@
             border-bottom: 1px solid #f0f2f5;
         }
 
-        .account-row:last-child {
-            border-bottom: none;
-        }
+        .account-row:last-child { border-bottom: none; }
 
         .row-icon {
             width: 39px;
@@ -481,10 +436,7 @@
             line-height: 1.5;
         }
 
-        /* =========================
-           FOOTER
-        ========================= */
-
+        /* FOOTER */
         .footer {
             text-align: center;
             padding: 22px 0 10px;
@@ -498,10 +450,7 @@
             font-weight: 800;
         }
 
-        /* =========================
-           SLIDE MENU
-        ========================= */
-
+        /* DEBTOR SLIDE MENU */
         .overlay {
             position: fixed;
             inset: 0;
@@ -535,9 +484,7 @@
             overflow-y: auto;
         }
 
-        .sidebar.show {
-            transform: translateX(0);
-        }
+        .sidebar.show { transform: translateX(0); }
 
         .sidebar-top {
             display: flex;
@@ -546,9 +493,7 @@
             margin-bottom: 30px;
         }
 
-        .sidebar .brand-name {
-            color: white;
-        }
+        .sidebar .brand-name { color: white; }
 
         .sidebar .brand-logo {
             background: white;
@@ -593,9 +538,7 @@
             transition: .2s;
         }
 
-        .menu-links a:hover {
-            background: rgba(255,255,255,.08);
-        }
+        .menu-links a:hover { background: rgba(255,255,255,.08); }
 
         .menu-links a i {
             width: 20px;
@@ -607,9 +550,7 @@
             color: var(--navy);
         }
 
-        .menu-bottom {
-            margin-top: auto;
-        }
+        .menu-bottom { margin-top: auto; }
 
         .help-card {
             padding: 17px;
@@ -636,9 +577,7 @@
             line-height: 1.7;
         }
 
-        .logout-form {
-            width: 100%;
-        }
+        .logout-form { width: 100%; }
 
         .logout-btn {
             width: 100%;
@@ -653,14 +592,9 @@
             transition: .2s;
         }
 
-        .logout-btn:hover {
-            background: rgba(214,69,69,.25);
-        }
+        .logout-btn:hover { background: rgba(214,69,69,.25); }
 
-        /* =========================
-           BOTTOM NAVIGATION
-        ========================= */
-
+        /* BOTTOM NAV */
         .bottom-nav {
             position: fixed;
             z-index: 900;
@@ -693,686 +627,177 @@
             min-height: 45px;
         }
 
-        .bottom-nav i {
-            font-size: 18px;
-        }
+        .bottom-nav i { font-size: 18px; }
+        .bottom-nav .active { color: #bd9132; }
 
-        .bottom-nav .active {
-            color: #bd9132;
-        }
+        body.menu-open { overflow: hidden; }
 
-        body.menu-open {
-            overflow: hidden;
-        }
-
-        /* =========================
-           SMALL MOBILE
-           320px - 399px
-        ========================= */
-
+        /* SMALL MOBILE 320-399 */
         @media (max-width: 399px) {
-
-            .app-header {
-                padding: 12px 13px 10px;
-            }
-
-            .brand {
-                gap: 8px;
-            }
-
-            .brand-logo {
-                width: 33px;
-                height: 33px;
-            }
-
-            .brand-name {
-                font-size: 15px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 34px;
-                height: 34px;
-            }
-
-            .header-actions {
-                gap: 7px;
-            }
-
-            .main {
-                padding: 5px 13px calc(88px + env(safe-area-inset-bottom));
-            }
-
-            .date-label {
-                font-size: 10px;
-                margin-bottom: 14px;
-            }
-
-            .welcome {
-                padding: 19px 15px;
-                border-radius: 17px;
-                margin-bottom: 21px;
-            }
-
-            .welcome-tag {
-                font-size: 8px;
-                padding: 7px 10px;
-                margin-bottom: 12px;
-            }
-
-            .welcome h1 {
-                font-size: 20px;
-            }
-
-            .welcome p {
-                font-size: 10px;
-            }
-
-            .welcome-contact {
-                font-size: 10px;
-            }
-
-            .section-heading h2 {
-                font-size: 14px;
-            }
-
-            .section-heading p {
-                font-size: 9px;
-            }
-
-            .account-tag {
-                font-size: 8px;
-                padding: 7px;
-            }
-
-            .status-card {
-                padding: 12px;
-                border-radius: 14px;
-            }
-
-            .status-icon {
-                width: 35px;
-                height: 35px;
-                font-size: 14px;
-            }
-
-            .status-info h3 {
-                font-size: 10px;
-            }
-
-            .status-info p {
-                font-size: 8px;
-            }
-
-            .active-badge {
-                font-size: 7px;
-                padding: 7px;
-            }
-
-            .info-grid {
-                gap: 8px;
-            }
-
-            .info-card {
-                padding: 12px 10px;
-                border-radius: 13px;
-            }
-
-            .info-icon {
-                width: 31px;
-                height: 31px;
-                font-size: 12px;
-                margin-bottom: 10px;
-            }
-
-            .info-label {
-                font-size: 7px;
-            }
-
-            .info-value {
-                font-size: 10px;
-            }
-
-            .info-description {
-                font-size: 7px;
-            }
-
-            .panel {
-                padding: 14px 11px;
-                border-radius: 14px;
-            }
-
-            .panel-heading h3 {
-                font-size: 12px;
-            }
-
-            .row-icon {
-                width: 29px;
-                height: 29px;
-                min-width: 29px;
-                font-size: 10px;
-            }
-
-            .row-info h4 {
-                font-size: 9px;
-            }
-
-            .row-info p {
-                font-size: 7px;
-            }
-
-            .row-value {
-                font-size: 7px;
-                max-width: 43%;
-            }
-
-            .account-row {
-                gap: 7px;
-                padding: 12px 0;
-            }
-
-            .footer {
-                font-size: 8px;
-            }
+            .app-header { padding: 12px 13px 10px; }
+            .brand { gap: 8px; }
+            .brand-logo { width: 33px; height: 33px; }
+            .brand-name { font-size: 15px; }
+            .avatar, .icon-button { width: 34px; height: 34px; }
+            .header-actions { gap: 7px; }
+            .main { padding: 5px 13px calc(88px + env(safe-area-inset-bottom)); }
+            .date-label { font-size: 10px; margin-bottom: 14px; }
+            .welcome { padding: 19px 15px; border-radius: 17px; margin-bottom: 21px; }
+            .welcome-tag { font-size: 8px; padding: 7px 10px; margin-bottom: 12px; }
+            .welcome h1 { font-size: 20px; }
+            .welcome p { font-size: 10px; }
+            .welcome-contact { font-size: 10px; }
+            .section-heading h2 { font-size: 14px; }
+            .section-heading p { font-size: 9px; }
+            .account-tag { font-size: 8px; padding: 7px; }
+            .status-card { padding: 12px; border-radius: 14px; }
+            .status-icon { width: 35px; height: 35px; font-size: 14px; }
+            .status-info h3 { font-size: 10px; }
+            .status-info p { font-size: 8px; }
+            .active-badge { font-size: 7px; padding: 7px; }
+            .info-grid { gap: 8px; }
+            .info-card { padding: 12px 10px; border-radius: 13px; }
+            .info-icon { width: 31px; height: 31px; font-size: 12px; margin-bottom: 10px; }
+            .info-label { font-size: 7px; }
+            .info-value { font-size: 10px; }
+            .info-description { font-size: 7px; }
+            .panel { padding: 14px 11px; border-radius: 14px; }
+            .panel-heading h3 { font-size: 12px; }
+            .row-icon { width: 29px; height: 29px; min-width: 29px; font-size: 10px; }
+            .row-info h4 { font-size: 9px; }
+            .row-info p { font-size: 7px; }
+            .row-value { font-size: 7px; max-width: 43%; }
+            .account-row { gap: 7px; padding: 12px 0; }
+            .footer { font-size: 8px; }
         }
 
-        /* =========================
-           MOBILE
-           400px - 599px
-        ========================= */
-
+        /* MOBILE 400-599 */
         @media (min-width: 400px) and (max-width: 599px) {
-
-            .app-header {
-                max-width: 100%;
-                padding: 14px 17px 11px;
-            }
-
-            .brand-logo {
-                width: 36px;
-                height: 36px;
-            }
-
-            .brand-name {
-                font-size: 16px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 37px;
-                height: 37px;
-            }
-
-            .main {
-                max-width: 100%;
-                padding: 5px 17px calc(92px + env(safe-area-inset-bottom));
-            }
-
-            .welcome {
-                padding: 23px 20px;
-                border-radius: 19px;
-            }
-
-            .welcome h1 {
-                font-size: 23px;
-            }
-
-            .welcome p {
-                font-size: 11px;
-            }
-
-            .welcome-contact {
-                font-size: 11px;
-            }
-
-            .section-heading h2 {
-                font-size: 16px;
-            }
-
-            .status-card {
-                padding: 14px;
-            }
-
-            .info-card {
-                padding: 15px 13px;
-            }
-
-            .info-value {
-                font-size: 12px;
-            }
-
-            .panel {
-                padding: 17px 14px;
-            }
-
-            .row-value {
-                font-size: 8px;
-            }
+            .app-header { max-width: 100%; padding: 14px 17px 11px; }
+            .brand-logo { width: 36px; height: 36px; }
+            .brand-name { font-size: 16px; }
+            .avatar, .icon-button { width: 37px; height: 37px; }
+            .main { max-width: 100%; padding: 5px 17px calc(92px + env(safe-area-inset-bottom)); }
+            .welcome { padding: 23px 20px; border-radius: 19px; }
+            .welcome h1 { font-size: 23px; }
+            .welcome p { font-size: 11px; }
+            .welcome-contact { font-size: 11px; }
+            .section-heading h2 { font-size: 16px; }
+            .status-card { padding: 14px; }
+            .info-card { padding: 15px 13px; }
+            .info-value { font-size: 12px; }
+            .panel { padding: 17px 14px; }
+            .row-value { font-size: 8px; }
         }
 
-        /* =========================
-           TABLET
-           600px - 768px
-        ========================= */
-
+        /* TABLET 600-768 */
         @media (min-width: 600px) and (max-width: 768px) {
-
-            .app-header {
-                max-width: 720px;
-                padding: 21px 28px 15px;
-            }
-
-            .brand-logo {
-                width: 42px;
-                height: 42px;
-            }
-
-            .brand-name {
-                font-size: 19px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 43px;
-                height: 43px;
-            }
-
-            .main {
-                max-width: 720px;
-                padding: 10px 28px calc(100px + env(safe-area-inset-bottom));
-            }
-
-            .date-label {
-                font-size: 12px;
-                margin-bottom: 20px;
-            }
-
-            .welcome {
-                padding: 31px 28px;
-                border-radius: 23px;
-            }
-
-            .welcome h1 {
-                font-size: 30px;
-            }
-
-            .welcome p {
-                font-size: 12px;
-            }
-
-            .welcome-contact {
-                font-size: 12px;
-            }
-
-            .section-heading h2 {
-                font-size: 19px;
-            }
-
-            .section-heading p {
-                font-size: 11px;
-            }
-
-            .status-card {
-                padding: 18px;
-            }
-
-            .info-grid {
-                gap: 13px;
-            }
-
-            .info-card {
-                padding: 19px;
-            }
-
-            .info-value {
-                font-size: 14px;
-            }
-
-            .panel {
-                padding: 21px;
-            }
-
-            .panel-heading h3 {
-                font-size: 15px;
-            }
-
-            .row-info h4 {
-                font-size: 11px;
-            }
-
-            .row-info p {
-                font-size: 9px;
-            }
-
-            .row-value {
-                font-size: 10px;
-            }
+            .app-header { max-width: 720px; padding: 21px 28px 15px; }
+            .brand-logo { width: 42px; height: 42px; }
+            .brand-name { font-size: 19px; }
+            .avatar, .icon-button { width: 43px; height: 43px; }
+            .main { max-width: 720px; padding: 10px 28px calc(100px + env(safe-area-inset-bottom)); }
+            .date-label { font-size: 12px; margin-bottom: 20px; }
+            .welcome { padding: 31px 28px; border-radius: 23px; }
+            .welcome h1 { font-size: 30px; }
+            .welcome p { font-size: 12px; }
+            .welcome-contact { font-size: 12px; }
+            .section-heading h2 { font-size: 19px; }
+            .section-heading p { font-size: 11px; }
+            .status-card { padding: 18px; }
+            .info-grid { gap: 13px; }
+            .info-card { padding: 19px; }
+            .info-value { font-size: 14px; }
+            .panel { padding: 21px; }
+            .panel-heading h3 { font-size: 15px; }
+            .row-info h4 { font-size: 11px; }
+            .row-info p { font-size: 9px; }
+            .row-value { font-size: 10px; }
         }
 
-        /* =========================
-           TABLET LANDSCAPE / SMALL LAPTOP
-           769px - 1024px
-        ========================= */
-
+        /* 769-1024 */
         @media (min-width: 769px) and (max-width: 1024px) {
-
-            .app-header {
-                max-width: 940px;
-                padding: 22px 35px 16px;
-            }
-
-            .main {
-                max-width: 940px;
-                padding: 10px 35px 40px;
-            }
-
-            .welcome {
-                padding: 34px;
-            }
-
-            .welcome h1 {
-                font-size: 32px;
-            }
-
-            .info-grid {
-                gap: 17px;
-            }
-
-            .info-card {
-                padding: 22px;
-            }
-
-            .info-value {
-                font-size: 15px;
-            }
-
-            .panel {
-                padding: 24px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
+            .app-header { max-width: 940px; padding: 22px 35px 16px; }
+            .main { max-width: 940px; padding: 10px 35px 40px; }
+            .welcome { padding: 34px; }
+            .welcome h1 { font-size: 32px; }
+            .info-grid { gap: 17px; }
+            .info-card { padding: 22px; }
+            .info-value { font-size: 15px; }
+            .panel { padding: 24px; }
+            .bottom-nav { display: none; }
         }
 
-        /* =========================
-           LAPTOP
-           1025px - 1366px
-        ========================= */
-
+        /* LAPTOP 1025-1366 */
         @media (min-width: 1025px) and (max-width: 1366px) {
-
-            .app-header {
-                max-width: 1120px;
-                padding: 23px 38px 17px;
-            }
-
-            .main {
-                max-width: 1120px;
-                padding: 10px 38px 40px;
-            }
-
-            .welcome {
-                padding: 38px;
-                border-radius: 25px;
-            }
-
-            .welcome h1 {
-                font-size: 35px;
-            }
-
-            .welcome p {
-                font-size: 13px;
-            }
-
-            .section-heading h2 {
-                font-size: 21px;
-            }
-
-            .status-card {
-                padding: 21px;
-            }
-
-            .info-grid {
-                gap: 18px;
-            }
-
-            .info-card {
-                padding: 24px;
-            }
-
-            .info-value {
-                font-size: 16px;
-            }
-
-            .panel {
-                padding: 25px;
-            }
-
-            .panel-heading h3 {
-                font-size: 17px;
-            }
-
-            .account-row {
-                padding: 18px 0;
-            }
-
-            .row-info h4 {
-                font-size: 13px;
-            }
-
-            .row-value {
-                font-size: 12px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
+            .app-header { max-width: 1120px; padding: 23px 38px 17px; }
+            .main { max-width: 1120px; padding: 10px 38px 40px; }
+            .welcome { padding: 38px; border-radius: 25px; }
+            .welcome h1 { font-size: 35px; }
+            .welcome p { font-size: 13px; }
+            .section-heading h2 { font-size: 21px; }
+            .status-card { padding: 21px; }
+            .info-grid { gap: 18px; }
+            .info-card { padding: 24px; }
+            .info-value { font-size: 16px; }
+            .panel { padding: 25px; }
+            .panel-heading h3 { font-size: 17px; }
+            .account-row { padding: 18px 0; }
+            .row-info h4 { font-size: 13px; }
+            .row-value { font-size: 12px; }
+            .bottom-nav { display: none; }
         }
 
-        /* =========================
-           DESKTOP
-           1367px AND ABOVE
-        ========================= */
-
+        /* DESKTOP 1367+ */
         @media (min-width: 1367px) {
-
-            .app-header {
-                max-width: 1380px;
-                padding: 28px 45px 20px;
-            }
-
-            .main {
-                max-width: 1380px;
-                padding: 12px 45px 55px;
-            }
-
-            .brand-logo {
-                width: 48px;
-                height: 48px;
-            }
-
-            .brand-name {
-                font-size: 22px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 48px;
-                height: 48px;
-            }
-
-            .date-label {
-                font-size: 13px;
-                margin-bottom: 23px;
-            }
-
-            .welcome {
-                padding: 45px;
-                border-radius: 29px;
-                margin-bottom: 35px;
-            }
-
-            .welcome h1 {
-                font-size: 40px;
-            }
-
-            .welcome p {
-                font-size: 14px;
-                max-width: 700px;
-            }
-
-            .welcome-tag {
-                font-size: 11px;
-                padding: 10px 16px;
-            }
-
-            .welcome-contact {
-                font-size: 14px;
-            }
-
-            .section-heading {
-                margin-bottom: 20px;
-            }
-
-            .section-heading h2 {
-                font-size: 23px;
-            }
-
-            .section-heading p {
-                font-size: 13px;
-            }
-
-            .account-tag {
-                font-size: 11px;
-                padding: 10px 15px;
-            }
-
-            .status-card {
-                padding: 23px 25px;
-                border-radius: 20px;
-                margin-bottom: 20px;
-            }
-
-            .status-icon {
-                width: 53px;
-                height: 53px;
-                font-size: 20px;
-            }
-
-            .status-info h3 {
-                font-size: 15px;
-            }
-
-            .status-info p {
-                font-size: 12px;
-            }
-
-            .active-badge {
-                font-size: 11px;
-                padding: 10px 15px;
-            }
-
-            .info-grid {
-                gap: 20px;
-                margin-bottom: 30px;
-            }
-
-            .info-card {
-                padding: 28px;
-                border-radius: 21px;
-            }
-
-            .info-icon {
-                width: 48px;
-                height: 48px;
-                font-size: 19px;
-            }
-
-            .info-label {
-                font-size: 11px;
-            }
-
-            .info-value {
-                font-size: 18px;
-            }
-
-            .info-description {
-                font-size: 11px;
-            }
-
-            .panel {
-                padding: 29px;
-                border-radius: 22px;
-                margin-bottom: 22px;
-            }
-
-            .panel-heading h3 {
-                font-size: 19px;
-            }
-
-            .panel-heading i {
-                font-size: 21px;
-            }
-
-            .account-row {
-                padding: 20px 0;
-                gap: 16px;
-            }
-
-            .row-icon {
-                width: 45px;
-                height: 45px;
-                min-width: 45px;
-                font-size: 16px;
-            }
-
-            .row-info h4 {
-                font-size: 14px;
-            }
-
-            .row-info p {
-                font-size: 11px;
-            }
-
-            .row-value {
-                font-size: 13px;
-            }
-
-            .footer {
-                font-size: 11px;
-                padding-top: 28px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
+            .app-header { max-width: 1380px; padding: 28px 45px 20px; }
+            .main { max-width: 1380px; padding: 12px 45px 55px; }
+            .brand-logo { width: 48px; height: 48px; }
+            .brand-name { font-size: 22px; }
+            .avatar, .icon-button { width: 48px; height: 48px; }
+            .date-label { font-size: 13px; margin-bottom: 23px; }
+            .welcome { padding: 45px; border-radius: 29px; margin-bottom: 35px; }
+            .welcome h1 { font-size: 40px; }
+            .welcome p { font-size: 14px; max-width: 700px; }
+            .welcome-tag { font-size: 11px; padding: 10px 16px; }
+            .welcome-contact { font-size: 14px; }
+            .section-heading { margin-bottom: 20px; }
+            .section-heading h2 { font-size: 23px; }
+            .section-heading p { font-size: 13px; }
+            .account-tag { font-size: 11px; padding: 10px 15px; }
+            .status-card { padding: 23px 25px; border-radius: 20px; margin-bottom: 20px; }
+            .status-icon { width: 53px; height: 53px; font-size: 20px; }
+            .status-info h3 { font-size: 15px; }
+            .status-info p { font-size: 12px; }
+            .active-badge { font-size: 11px; padding: 10px 15px; }
+            .info-grid { gap: 20px; margin-bottom: 30px; }
+            .info-card { padding: 28px; border-radius: 21px; }
+            .info-icon { width: 48px; height: 48px; font-size: 19px; }
+            .info-label { font-size: 11px; }
+            .info-value { font-size: 18px; }
+            .info-description { font-size: 11px; }
+            .panel { padding: 29px; border-radius: 22px; margin-bottom: 22px; }
+            .panel-heading h3 { font-size: 19px; }
+            .panel-heading i { font-size: 21px; }
+            .account-row { padding: 20px 0; gap: 16px; }
+            .row-icon { width: 45px; height: 45px; min-width: 45px; font-size: 16px; }
+            .row-info h4 { font-size: 14px; }
+            .row-info p { font-size: 11px; }
+            .row-value { font-size: 13px; }
+            .footer { font-size: 11px; padding-top: 28px; }
+            .bottom-nav { display: none; }
         }
 
-        /* =========================
-           SHORT LANDSCAPE SCREENS
-        ========================= */
-
+        /* SHORT LANDSCAPE */
         @media (max-height: 500px) and (orientation: landscape) {
-            .sidebar {
-                padding-top: 15px;
-                padding-bottom: 15px;
-            }
-
-            .sidebar-top {
-                margin-bottom: 15px;
-            }
-
-            .help-card {
-                margin: 12px 0;
-            }
+            .sidebar { padding-top: 15px; padding-bottom: 15px; }
+            .sidebar-top { margin-bottom: 15px; }
+            .help-card { margin: 12px 0; }
         }
 
         /* REDUCED MOTION */
         @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
+            *, *::before, *::after {
                 scroll-behavior: auto !important;
                 transition-duration: .01ms !important;
                 animation-duration: .01ms !important;
@@ -1386,8 +811,74 @@
     <!-- MENU OVERLAY -->
     <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-    <!-- SLIDE OUT MENU -->
-    @include('partials.sidebar')
+    <!-- DEBTOR SLIDE-OUT MENU (own sidebar, NOT the store owner's) -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-top">
+            <div class="brand">
+                <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
+                <div class="brand-name">Track<span>&</span>Tally</div>
+            </div>
+
+            <button type="button" class="close-menu" onclick="closeMenu()" aria-label="Close menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="menu-label">DEBTOR MENU</div>
+
+        <nav class="menu-links">
+
+            <a href="{{ route('debtor.dashboard') }}"
+               class="{{ request()->routeIs('debtor.dashboard') ? 'active' : '' }}">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+
+            <a href="{{ route('debtor.debts') }}"
+               class="{{ request()->routeIs('debtor.debts') ? 'active' : '' }}">
+                <i class="fa-solid fa-wallet"></i> My Debts
+            </a>
+
+            <a href="{{ route('debtor.transactions') }}"
+               class="{{ request()->routeIs('debtor.transactions') ? 'active' : '' }}">
+                <i class="fa-solid fa-receipt"></i> Transactions
+            </a>
+
+            <a href="{{ route('debtor.payment-history') }}"
+               class="{{ request()->routeIs('debtor.payment-history') ? 'active' : '' }}">
+                <i class="fa-solid fa-clock-rotate-left"></i> Payment History
+            </a>
+
+            <a href="{{ route('debtor.notifications') }}"
+               class="{{ request()->routeIs('debtor.notifications') ? 'active' : '' }}">
+                <i class="fa-solid fa-bell"></i> Notifications
+            </a>
+
+            <a href="{{ route('debtor.profile') }}"
+               class="{{ request()->routeIs('debtor.profile') ? 'active' : '' }}">
+                <i class="fa-solid fa-user"></i> Profile
+            </a>
+
+        </nav>
+
+        <div class="menu-bottom">
+
+            <div class="help-card">
+                <i class="fa-solid fa-circle-info"></i>
+                <h4>Need help?</h4>
+                <p>Contact your store owner for questions about your debts and payments.</p>
+            </div>
+
+            <form method="POST" action="{{ route('debtor.logout') }}" class="logout-form">
+                @csrf
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
 
     <!-- APP HEADER -->
     <header class="app-header">
@@ -1669,48 +1160,6 @@
             }
         });
     </script>
-
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-window.addEventListener('load', () => {
-    const all = [...document.querySelectorAll('body *')];
-    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    if (side) side.style.setProperty('display', 'none', 'important');
-    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
-    all.forEach(e => {
-        const s = getComputedStyle(e);
-        ['margin-left', 'padding-left'].forEach(p => {
-            const v = parseFloat(s.getPropertyValue(p));
-            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
-        });
-        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
-    });
-});
-</script>
-@endif
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-/* center-page */
-window.addEventListener('load', () => {
-    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    let main = null;
-    while (node && node !== document.body && !main) {
-        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
-        node = node.parentElement;
-    }
-    if (!main) return;
-    const set = (p, v) => main.style.setProperty(p, v, 'important');
-    set('box-sizing', 'border-box');
-    set('width', '100%');
-    set('max-width', '1300px');
-    set('margin', '0 auto');
-    set('padding-left', '32px');
-    set('padding-right', '32px');
-});
-</script>
-@endif
 
 <style>
 /* readable-text */

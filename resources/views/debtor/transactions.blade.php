@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,9 +53,7 @@
             font-family: 'Inter', sans-serif;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
+        html { scroll-behavior: smooth; }
 
         body {
             background: var(--bg);
@@ -65,20 +62,11 @@
             overflow-x: hidden;
         }
 
-        button, a {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button, input, select {
-            font: inherit;
-        }
-
-        a {
-            text-decoration: none;
-        }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        button, input, select { font: inherit; }
+        a { text-decoration: none; }
 
         /* BRAND */
-
         .brand {
             display: flex;
             align-items: center;
@@ -102,12 +90,9 @@
             color: var(--navy);
         }
 
-        .brand-name span {
-            color: var(--gold);
-        }
+        .brand-name span { color: var(--gold); }
 
         /* HEADER */
-
         .app-header {
             width: 100%;
             max-width: 650px;
@@ -155,7 +140,6 @@
         }
 
         /* MAIN */
-
         .main {
             width: 100%;
             max-width: 650px;
@@ -171,7 +155,6 @@
         }
 
         /* WELCOME */
-
         .welcome {
             position: relative;
             overflow: hidden;
@@ -221,9 +204,7 @@
             line-height: 1.35;
         }
 
-        .welcome h1 span {
-            color: var(--gold);
-        }
+        .welcome h1 span { color: var(--gold); }
 
         .welcome p {
             color: #c7d3df;
@@ -247,7 +228,6 @@
         }
 
         /* SECTION */
-
         .section-heading {
             display: flex;
             align-items: center;
@@ -281,7 +261,6 @@
         }
 
         /* SUMMARY */
-
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -314,20 +293,9 @@
             font-size: 15px;
         }
 
-        .blue {
-            background: #eaf1f9;
-            color: #355779;
-        }
-
-        .gold {
-            background: #fff5dc;
-            color: #c39432;
-        }
-
-        .green {
-            background: #e8f7ef;
-            color: var(--green);
-        }
+        .blue { background: #eaf1f9; color: #355779; }
+        .gold { background: #fff5dc; color: #c39432; }
+        .green { background: #e8f7ef; color: var(--green); }
 
         .info-label {
             color: var(--muted);
@@ -352,7 +320,6 @@
         }
 
         /* PANELS */
-
         .panel {
             background: white;
             border: 1px solid var(--border);
@@ -390,16 +357,13 @@
         }
 
         /* FILTER FORM */
-
         .filter-form {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
         }
 
-        .filter-group {
-            min-width: 0;
-        }
+        .filter-group { min-width: 0; }
 
         .filter-group label {
             display: block;
@@ -410,9 +374,7 @@
             margin-bottom: 8px;
         }
 
-        .input-wrapper {
-            position: relative;
-        }
+        .input-wrapper { position: relative; }
 
         .input-wrapper i {
             position: absolute;
@@ -436,9 +398,7 @@
             transition: .2s;
         }
 
-        .filter-input {
-            padding: 0 10px 0 34px;
-        }
+        .filter-input { padding: 0 10px 0 34px; }
 
         .filter-select {
             padding: 0 10px;
@@ -479,9 +439,7 @@
             border: 1px solid var(--navy);
         }
 
-        .filter-btn:hover {
-            background: var(--navy2);
-        }
+        .filter-btn:hover { background: var(--navy2); }
 
         .reset-btn {
             background: #f2f4f7;
@@ -489,12 +447,9 @@
             border: 1px solid #e8edf3;
         }
 
-        .reset-btn:hover {
-            background: #e8edf3;
-        }
+        .reset-btn:hover { background: #e8edf3; }
 
         /* RECORD COUNT */
-
         .record-count {
             display: inline-flex;
             align-items: center;
@@ -510,7 +465,6 @@
         }
 
         /* TRANSACTION LIST */
-
         .transaction-list {
             display: flex;
             flex-direction: column;
@@ -525,9 +479,7 @@
             border-bottom: 1px solid #f0f2f5;
         }
 
-        .transaction-item:last-child {
-            border-bottom: none;
-        }
+        .transaction-item:last-child { border-bottom: none; }
 
         .transaction-left {
             display: flex;
@@ -547,19 +499,10 @@
             font-size: 14px;
         }
 
-        .transaction-icon.credit {
-            color: var(--blue);
-            background: #eaf1f9;
-        }
+        .transaction-icon.credit { color: var(--blue); background: #eaf1f9; }
+        .transaction-icon.payment { color: var(--green); background: #e8f7ef; }
 
-        .transaction-icon.payment {
-            color: var(--green);
-            background: #e8f7ef;
-        }
-
-        .transaction-details {
-            min-width: 0;
-        }
+        .transaction-details { min-width: 0; }
 
         .transaction-details h4 {
             font-size: 10px;
@@ -617,18 +560,10 @@
             margin-top: 7px;
         }
 
-        .transaction-type.credit {
-            background: #eaf1f9;
-            color: var(--blue);
-        }
-
-        .transaction-type.payment {
-            background: #e8f7ef;
-            color: var(--green);
-        }
+        .transaction-type.credit { background: #eaf1f9; color: var(--blue); }
+        .transaction-type.payment { background: #e8f7ef; color: var(--green); }
 
         /* EMPTY STATE */
-
         .empty-state {
             text-align: center;
             padding: 35px 10px;
@@ -660,7 +595,6 @@
         }
 
         /* NOTICE */
-
         .notice {
             padding: 13px 14px;
             border-radius: 10px;
@@ -673,7 +607,6 @@
         }
 
         /* PAGINATION */
-
         .pagination-wrapper {
             padding-top: 15px;
             border-top: 1px solid var(--border);
@@ -728,7 +661,6 @@
         }
 
         /* FOOTER */
-
         .footer {
             text-align: center;
             padding: 14px 0 5px;
@@ -742,8 +674,7 @@
             font-weight: 800;
         }
 
-        /* SIDEBAR */
-
+        /* DEBTOR SIDEBAR */
         .overlay {
             position: fixed;
             inset: 0;
@@ -778,9 +709,7 @@
             overscroll-behavior: contain;
         }
 
-        .sidebar.show {
-            transform: translateX(0);
-        }
+        .sidebar.show { transform: translateX(0); }
 
         .sidebar-top {
             display: flex;
@@ -789,9 +718,7 @@
             margin-bottom: 27px;
         }
 
-        .sidebar .brand-name {
-            color: white;
-        }
+        .sidebar .brand-name { color: white; }
 
         .sidebar .brand-logo {
             background: white;
@@ -835,9 +762,7 @@
             transition: .2s;
         }
 
-        .menu-links a:hover {
-            background: rgba(255,255,255,.08);
-        }
+        .menu-links a:hover { background: rgba(255,255,255,.08); }
 
         .menu-links a i {
             width: 19px;
@@ -849,9 +774,7 @@
             color: var(--navy);
         }
 
-        .menu-bottom {
-            margin-top: auto;
-        }
+        .menu-bottom { margin-top: auto; }
 
         .help-card {
             padding: 14px;
@@ -877,9 +800,7 @@
             line-height: 1.7;
         }
 
-        .logout-form {
-            width: 100%;
-        }
+        .logout-form { width: 100%; }
 
         .logout-btn {
             width: 100%;
@@ -894,12 +815,9 @@
             transition: .2s;
         }
 
-        .logout-btn:hover {
-            background: rgba(214,69,69,.22);
-        }
+        .logout-btn:hover { background: rgba(214,69,69,.22); }
 
         /* BOTTOM NAV */
-
         .bottom-nav {
             position: fixed;
             z-index: 900;
@@ -932,535 +850,141 @@
             min-height: 42px;
         }
 
-        .bottom-nav i {
-            font-size: 16px;
-        }
+        .bottom-nav i { font-size: 16px; }
+        .bottom-nav .active { color: #bd9132; }
 
-        .bottom-nav .active {
-            color: #bd9132;
-        }
-
-        body.menu-open {
-            overflow: hidden;
-        }
+        body.menu-open { overflow: hidden; }
 
         /* TABLET */
-
         @media (min-width: 769px) and (max-width: 1024px) {
-            .app-header,
-            .main {
-                max-width: 820px;
-            }
-
-            .app-header {
-                padding: 20px 28px 14px;
-            }
-
-            .main {
-                padding: 10px 28px 60px;
-            }
-
-            .welcome {
-                padding: 30px 28px;
-            }
-
-            .welcome h1 {
-                font-size: 30px;
-            }
-
-            .welcome p {
-                font-size: 12px;
-                max-width: 75%;
-            }
-
-            .info-grid {
-                gap: 15px;
-            }
-
-            .info-card {
-                padding: 20px;
-            }
-
-            .info-value {
-                font-size: 21px;
-            }
-
-            .panel {
-                padding: 21px;
-            }
-
-            .transaction-details h4 {
-                font-size: 12px;
-            }
-
-            .transaction-details p {
-                font-size: 10px;
-            }
-
-            .transaction-amount {
-                font-size: 14px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
+            .app-header, .main { max-width: 820px; }
+            .app-header { padding: 20px 28px 14px; }
+            .main { padding: 10px 28px 60px; }
+            .welcome { padding: 30px 28px; }
+            .welcome h1 { font-size: 30px; }
+            .welcome p { font-size: 12px; max-width: 75%; }
+            .info-grid { gap: 15px; }
+            .info-card { padding: 20px; }
+            .info-value { font-size: 21px; }
+            .panel { padding: 21px; }
+            .transaction-details h4 { font-size: 12px; }
+            .transaction-details p { font-size: 10px; }
+            .transaction-amount { font-size: 14px; }
+            .bottom-nav { display: none; }
         }
 
         /* LAPTOP */
-
         @media (min-width: 1025px) and (max-width: 1366px) {
-            .app-header,
-            .main {
-                max-width: 1000px;
-            }
-
-            .app-header {
-                padding: 22px 30px 15px;
-            }
-
-            .main {
-                padding: 10px 30px 60px;
-            }
-
-            .brand-logo {
-                width: 45px;
-                height: 45px;
-            }
-
-            .brand-name {
-                font-size: 21px;
-            }
-
-            .welcome {
-                padding: 34px 32px;
-                border-radius: 22px;
-            }
-
-            .welcome h1 {
-                font-size: 32px;
-            }
-
-            .welcome p {
-                font-size: 12px;
-                max-width: 70%;
-            }
-
-            .welcome-icon {
-                width: 75px;
-                height: 75px;
-                font-size: 30px;
-            }
-
-            .section-heading h2 {
-                font-size: 18px;
-            }
-
-            .info-grid {
-                gap: 16px;
-            }
-
-            .info-card {
-                padding: 21px;
-            }
-
-            .info-value {
-                font-size: 22px;
-            }
-
-            .panel {
-                padding: 22px;
-                border-radius: 18px;
-            }
-
-            .panel-heading h3 {
-                font-size: 15px;
-            }
-
-            .transaction-details h4 {
-                font-size: 13px;
-            }
-
-            .transaction-details p {
-                font-size: 10px;
-            }
-
-            .transaction-amount {
-                font-size: 15px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
+            .app-header, .main { max-width: 1000px; }
+            .app-header { padding: 22px 30px 15px; }
+            .main { padding: 10px 30px 60px; }
+            .brand-logo { width: 45px; height: 45px; }
+            .brand-name { font-size: 21px; }
+            .welcome { padding: 34px 32px; border-radius: 22px; }
+            .welcome h1 { font-size: 32px; }
+            .welcome p { font-size: 12px; max-width: 70%; }
+            .welcome-icon { width: 75px; height: 75px; font-size: 30px; }
+            .section-heading h2 { font-size: 18px; }
+            .info-grid { gap: 16px; }
+            .info-card { padding: 21px; }
+            .info-value { font-size: 22px; }
+            .panel { padding: 22px; border-radius: 18px; }
+            .panel-heading h3 { font-size: 15px; }
+            .transaction-details h4 { font-size: 13px; }
+            .transaction-details p { font-size: 10px; }
+            .transaction-amount { font-size: 15px; }
+            .bottom-nav { display: none; }
         }
 
         /* DESKTOP */
-
         @media (min-width: 1367px) {
-            .app-header,
-            .main {
-                max-width: 1150px;
-            }
-
-            .app-header {
-                padding: 25px 35px 17px;
-            }
-
-            .main {
-                padding: 12px 35px 70px;
-            }
-
-            .brand-logo {
-                width: 48px;
-                height: 48px;
-            }
-
-            .brand-name {
-                font-size: 22px;
-            }
-
-            .icon-button,
-            .avatar {
-                width: 44px;
-                height: 44px;
-            }
-
-            .welcome {
-                padding: 38px;
-                border-radius: 24px;
-                margin-bottom: 28px;
-            }
-
-            .welcome h1 {
-                font-size: 36px;
-            }
-
-            .welcome p {
-                font-size: 13px;
-                max-width: 65%;
-            }
-
-            .welcome-icon {
-                width: 85px;
-                height: 85px;
-                font-size: 34px;
-                right: 35px;
-                bottom: 30px;
-            }
-
-            .section-heading h2 {
-                font-size: 19px;
-            }
-
-            .info-grid {
-                gap: 18px;
-                margin-bottom: 27px;
-            }
-
-            .info-card {
-                padding: 24px;
-                border-radius: 18px;
-            }
-
-            .info-icon {
-                width: 43px;
-                height: 43px;
-                font-size: 17px;
-            }
-
-            .info-label {
-                font-size: 9px;
-            }
-
-            .info-value {
-                font-size: 25px;
-            }
-
-            .info-description {
-                font-size: 9px;
-            }
-
-            .panel {
-                padding: 26px;
-                border-radius: 19px;
-                margin-bottom: 17px;
-            }
-
-            .panel-heading h3 {
-                font-size: 16px;
-            }
-
-            .transaction-item {
-                padding: 20px 0;
-            }
-
-            .transaction-details h4 {
-                font-size: 14px;
-            }
-
-            .transaction-details p {
-                font-size: 11px;
-            }
-
-            .transaction-amount {
-                font-size: 17px;
-            }
-
-            .transaction-type {
-                font-size: 9px;
-            }
-
-            .filter-input,
-            .filter-select {
-                height: 47px;
-                font-size: 12px;
-            }
-
-            .filter-btn,
-            .reset-btn {
-                font-size: 10px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
+            .app-header, .main { max-width: 1150px; }
+            .app-header { padding: 25px 35px 17px; }
+            .main { padding: 12px 35px 70px; }
+            .brand-logo { width: 48px; height: 48px; }
+            .brand-name { font-size: 22px; }
+            .icon-button, .avatar { width: 44px; height: 44px; }
+            .welcome { padding: 38px; border-radius: 24px; margin-bottom: 28px; }
+            .welcome h1 { font-size: 36px; }
+            .welcome p { font-size: 13px; max-width: 65%; }
+            .welcome-icon { width: 85px; height: 85px; font-size: 34px; right: 35px; bottom: 30px; }
+            .section-heading h2 { font-size: 19px; }
+            .info-grid { gap: 18px; margin-bottom: 27px; }
+            .info-card { padding: 24px; border-radius: 18px; }
+            .info-icon { width: 43px; height: 43px; font-size: 17px; }
+            .info-label { font-size: 9px; }
+            .info-value { font-size: 25px; }
+            .info-description { font-size: 9px; }
+            .panel { padding: 26px; border-radius: 19px; margin-bottom: 17px; }
+            .panel-heading h3 { font-size: 16px; }
+            .transaction-item { padding: 20px 0; }
+            .transaction-details h4 { font-size: 14px; }
+            .transaction-details p { font-size: 11px; }
+            .transaction-amount { font-size: 17px; }
+            .transaction-type { font-size: 9px; }
+            .filter-input, .filter-select { height: 47px; font-size: 12px; }
+            .filter-btn, .reset-btn { font-size: 10px; }
+            .bottom-nav { display: none; }
         }
 
         /* MOBILE */
-
         @media (max-width: 768px) {
-            .app-header,
-            .main {
-                width: 100%;
-                max-width: 520px;
-            }
-
-            .app-header {
-                padding: 13px 15px 10px;
-            }
-
-            .brand-logo {
-                width: 35px;
-                height: 35px;
-                border-radius: 9px;
-            }
-
-            .brand-name {
-                font-size: 16px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 35px;
-                height: 35px;
-            }
-
-            .main {
-                padding: 5px 15px calc(90px + env(safe-area-inset-bottom));
-            }
-
-            .welcome {
-                padding: 20px 17px;
-                border-radius: 17px;
-            }
-
-            .welcome-content {
-                max-width: 83%;
-            }
-
-            .welcome h1 {
-                font-size: 21px;
-            }
-
-            .welcome p {
-                font-size: 10px;
-            }
-
-            .welcome-icon {
-                width: 48px;
-                height: 48px;
-                right: 16px;
-                bottom: 17px;
-                font-size: 19px;
-                border-radius: 14px;
-            }
-
-            .section-heading h2 {
-                font-size: 14px;
-            }
-
-            .section-heading p {
-                font-size: 9px;
-            }
-
-            .info-grid {
-                gap: 9px;
-                margin-bottom: 18px;
-            }
-
-            .info-card {
-                padding: 13px 11px;
-                border-radius: 13px;
-            }
-
-            .info-icon {
-                width: 33px;
-                height: 33px;
-                font-size: 13px;
-                margin-bottom: 10px;
-            }
-
-            .info-value {
-                font-size: 15px;
-            }
-
-            .panel {
-                padding: 15px 13px;
-                border-radius: 14px;
-            }
-
-            .panel-heading h3 {
-                font-size: 12px;
-            }
-
-            .panel-heading p {
-                font-size: 8px;
-            }
-
-            .filter-form {
-                grid-template-columns: 1fr;
-            }
-
-            .filter-actions {
-                grid-column: auto;
-            }
-
-            .transaction-item {
-                gap: 8px;
-            }
-
-            .transaction-left {
-                gap: 9px;
-            }
-
-            .transaction-icon {
-                width: 34px;
-                height: 34px;
-                min-width: 34px;
-                font-size: 12px;
-            }
-
-            .transaction-details h4 {
-                font-size: 9px;
-            }
-
-            .transaction-details p {
-                font-size: 8px;
-            }
-
-            .transaction-amount {
-                font-size: 10px;
-            }
-
-            .transaction-type {
-                font-size: 7px;
-                padding: 5px 7px;
-            }
-
-            .sidebar {
-                width: min(280px, 85vw);
-            }
-
-            .bottom-nav {
-                display: grid;
-            }
+            .app-header, .main { width: 100%; max-width: 520px; }
+            .app-header { padding: 13px 15px 10px; }
+            .brand-logo { width: 35px; height: 35px; border-radius: 9px; }
+            .brand-name { font-size: 16px; }
+            .avatar, .icon-button { width: 35px; height: 35px; }
+            .main { padding: 5px 15px calc(90px + env(safe-area-inset-bottom)); }
+            .welcome { padding: 20px 17px; border-radius: 17px; }
+            .welcome-content { max-width: 83%; }
+            .welcome h1 { font-size: 21px; }
+            .welcome p { font-size: 10px; }
+            .welcome-icon { width: 48px; height: 48px; right: 16px; bottom: 17px; font-size: 19px; border-radius: 14px; }
+            .section-heading h2 { font-size: 14px; }
+            .section-heading p { font-size: 9px; }
+            .info-grid { gap: 9px; margin-bottom: 18px; }
+            .info-card { padding: 13px 11px; border-radius: 13px; }
+            .info-icon { width: 33px; height: 33px; font-size: 13px; margin-bottom: 10px; }
+            .info-value { font-size: 15px; }
+            .panel { padding: 15px 13px; border-radius: 14px; }
+            .panel-heading h3 { font-size: 12px; }
+            .panel-heading p { font-size: 8px; }
+            .filter-form { grid-template-columns: 1fr; }
+            .filter-actions { grid-column: auto; }
+            .transaction-item { gap: 8px; }
+            .transaction-left { gap: 9px; }
+            .transaction-icon { width: 34px; height: 34px; min-width: 34px; font-size: 12px; }
+            .transaction-details h4 { font-size: 9px; }
+            .transaction-details p { font-size: 8px; }
+            .transaction-amount { font-size: 10px; }
+            .transaction-type { font-size: 7px; padding: 5px 7px; }
+            .sidebar { width: min(280px, 85vw); }
+            .bottom-nav { display: grid; }
         }
 
         /* SMALL MOBILE */
-
         @media (max-width: 360px) {
-            .app-header {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-
-            .main {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-
-            .welcome {
-                padding: 17px 14px;
-            }
-
-            .welcome-content {
-                max-width: 85%;
-            }
-
-            .welcome h1 {
-                font-size: 19px;
-            }
-
-            .welcome p {
-                font-size: 9px;
-            }
-
-            .welcome-icon {
-                width: 40px;
-                height: 40px;
-                right: 12px;
-                bottom: 14px;
-                font-size: 16px;
-            }
-
-            .info-grid {
-                gap: 7px;
-            }
-
-            .info-card {
-                padding: 11px 9px;
-            }
-
-            .info-value {
-                font-size: 13px;
-            }
-
-            .info-label {
-                font-size: 7px;
-            }
-
-            .account-tag {
-                font-size: 8px;
-                padding: 6px 7px;
-            }
-
-            .panel {
-                padding: 13px 11px;
-            }
-
-            .section-heading h2 {
-                font-size: 13px;
-            }
-
-            .section-heading p {
-                font-size: 8px;
-            }
-
-            .transaction-amount {
-                font-size: 9px;
-            }
-
-            .bottom-nav a,
-            .bottom-nav button {
-                font-size: 7px;
-            }
-
-            .bottom-nav i {
-                font-size: 15px;
-            }
+            .app-header { padding-left: 12px; padding-right: 12px; }
+            .main { padding-left: 12px; padding-right: 12px; }
+            .welcome { padding: 17px 14px; }
+            .welcome-content { max-width: 85%; }
+            .welcome h1 { font-size: 19px; }
+            .welcome p { font-size: 9px; }
+            .welcome-icon { width: 40px; height: 40px; right: 12px; bottom: 14px; font-size: 16px; }
+            .info-grid { gap: 7px; }
+            .info-card { padding: 11px 9px; }
+            .info-value { font-size: 13px; }
+            .info-label { font-size: 7px; }
+            .account-tag { font-size: 8px; padding: 6px 7px; }
+            .panel { padding: 13px 11px; }
+            .section-heading h2 { font-size: 13px; }
+            .section-heading p { font-size: 8px; }
+            .transaction-amount { font-size: 9px; }
+            .bottom-nav a, .bottom-nav button { font-size: 7px; }
+            .bottom-nav i { font-size: 15px; }
         }
 
         /* ACCESSIBILITY */
-
         button:focus-visible,
         a:focus-visible,
         input:focus-visible,
@@ -1470,9 +994,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
+            *, *::before, *::after {
                 scroll-behavior: auto !important;
                 transition-duration: .01ms !important;
             }
@@ -1485,8 +1007,74 @@
     <!-- MENU OVERLAY -->
     <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-    <!-- SIDEBAR -->
-    @include('partials.sidebar')
+    <!-- DEBTOR SIDEBAR (own sidebar, NOT the store owner's) -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-top">
+            <div class="brand">
+                <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
+                <div class="brand-name">Track<span>&</span>Tally</div>
+            </div>
+
+            <button type="button" class="close-menu" onclick="closeMenu()" aria-label="Close menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="menu-label">DEBTOR MENU</div>
+
+        <nav class="menu-links">
+
+            <a href="{{ route('debtor.dashboard') }}"
+               class="{{ request()->routeIs('debtor.dashboard') ? 'active' : '' }}">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+
+            <a href="{{ route('debtor.debts') }}"
+               class="{{ request()->routeIs('debtor.debts') ? 'active' : '' }}">
+                <i class="fa-solid fa-wallet"></i> My Debts
+            </a>
+
+            <a href="{{ route('debtor.transactions') }}"
+               class="{{ request()->routeIs('debtor.transactions') ? 'active' : '' }}">
+                <i class="fa-solid fa-receipt"></i> Transactions
+            </a>
+
+            <a href="{{ route('debtor.payment-history') }}"
+               class="{{ request()->routeIs('debtor.payment-history') ? 'active' : '' }}">
+                <i class="fa-solid fa-clock-rotate-left"></i> Payment History
+            </a>
+
+            <a href="{{ route('debtor.notifications') }}"
+               class="{{ request()->routeIs('debtor.notifications') ? 'active' : '' }}">
+                <i class="fa-solid fa-bell"></i> Notifications
+            </a>
+
+            <a href="{{ route('debtor.profile') }}"
+               class="{{ request()->routeIs('debtor.profile') ? 'active' : '' }}">
+                <i class="fa-solid fa-user"></i> Profile
+            </a>
+
+        </nav>
+
+        <div class="menu-bottom">
+
+            <div class="help-card">
+                <i class="fa-solid fa-circle-info"></i>
+                <h4>Need help?</h4>
+                <p>Contact your store owner for questions about your debts and payments.</p>
+            </div>
+
+            <form method="POST" action="{{ route('debtor.logout') }}" class="logout-form">
+                @csrf
+                <button type="submit" class="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
 
     <!-- APP HEADER -->
     <header class="app-header">
@@ -2025,48 +1613,6 @@
         });
 
     </script>
-
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-window.addEventListener('load', () => {
-    const all = [...document.querySelectorAll('body *')];
-    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    if (side) side.style.setProperty('display', 'none', 'important');
-    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
-    all.forEach(e => {
-        const s = getComputedStyle(e);
-        ['margin-left', 'padding-left'].forEach(p => {
-            const v = parseFloat(s.getPropertyValue(p));
-            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
-        });
-        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
-    });
-});
-</script>
-@endif
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-/* center-page */
-window.addEventListener('load', () => {
-    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    let main = null;
-    while (node && node !== document.body && !main) {
-        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
-        node = node.parentElement;
-    }
-    if (!main) return;
-    const set = (p, v) => main.style.setProperty(p, v, 'important');
-    set('box-sizing', 'border-box');
-    set('width', '100%');
-    set('max-width', '1300px');
-    set('margin', '0 auto');
-    set('padding-left', '32px');
-    set('padding-right', '32px');
-});
-</script>
-@endif
 
 <style>
 /* readable-text */

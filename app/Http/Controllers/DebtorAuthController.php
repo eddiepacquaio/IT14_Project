@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -27,18 +26,38 @@ class DebtorAuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // Find debtor using contact number
-        $debtor = DB::table('debtors')
-            ->where('contact_number', $request->phone_number)
-            ->whereNull('deleted_at')
-            ->first();
+        // Ignore spaces, dashes and "+" typed in the phone number.
+        $phone = preg_replace('/[\s\-+]/', '', $request->phone_number);
 
-        // Verify debtor account and password
-        if (
-            !$debtor ||
-            empty($debtor->password) ||
-            !Hash::check($request->password, $debtor->password)
-        ) {
+        // Several debtors may share the same phone number,
+        // so load all of them (only those that have a password).
+        $candidates = DB::table('debtors')
+            ->whereNull('deleted_at')
+            ->whereNotNull('password')
+            ->whereRaw(
+                "REPLACE(REPLACE(REPLACE(contact_number, ' ', ''), '-', ''), '+', '') = ?",
+                [$phone]
+            )
+            ->get();
+
+        // The debtor whose password matches is the one logging in.
+        $debtor = null;
+
+        foreach ($candidates as $candidate) {
+            try {
+                if (
+                    !empty($candidate->password) &&
+                    Hash::check($request->password, $candidate->password)
+                ) {
+                    $debtor = $candidate;
+                    break;
+                }
+            } catch (\Throwable $e) {
+                // Skip accounts whose password is not a valid hash.
+            }
+        }
+
+        if (!$debtor) {
             return back()
                 ->withErrors([
                     'login' => 'Incorrect phone number or password.'

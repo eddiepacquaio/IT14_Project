@@ -1,1792 +1,429 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <meta name="theme-color" content="#172943">
-    <title>My Profile | Track&Tally</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-    <style>
-        :root {
-            --navy: #172943;
-            --navy2: #233d5d;
-            --gold: #d5aa48;
-            --bg: #f4f6fa;
-            --muted: #8995a4;
-            --border: #edf0f4;
-            --green: #219653;
-            --red: #d64545;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--navy);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        button, a, input {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button {
-            font-family: inherit;
-        }
-
-        /* BRAND */
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .brand-logo {
-            width: 42px;
-            height: 42px;
-            object-fit: contain;
-            border-radius: 11px;
-            flex-shrink: 0;
-        }
-
-        .brand-name {
-            font-size: 19px;
-            font-weight: 900;
-            letter-spacing: -.7px;
-            white-space: nowrap;
-        }
-
-        .brand-name span {
-            color: var(--gold);
-        }
-
-        /* HEADER */
-
-        .app-header {
-            width: 100%;
-            max-width: 1120px;
-            margin: auto;
-            padding: 18px 25px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .icon-button {
-            width: 42px;
-            height: 42px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: white;
-            color: var(--navy);
-            font-size: 15px;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            transition: .2s;
-        }
-
-        .icon-button:hover {
-            background: var(--navy);
-            color: white;
-        }
-
-        .avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 13px;
-            background: linear-gradient(135deg, #fff5dc, #e6c46e);
-            display: grid;
-            place-items: center;
-            color: var(--navy);
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-
-        .avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        /* MAIN */
-
-        .main {
-            width: 100%;
-            max-width: 1120px;
-            margin: auto;
-            padding: 8px 25px 45px;
-        }
-
-        .date-label {
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 700;
-            margin: 5px 0 18px;
-        }
-
-        /* WELCOME */
-
-        .welcome {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(135deg, #355779, #172943 80%);
-            border-radius: 22px;
-            padding: 30px 30px;
-            color: white;
-            margin-bottom: 28px;
-            box-shadow: 0 12px 28px rgba(23,41,67,.15);
-        }
-
-        .welcome::before {
-            content: "";
-            position: absolute;
-            width: 230px;
-            height: 230px;
-            border-radius: 50%;
-            background: rgba(213,170,72,.12);
-            right: -65px;
-            top: -115px;
-        }
-
-        .welcome::after {
-            content: "";
-            position: absolute;
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            background: rgba(255,255,255,.035);
-            right: 100px;
-            bottom: -95px;
-        }
-
-        .welcome-content {
-            position: relative;
-            z-index: 2;
-        }
-
-        .welcome-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: rgba(213,170,72,.17);
-            border: 1px solid rgba(213,170,72,.3);
-            color: #f1d48d;
-            padding: 8px 12px;
-            border-radius: 30px;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin-bottom: 15px;
-        }
-
-        .welcome h1 {
-            font-size: clamp(25px, 3vw, 34px);
-            font-weight: 900;
-            line-height: 1.35;
-            overflow-wrap: anywhere;
-        }
-
-        .welcome h1 span {
-            color: var(--gold);
-        }
-
-        .welcome p {
-            color: #c7d3df;
-            font-size: 12px;
-            line-height: 1.8;
-            margin-top: 10px;
-            max-width: 620px;
-        }
-
-        /* SECTION */
-
-        .section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-
-        .section-heading h2 {
-            font-size: 19px;
-            font-weight: 900;
-        }
-
-        .section-heading p {
-            font-size: 11px;
-            color: var(--muted);
-            margin-top: 5px;
-            line-height: 1.7;
-        }
-
-        .account-tag {
-            background: #fff8e8;
-            color: #a47b25;
-            border: 1px solid #f1e3c1;
-            padding: 8px 11px;
-            border-radius: 9px;
-            font-size: 10px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        /* PROFILE CARD */
-
-        .profile-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 27px 20px;
-            margin-bottom: 17px;
-            box-shadow: 0 5px 18px rgba(23,41,67,.035);
-            text-align: center;
-        }
-
-        .large-avatar {
-            width: 110px;
-            height: 110px;
-            border-radius: 28px;
-            margin: 0 auto 15px;
-            display: grid;
-            place-items: center;
-            background: linear-gradient(135deg, #fff5dc, #e6c46e);
-            color: var(--navy);
-            font-size: 38px;
-            font-weight: 900;
-            overflow: hidden;
-            box-shadow: 0 6px 17px rgba(213,170,72,.17);
-        }
-
-        .large-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .profile-card h2 {
-            font-size: 19px;
-            font-weight: 900;
-            overflow-wrap: anywhere;
-        }
-
-        .profile-card > p {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 7px;
-        }
-
-        .active-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #eaf8ef;
-            color: var(--green);
-            padding: 8px 12px;
-            border-radius: 20px;
-            font-size: 9px;
-            font-weight: 800;
-            margin-top: 14px;
-        }
-
-        /* PANELS */
-
-        .panel {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 17px;
-            padding: 22px;
-            margin-bottom: 17px;
-            box-shadow: 0 5px 18px rgba(23,41,67,.035);
-            min-width: 0;
-        }
-
-        .panel-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 15px;
-        }
-
-        .panel-heading h3 {
-            font-size: 15px;
-            font-weight: 900;
-        }
-
-        .panel-heading p {
-            font-size: 10px;
-            color: var(--muted);
-            margin-top: 5px;
-            line-height: 1.7;
-        }
-
-        .panel-heading > i {
-            color: var(--gold);
-            font-size: 20px;
-            flex-shrink: 0;
-        }
-
-        .readonly-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: #eaf1f9;
-            color: #355779;
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 9px;
-            font-weight: 800;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        /* INFORMATION ROWS */
-
-        .account-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 15px 0;
-            border-bottom: 1px solid #f0f2f5;
-        }
-
-        .account-row:last-child {
-            border-bottom: none;
-        }
-
-        .row-icon {
-            width: 40px;
-            height: 40px;
-            min-width: 40px;
-            border-radius: 11px;
-            display: grid;
-            place-items: center;
-            background: #f1f5f9;
-            color: var(--navy2);
-            font-size: 14px;
-        }
-
-        .row-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .row-info h4 {
-            font-size: 11px;
-            font-weight: 800;
-        }
-
-        .row-info p {
-            color: var(--muted);
-            font-size: 9px;
-            margin-top: 5px;
-        }
-
-        .row-value {
-            max-width: 48%;
-            text-align: right;
-            font-size: 10px;
-            font-weight: 800;
-            overflow-wrap: anywhere;
-            word-break: break-word;
-            line-height: 1.6;
-        }
-
-        /* NATIONAL ID */
-
-        .national-preview {
-            width: 100%;
-            min-height: 220px;
-            margin-top: 15px;
-            background: #f5f7fa;
-            border: 1px dashed #ccd5e0;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            padding: 18px;
-        }
-
-        .national-preview img {
-            display: block;
-            max-width: 100%;
-            max-height: 380px;
-            object-fit: contain;
-            border-radius: 8px;
-        }
-
-        .no-image {
-            text-align: center;
-            color: #9aa5b3;
-            padding: 25px;
-        }
-
-        .no-image i {
-            display: block;
-            font-size: 42px;
-            margin-bottom: 13px;
-        }
-
-        .no-image span {
-            font-size: 10px;
-            line-height: 1.7;
-        }
-
-        /* PASSWORD */
-
-        .password-fields {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-            margin-top: 20px;
-        }
-
-        .password-field {
-            min-width: 0;
-        }
-
-        .password-field label {
-            display: block;
-            color: #718096;
-            font-size: 10px;
-            font-weight: 800;
-            margin-bottom: 9px;
-        }
-
-        .password-input {
-            position: relative;
-        }
-
-        .password-input input {
-            width: 100%;
-            padding: 14px 44px 14px 13px;
-            background: #f8f9fb;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            outline: none;
-            color: var(--navy);
-            font-size: 11px;
-            transition: .2s;
-        }
-
-        .password-input input:focus {
-            border-color: var(--gold);
-            background: white;
-            box-shadow: 0 0 0 3px rgba(213,170,72,.1);
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: 0;
-            background: transparent;
-            color: #8491a1;
-            cursor: pointer;
-            padding: 5px;
-        }
-
-        .toggle-password:hover {
-            color: var(--navy);
-        }
-
-        .save-password {
-            grid-column: 1 / -1;
-            width: 100%;
-            border: 0;
-            background: linear-gradient(135deg, #d5aa48, #bd9132);
-            color: var(--navy);
-            padding: 15px 18px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 900;
-            cursor: pointer;
-            margin-top: 2px;
-            transition: .2s;
-        }
-
-        .save-password:hover {
-            filter: brightness(.96);
-            transform: translateY(-1px);
-        }
-
-        /* ALERTS */
-
-        .alert {
-            padding: 14px 16px;
-            border-radius: 11px;
-            font-size: 11px;
-            margin-bottom: 16px;
-            line-height: 1.7;
-            overflow-wrap: anywhere;
-        }
-
-        .alert-success {
-            background: #e8f8f1;
-            color: #16835d;
-            border: 1px solid #c6ecdc;
-        }
-
-        .alert-error {
-            background: #fff0ef;
-            color: #bd3d3d;
-            border: 1px solid #f2d0cc;
-        }
-
-        .field-error {
-            display: block;
-            color: var(--red);
-            font-size: 10px;
-            margin-top: 7px;
-        }
-
-        /* NOTE */
-
-        .account-note {
-            margin-top: 16px;
-            padding: 13px 14px;
-            background: #fff8e8;
-            border: 1px solid #f1e3c1;
-            border-radius: 10px;
-            color: #8a806c;
-            font-size: 10px;
-            line-height: 1.8;
-            overflow-wrap: anywhere;
-        }
-
-        .account-note i {
-            color: #c39534;
-            margin-right: 5px;
-        }
-
-        /* FOOTER */
-
-        .footer {
-            text-align: center;
-            padding: 20px 0 8px;
-            color: #a1aab5;
-            font-size: 9px;
-            line-height: 1.9;
-        }
-
-        .footer span {
-            color: #b28a36;
-            font-weight: 800;
-        }
-
-        /* SLIDE MENU */
-
-        .overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(10,20,35,.55);
-            opacity: 0;
-            visibility: hidden;
-            transition: .25s;
-        }
-
-        .overlay.show {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .sidebar {
-            position: fixed;
-            z-index: 1001;
-            top: 0;
-            right: 0;
-            width: min(310px, 85vw);
-            height: 100%;
-            background: linear-gradient(180deg, #172943, #102035);
-            color: white;
-            padding: 25px 20px;
-            transform: translateX(105%);
-            transition: transform .3s ease;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-
-        .sidebar.show {
-            transform: translateX(0);
-        }
-
-        .sidebar-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 30px;
-        }
-
-        .sidebar .brand-name {
-            color: white;
-        }
-
-        .sidebar .brand-logo {
-            background: white;
-            padding: 3px;
-        }
-
-        .close-menu {
-            width: 38px;
-            height: 38px;
-            border: 1px solid rgba(255,255,255,.12);
-            background: rgba(255,255,255,.08);
-            color: white;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-
-        .menu-label {
-            color: #8292a7;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 1.4px;
-            margin: 10px 0 12px;
-        }
-
-        .menu-links {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .menu-links a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px;
-            color: #bdc9d7;
-            text-decoration: none;
-            border-radius: 11px;
-            font-size: 11px;
-            font-weight: 600;
-            transition: .2s;
-        }
-
-        .menu-links a:hover {
-            background: rgba(255,255,255,.08);
-        }
-
-        .menu-links a i {
-            width: 19px;
-            text-align: center;
-        }
-
-        .menu-links a.active {
-            background: linear-gradient(135deg, #d5aa48, #bd9132);
-            color: var(--navy);
-        }
-
-        .menu-bottom {
-            margin-top: auto;
-        }
-
-        .help-card {
-            padding: 15px;
-            margin: 20px 0;
-            border: 1px solid rgba(255,255,255,.1);
-            background: rgba(255,255,255,.07);
-            border-radius: 13px;
-        }
-
-        .help-card i {
-            color: var(--gold);
-            margin-bottom: 9px;
-        }
-
-        .help-card h4 {
-            font-size: 12px;
-            margin-bottom: 7px;
-        }
-
-        .help-card p {
-            color: #a9b7c8;
-            font-size: 10px;
-            line-height: 1.7;
-        }
-
-        .logout-form {
-            width: 100%;
-        }
-
-        .logout-btn {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid rgba(214,69,69,.2);
-            border-radius: 11px;
-            background: rgba(214,69,69,.13);
-            color: #ffaaaa;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: .2s;
-        }
-
-        .logout-btn:hover {
-            background: rgba(214,69,69,.23);
-        }
-
-        /* BOTTOM NAVIGATION */
-
-        .bottom-nav {
-            position: fixed;
-            z-index: 900;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            padding: 9px 7px calc(9px + env(safe-area-inset-bottom));
-            background: rgba(255,255,255,.97);
-            border-top: 1px solid var(--border);
-            box-shadow: 0 -5px 20px rgba(23,41,67,.07);
-            backdrop-filter: blur(15px);
-        }
-
-        .bottom-nav a,
-        .bottom-nav button {
-            border: 0;
-            background: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            color: #94a0ae;
-            text-decoration: none;
-            font-size: 9px;
-            font-weight: 700;
-            cursor: pointer;
-            min-height: 45px;
-        }
-
-        .bottom-nav i {
-            font-size: 17px;
-        }
-
-        .bottom-nav .active {
-            color: #bd9132;
-        }
-
-        body.menu-open {
-            overflow: hidden;
-        }
-
-        /* TABLET */
-
-        @media (min-width: 769px) and (max-width: 1024px) {
-            .app-header,
-            .main {
-                max-width: 820px;
-            }
-
-            .app-header {
-                padding: 17px 22px 13px;
-            }
-
-            .main {
-                padding: 8px 22px 40px;
-            }
-
-            .welcome {
-                padding: 26px;
-            }
-
-            .panel {
-                padding: 20px;
-            }
-
-            .profile-card {
-                padding: 25px 18px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
-        }
-
-        /* LAPTOP */
-
-        @media (min-width: 1025px) and (max-width: 1366px) {
-            .app-header,
-            .main {
-                max-width: 1000px;
-            }
-
-            .main {
-                padding: 8px 25px 45px;
-            }
-
-            .welcome {
-                padding: 28px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
-        }
-
-        /* DESKTOP */
-
-        @media (min-width: 1367px) {
-            .app-header,
-            .main {
-                max-width: 1180px;
-            }
-
-            .app-header {
-                padding-top: 22px;
-                padding-bottom: 17px;
-            }
-
-            .main {
-                padding-top: 10px;
-            }
-
-            .welcome {
-                padding: 36px;
-                border-radius: 24px;
-            }
-
-            .welcome p {
-                font-size: 13px;
-            }
-
-            .section-heading h2 {
-                font-size: 21px;
-            }
-
-            .profile-card {
-                padding: 32px;
-            }
-
-            .large-avatar {
-                width: 120px;
-                height: 120px;
-            }
-
-            .panel {
-                padding: 26px;
-            }
-
-            .account-row {
-                padding: 17px 0;
-            }
-
-            .row-value {
-                font-size: 11px;
-            }
-
-            .bottom-nav {
-                display: none;
-            }
-        }
-
-        /* MOBILE */
-
-        @media (max-width: 768px) {
-            .app-header,
-            .main {
-                width: 100%;
-                max-width: 520px;
-            }
-
-            .app-header {
-                padding: 13px 16px 10px;
-            }
-
-            .brand-logo {
-                width: 36px;
-                height: 36px;
-                border-radius: 9px;
-            }
-
-            .brand-name {
-                font-size: 16px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 37px;
-                height: 37px;
-            }
-
-            .main {
-                padding: 5px 16px calc(95px + env(safe-area-inset-bottom));
-            }
-
-            .date-label {
-                font-size: 10px;
-                margin-bottom: 14px;
-            }
-
-            .welcome {
-                padding: 21px 18px;
-                border-radius: 17px;
-                margin-bottom: 22px;
-            }
-
-            .welcome-tag {
-                font-size: 8px;
-                padding: 7px 10px;
-            }
-
-            .welcome h1 {
-                font-size: 22px;
-            }
-
-            .welcome p {
-                font-size: 10px;
-            }
-
-            .section-heading {
-                gap: 8px;
-            }
-
-            .section-heading h2 {
-                font-size: 15px;
-            }
-
-            .section-heading p {
-                font-size: 9px;
-            }
-
-            .account-tag {
-                font-size: 8px;
-                padding: 7px 8px;
-            }
-
-            .profile-card {
-                padding: 22px 15px;
-                border-radius: 15px;
-            }
-
-            .large-avatar {
-                width: 88px;
-                height: 88px;
-                border-radius: 22px;
-                font-size: 31px;
-            }
-
-            .profile-card h2 {
-                font-size: 16px;
-            }
-
-            .profile-card > p {
-                font-size: 9px;
-            }
-
-            .active-badge {
-                font-size: 8px;
-            }
-
-            .panel {
-                padding: 16px 14px;
-                border-radius: 14px;
-            }
-
-            .panel-heading h3 {
-                font-size: 12px;
-            }
-
-            .panel-heading p {
-                font-size: 9px;
-            }
-
-            .readonly-tag {
-                font-size: 7px;
-                padding: 7px;
-            }
-
-            .account-row {
-                gap: 9px;
-                padding: 12px 0;
-            }
-
-            .row-icon {
-                width: 33px;
-                height: 33px;
-                min-width: 33px;
-                border-radius: 9px;
-                font-size: 11px;
-            }
-
-            .row-info h4 {
-                font-size: 9px;
-            }
-
-            .row-info p {
-                font-size: 7px;
-            }
-
-            .row-value {
-                font-size: 8px;
-                max-width: 43%;
-            }
-
-            .national-preview {
-                min-height: 160px;
-                padding: 12px;
-            }
-
-            .national-preview img {
-                max-height: 260px;
-            }
-
-            .no-image i {
-                font-size: 34px;
-            }
-
-            .no-image span {
-                font-size: 9px;
-            }
-
-            .password-fields {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .password-field label {
-                font-size: 9px;
-            }
-
-            .password-input input {
-                padding: 13px 42px 13px 11px;
-                font-size: 10px;
-            }
-
-            .save-password {
-                padding: 14px;
-                font-size: 10px;
-            }
-
-            .account-note {
-                font-size: 9px;
-                padding: 11px;
-            }
-
-            .alert {
-                font-size: 10px;
-                padding: 12px;
-            }
-
-            .footer {
-                font-size: 8px;
-            }
-
-            .sidebar {
-                width: min(290px, 86vw);
-            }
-        }
-
-        /* SMALL MOBILE */
-
-        @media (max-width: 400px) {
-            .app-header {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-
-            .main {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-
-            .welcome {
-                padding: 18px 14px;
-            }
-
-            .welcome h1 {
-                font-size: 20px;
-            }
-
-            .section-heading h2 {
-                font-size: 14px;
-            }
-
-            .account-tag {
-                font-size: 7px;
-            }
-
-            .panel {
-                padding: 14px 11px;
-            }
-
-            .account-row {
-                gap: 7px;
-            }
-
-            .row-icon {
-                width: 30px;
-                height: 30px;
-                min-width: 30px;
-                font-size: 10px;
-            }
-
-            .row-info h4 {
-                font-size: 8px;
-            }
-
-            .row-info p {
-                font-size: 7px;
-            }
-
-            .row-value {
-                font-size: 7px;
-                max-width: 42%;
-            }
-
-            .readonly-tag {
-                font-size: 6px;
-                gap: 3px;
-            }
-
-            .bottom-nav a,
-            .bottom-nav button {
-                font-size: 7px;
-            }
-
-            .bottom-nav i {
-                font-size: 15px;
-            }
-        }
-
-        /* VERY SMALL MOBILE */
-
-        @media (max-width: 340px) {
-            .brand-name {
-                font-size: 14px;
-            }
-
-            .header-actions {
-                gap: 6px;
-            }
-
-            .avatar,
-            .icon-button {
-                width: 33px;
-                height: 33px;
-            }
-
-            .section-heading {
-                align-items: flex-start;
-            }
-
-            .account-tag {
-                padding: 6px;
-            }
-
-            .row-value {
-                max-width: 40%;
-                font-size: 7px;
-            }
-
-            .panel-heading {
-                gap: 6px;
-            }
-        }
-
-        /* REDUCED MOTION */
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                transition-duration: .01ms !important;
-                animation-duration: .01ms !important;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="description" content="Track & Tally debtor profile">
+<title>My Profile | Track&Tally</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    /* ===== 1. BASE ===== */
+    :root { --navy:#172943; --gold:#d5aa48; --bg:#f4f6fa; --muted:#7b8797; --border:#e8ecf2; --green:#219653; }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+    body { background:#dfe4ec; color:var(--navy); }
+    body.menu-open { overflow:hidden; }
+    button, a { -webkit-tap-highlight-color:transparent; }
+    button:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+
+    /* ===== 2. PHONE FRAME (tanang screen) ===== */
+    .phone { max-width:430px; min-height:100vh; margin:0 auto; background:var(--bg); box-shadow:0 0 30px rgba(23,41,67,.15); }
+
+    /* ===== 3. HEADER ===== */
+    .app-header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px 10px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand-logo { width:38px; height:38px; object-fit:contain; border-radius:10px; }
+    .brand-name { font-size:18px; font-weight:900; }
+    .brand-name span, .welcome h1 span, .footer span { color:var(--gold); }
+    .header-actions { display:flex; gap:8px; }
+    .avatar, .icon-button { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; }
+    .avatar { background:linear-gradient(135deg,#fff5dc,#e6c46e); }
+    .icon-button { border:1px solid var(--border); background:#fff; color:var(--navy); cursor:pointer; }
+
+    /* ===== 4. CONTENT ===== */
+    .main { padding:4px 16px 100px; }
+    .date-label { color:var(--muted); font-size:12px; font-weight:700; margin-bottom:14px; }
+    .welcome { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding:22px 18px; margin-bottom:22px; border-radius:18px; color:#fff; background:linear-gradient(135deg,#355779,#172943 80%); }
+    .welcome-tag { font-size:11px; font-weight:800; color:#f1d48d; margin-bottom:10px; }
+    .welcome h1 { font-size:23px; line-height:1.3; }
+    .welcome p { color:#c7d3df; font-size:13px; line-height:1.6; margin-top:8px; }
+    .welcome-icon { flex-shrink:0; width:48px; height:48px; display:grid; place-items:center; border-radius:14px; background:rgba(255,255,255,.12); color:#f1d48d; font-size:20px; }
+    .section-heading, .panel-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    h2 { font-size:16px; }
+    h3 { font-size:14px; }
+    .section-heading p, .panel-heading p { color:var(--muted); font-size:12px; margin-top:4px; }
+    .account-tag { flex-shrink:0; padding:7px 9px; border-radius:9px; background:#fff8e8; color:#8f6a1c; font-size:11px; font-weight:800; }
+
+    /* ===== 5. CARDS ===== */
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; }
+    .info-card, .panel { background:#fff; border:1px solid var(--border); border-radius:15px; padding:14px; min-width:0; }
+    .info-card.full { grid-column:span 2; }
+    .info-icon { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; margin-bottom:10px; }
+    .blue { background:#eaf1f9; color:#355779; }
+    .gold { background:#fff5dc; color:#c39432; }
+    .green { background:#e8f7ef; color:var(--green); }
+    .info-label, .info-description { color:var(--muted); font-size:11px; }
+    .info-label { font-weight:800; }
+    .info-value { font-size:18px; font-weight:900; margin:5px 0 3px; overflow-wrap:anywhere; }
+    .panel { margin-bottom:12px; }
+    .panel-heading > i { color:var(--gold); }
+    .notice { padding:12px; margin-bottom:12px; border-radius:10px; background:#fff4df; color:#8a5b00; font-size:12px; line-height:1.6; }
+
+    /* ===== 6. PAYMENT LIST ===== */
+    .payment { display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-top:1px solid var(--border); font-size:12px; color:var(--muted); line-height:1.8; }
+    .payment > div { min-width:0; overflow-wrap:anywhere; }
+    .payment strong { display:block; color:var(--navy); font-size:13px; }
+    .payment-right { text-align:right; flex-shrink:0; }
+    .payment .amount-text { color:var(--green); font-size:14px; }
+    .status { display:inline-block; padding:2px 10px; border-radius:20px; background:#eaf8ef; color:var(--green); font-weight:800; }
+    .empty-state { text-align:center; padding:28px 10px; color:var(--muted); font-size:12px; line-height:1.8; }
+    .view-debts { display:block; text-align:center; padding:13px; border-radius:10px; background:var(--navy); color:#fff; text-decoration:none; font-size:13px; font-weight:800; }
+    .footer { text-align:center; padding-top:10px; color:var(--muted); font-size:11px; line-height:1.8; }
+
+    /* ===== 7. SIDEBAR ===== */
+    .overlay { position:fixed; inset:0; z-index:1000; background:rgba(10,20,35,.55); opacity:0; visibility:hidden; transition:.25s; }
+    .overlay.show { opacity:1; visibility:visible; }
+    .sidebar { position:fixed; z-index:1001; top:0; bottom:0; right:max(0px, calc(50% - 215px)); width:280px; max-width:85%; display:flex; flex-direction:column; overflow-y:auto; padding:20px 16px; color:#fff; background:#152640; visibility:hidden; opacity:0; transform:translateX(30px); transition:.25s; }
+    .sidebar.show { visibility:visible; opacity:1; transform:none; }
+    .sidebar-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    .sidebar .brand-logo { background:#fff; padding:3px; }
+    .close-menu { width:36px; height:36px; border:0; border-radius:10px; background:rgba(255,255,255,.1); color:#fff; cursor:pointer; }
+    .menu-label { color:#8292a7; font-size:11px; font-weight:800; margin-bottom:10px; }
+    .menu-links a { display:flex; align-items:center; gap:12px; padding:13px; border-radius:11px; color:#bdc9d7; text-decoration:none; font-size:14px; font-weight:600; }
+    .menu-links a.active { background:var(--gold); color:var(--navy); }
+    .menu-links i { width:20px; text-align:center; }
+    .menu-bottom { margin-top:auto; }
+    .help-card { margin:16px 0; padding:14px; border-radius:12px; background:rgba(255,255,255,.07); font-size:12px; line-height:1.7; }
+    .logout-btn { width:100%; padding:13px; border:0; border-radius:11px; background:rgba(214,69,69,.18); color:#ffaaaa; font-weight:800; cursor:pointer; }
+
+    /* ===== 8. BOTTOM NAV ===== */
+    .bottom-nav { position:fixed; z-index:900; bottom:0; left:0; right:0; max-width:430px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); padding:8px 6px calc(8px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--border); }
+    .bottom-nav a, .bottom-nav button { display:flex; flex-direction:column; align-items:center; gap:4px; border:0; background:none; color:#7b8797; text-decoration:none; font-size:11px; font-weight:700; cursor:pointer; }
+    .bottom-nav i { font-size:17px; }
+    .bottom-nav .active { color:#a47b25; }
+
+    /* ===== 9. PROFILE ===== */
+    .alert { padding:12px; margin-bottom:12px; border-radius:11px; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .alert ul { padding-left:20px; }
+    .alert-success { background:#e8f8f1; color:#16835d; }
+    .alert-error { background:#fff0ef; color:#bd3d3d; }
+    .profile-card { text-align:center; margin-bottom:12px; padding:22px 14px; }
+    .large-avatar { width:96px; height:96px; margin:0 auto 12px; display:grid; place-items:center; overflow:hidden; border-radius:24px; background:linear-gradient(135deg,#fff5dc,#e6c46e); font-size:34px; font-weight:900; }
+    .large-avatar img, .avatar img { width:100%; height:100%; object-fit:cover; }
+    .avatar { overflow:hidden; }
+    .active-badge { display:inline-block; margin-top:10px; padding:6px 12px; border-radius:20px; background:#eaf8ef; color:var(--green); font-size:11px; font-weight:800; }
+    .account-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--border); }
+    .row-icon { flex-shrink:0; width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:#f1f5f9; }
+    .row-info { min-width:0; overflow-wrap:anywhere; }
+    .row-info h4 { color:var(--muted); font-size:11px; }
+    .row-info p { margin-top:3px; font-size:14px; font-weight:700; }
+    .account-note { margin-top:12px; padding:12px; border-radius:10px; background:#fff8e8; color:#77694a; font-size:12px; line-height:1.7; }
+    .password-field { margin-bottom:12px; }
+    .password-field label { display:block; margin-bottom:6px; color:var(--muted); font-size:11px; font-weight:800; }
+    .password-input { position:relative; }
+    .password-input input { width:100%; padding:13px 48px 13px 12px; border:1px solid var(--border); border-radius:10px; background:#f8f9fb; color:var(--navy); font-size:16px; }
+    .password-input input:focus { outline:2px solid var(--gold); background:#fff; }
+    .toggle-password { position:absolute; top:0; bottom:0; right:0; width:46px; border:0; background:none; color:var(--muted); cursor:pointer; }
+    .field-error { display:block; margin-top:5px; color:#d64545; font-size:12px; }
+    .save-password { width:100%; padding:14px; border:0; border-radius:10px; background:var(--gold); color:var(--navy); font-size:13px; font-weight:900; cursor:pointer; }
+
+    /* ===== 10. SIZE: parehas sa Transactions page ===== */
+    body { background:var(--bg); }
+    .phone { max-width:none; box-shadow:none; }
+    .app-header, .main { width:100%; max-width:650px; margin:0 auto; }
+    .app-header { padding:13px 15px 10px; }
+    .main { padding:5px 15px 100px; }
+    .brand-logo, .avatar, .icon-button { width:35px; height:35px; }
+    .brand-name { font-size:16px; }
+    .date-label, .welcome p, .section-heading p, .panel-heading p, .account-tag, .info-label, .info-description, .account-note, .footer, .alert, .notice,
+    .row-info h4, .active-badge, .password-field label, .field-error, .save-password, .view-debts, .payment, .payment strong, .empty-state, .bottom-nav a, .bottom-nav button { font-size:14px; }
+    .welcome { position:relative; overflow:hidden; padding:20px 17px; border-radius:17px; box-shadow:0 12px 28px rgba(23,41,67,.15); }
+    .welcome::before { content:""; position:absolute; width:190px; height:190px; border-radius:50%; background:rgba(213,170,72,.12); right:-65px; top:-95px; }
+    .welcome > * { position:relative; }
+    .welcome-tag { display:inline-block; padding:7px 11px; border:1px solid rgba(213,170,72,.3); border-radius:30px; background:rgba(213,170,72,.17); font-size:14px; letter-spacing:1px; margin-bottom:14px; }
+    .welcome h1 { font-size:21px; line-height:1.35; }
+    .welcome p { line-height:1.8; }
+    .info-value { font-size:15px; }
+    .sidebar { right:0; }
+    .bottom-nav { max-width:none; }
+    @media (min-width:769px) {
+        .app-header, .main { max-width:1000px; }
+        .app-header { padding:22px 30px 15px; }
+        .main { padding:10px 30px 60px; }
+        .welcome { padding:30px 28px; }
+        .welcome h1 { font-size:30px; }
+        .bottom-nav { display:none; }
+    }
+</style>
 </head>
-
 <body>
 
 @php
-    /*
-    |--------------------------------------------------------------------------
-    | Debtor Information
-    |--------------------------------------------------------------------------
-    */
-
+    // Debtor information
     $debtorName = $debtor->full_name ?? session('debtor_name', 'Customer');
     $debtorContact = $debtor->contact_number ?? session('debtor_contact', 'Not provided');
-    $debtorId = $debtor->id ?? session('debtor_id', 'N/A');
-
     $profilePicture = $debtor->profile_picture ?? null;
-    $nationalIdImage = $debtor->national_id_image ?? null;
-    $nationalIdNumber = $debtor->national_id_number ?? null;
-
     $email = $debtor->email ?? null;
     $address = $debtor->address ?? null;
-
     $initial = strtoupper(substr(trim($debtorName), 0, 1));
-
-    $createdAt = !empty($debtor->created_at)
-        ? \Carbon\Carbon::parse($debtor->created_at)
-        : null;
+    $createdAt = !empty($debtor->created_at) ? \Carbon\Carbon::parse($debtor->created_at) : null;
 @endphp
 
-<!-- MENU OVERLAY -->
-<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="phone">
+    <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-<!-- SLIDE OUT MENU -->
-@include('partials.sidebar')
+@php
+    $links = [
+        ['debtor.dashboard', 'fa-house', 'Dashboard'],
+        ['debtor.debts', 'fa-wallet', 'My Debts'],
+        ['debtor.transactions', 'fa-receipt', 'Transactions'],
+        ['debtor.payment-history', 'fa-clock-rotate-left', 'Payment History'],
+        ['debtor.notifications', 'fa-bell', 'Notifications'],
+        ['debtor.profile', 'fa-user', 'My Profile'],
+    ];
+@endphp
 
-<!-- APP HEADER -->
-<header class="app-header">
+<aside class="sidebar" id="sidebar" aria-label="Debtor menu">
 
-    <div class="brand">
-        <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
-        <div class="brand-name">Track<span>&</span>Tally</div>
-    </div>
-
-    <div class="header-actions">
-
-        <div class="avatar">
-            @if($profilePicture)
-                <img src="{{ asset('storage/' . $profilePicture) }}" alt="Profile Picture">
-            @else
-                <i class="fa-solid fa-user"></i>
-            @endif
+    <div class="sidebar-top">
+        <div class="brand">
+            <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
+            <div class="brand-name">Track<span>&</span>Tally</div>
         </div>
 
-        <button class="icon-button" type="button" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
-            <i class="fa-solid fa-bars"></i>
+        <button class="close-menu" type="button" onclick="closeMenu()" aria-label="Close menu">
+            <i class="fa-solid fa-xmark"></i>
         </button>
-
-    </div>
-</header>
-
-<!-- MAIN CONTENT -->
-<main class="main">
-
-    <div class="date-label">
-        <i class="fa-regular fa-calendar"></i>
-        {{ now()->format('l, F d, Y') }}
     </div>
 
-    <!-- WELCOME -->
-    <section class="welcome">
+    <div class="menu-label">DEBTOR MENU</div>
 
-        <div class="welcome-content">
+    <nav class="menu-links">
+        @foreach($links as [$name, $icon, $label])
+            <a href="{{ route($name) }}" @class(['active' => request()->routeIs($name)])>
+                <i class="fa-solid {{ $icon }}"></i>
+                <span>{{ $label }}</span>
+            </a>
+        @endforeach
+    </nav>
 
-            <div class="welcome-tag">
-                <i class="fa-solid fa-user"></i>
-                MY ACCOUNT PROFILE
-            </div>
-
-            <h1>
-                Hello,<br>
-                <span>{{ $debtorName }}!</span>
-            </h1>
-
-            <p>
-                View your registered personal information and
-                identification details. You can only change your password.
-            </p>
-
+    <div class="menu-bottom">
+        <div class="help-card">
+            <i class="fa-solid fa-circle-question"></i>
+            <h4>Need help?</h4>
+            <p>Contact your store owner about your account or payments.</p>
         </div>
 
-    </section>
-
-    <!-- ALERT MESSAGES -->
-    @if(session('success'))
-        <div class="alert alert-success">
-            <i class="fa-solid fa-circle-check"></i>
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-error">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-error">
-            <strong>
-                <i class="fa-solid fa-circle-exclamation"></i>
-                Please check the following:
-            </strong>
-
-            <ul style="padding-left:20px;margin-top:7px;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <!-- PROFILE SUMMARY -->
-    <div class="section-heading">
-        <div>
-            <h2>Profile Information</h2>
-            <p>Your registered debtor account details.</p>
-        </div>
-
-        <div class="account-tag">
-            <i class="fa-solid fa-shield-halved"></i>
-            READ ONLY
-        </div>
-    </div>
-
-    <section class="profile-card">
-
-        <div class="large-avatar">
-            @if($profilePicture)
-                <img src="{{ asset('storage/' . $profilePicture) }}" alt="Profile Picture">
-            @else
-                {{ $initial }}
-            @endif
-        </div>
-
-        <h2>{{ $debtorName }}</h2>
-
-        <p>Debtor Account</p>
-
-        <div class="active-badge">
-            <i class="fa-solid fa-circle-check"></i>
-            ACTIVE ACCOUNT
-        </div>
-
-    </section>
-
-    <!-- PERSONAL INFORMATION -->
-    <section class="panel">
-
-        <div class="panel-heading">
-
-            <div>
-                <h3>Personal Information</h3>
-                <p>Your registered information. These details cannot be edited here.</p>
-            </div>
-
-            <span class="readonly-tag">
-                <i class="fa-solid fa-lock"></i>
-                READ ONLY
-            </span>
-
-        </div>
-
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-user"></i>
-            </div>
-
-            <div class="row-info">
-                <h4>Full Name</h4>
-                <p>Registered debtor name</p>
-            </div>
-
-            <div class="row-value">
-                {{ $debtorName }}
-            </div>
-        </div>
-
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-phone"></i>
-            </div>
-
-            <div class="row-info">
-                <h4>Contact Number</h4>
-                <p>Registered phone number</p>
-            </div>
-
-            <div class="row-value">
-                {{ $debtorContact ?: 'Not provided' }}
-            </div>
-        </div>
-
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-envelope"></i>
-            </div>
-
-            <div class="row-info">
-                <h4>Email Address</h4>
-                <p>Registered email</p>
-            </div>
-
-            <div class="row-value">
-                {{ $email ?: 'Not provided' }}
-            </div>
-        </div>
-
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-location-dot"></i>
-            </div>
-
-            <div class="row-info">
-                <h4>Address</h4>
-                <p>Registered home address</p>
-            </div>
-
-            <div class="row-value">
-                {{ $address ?: 'Not provided' }}
-            </div>
-        </div>
-
-
-
-
-
-
-        </div>
-
-        <div class="account-row">
-            <div class="row-icon">
-                <i class="fa-solid fa-calendar"></i>
-            </div>
-
-            <div class="row-info">
-                <h4>Registration Date</h4>
-                <p>Date your account was created</p>
-            </div>
-
-            <div class="row-value">
-                {{ $createdAt ? $createdAt->format('M d, Y') : 'Not available' }}
-            </div>
-        </div>
-
-        <div class="account-note">
-            <i class="fa-solid fa-lock"></i>
-            Your personal information is read-only. Contact your store owner if you need to correct your registered information.
-        </div>
-
-    </section>
-
-
-    <!-- CHANGE PASSWORD -->
-    <section class="panel">
-
-        <div class="panel-heading">
-
-            <div>
-                <h3>Change Password</h3>
-                <p>Only your account password can be changed here.</p>
-            </div>
-
-            <i class="fa-solid fa-key"></i>
-
-        </div>
-
-        <form
-            action="{{ route('debtor.profile.password') }}"
-            method="POST"
-            class="password-fields"
-        >
+        <form action="{{ route('debtor.logout') }}" method="POST" class="logout-form">
             @csrf
-            @method('PUT')
-
-            <!-- CURRENT PASSWORD -->
-            <div class="password-field">
-
-                <label for="current_password">CURRENT PASSWORD</label>
-
-                <div class="password-input">
-                    <input
-                        type="password"
-                        name="current_password"
-                        id="current_password"
-                        placeholder="Enter current password"
-                        required
-                        autocomplete="current-password"
-                    >
-
-                    <button
-                        type="button"
-                        class="toggle-password"
-                        data-target="current_password"
-                        aria-label="Show current password"
-                        aria-pressed="false"
-                    >
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
-                </div>
-
-                @error('current_password')
-                    <span class="field-error">{{ $message }}</span>
-                @enderror
-
-            </div>
-
-            <!-- NEW PASSWORD -->
-            <div class="password-field">
-
-                <label for="password">NEW PASSWORD</label>
-
-                <div class="password-input">
-                    <input
-                        type="password"
-                        name="password"
-                        id="password"
-                        placeholder="Enter new password"
-                        required
-                        autocomplete="new-password"
-                    >
-
-                    <button
-                        type="button"
-                        class="toggle-password"
-                        data-target="password"
-                        aria-label="Show new password"
-                        aria-pressed="false"
-                    >
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
-                </div>
-
-                @error('password')
-                    <span class="field-error">{{ $message }}</span>
-                @enderror
-
-            </div>
-
-            <!-- CONFIRM PASSWORD -->
-            <div class="password-field">
-
-                <label for="password_confirmation">CONFIRM NEW PASSWORD</label>
-
-                <div class="password-input">
-                    <input
-                        type="password"
-                        name="password_confirmation"
-                        id="password_confirmation"
-                        placeholder="Confirm new password"
-                        required
-                        autocomplete="new-password"
-                    >
-
-                    <button
-                        type="button"
-                        class="toggle-password"
-                        data-target="password_confirmation"
-                        aria-label="Show confirm password"
-                        aria-pressed="false"
-                    >
-                        <i class="fa-solid fa-eye"></i>
-                    </button>
-                </div>
-
-            </div>
-
-            <button type="submit" class="save-password">
-                <i class="fa-solid fa-lock"></i>
-                &nbsp; UPDATE PASSWORD
+            <button type="submit" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Log Out
             </button>
-
         </form>
+    </div>
 
-        <div class="account-note">
-            <i class="fa-solid fa-circle-info"></i>
-            Enter your current password before setting a new one. Keep your password private.
+</aside>
+
+    <header class="app-header">
+        <div class="brand">
+            <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo" class="brand-logo">
+            <div class="brand-name">Track<span>&</span>Tally</div>
+        </div>
+        <div class="header-actions">
+            <div class="avatar">
+                @if($profilePicture)
+                    <img src="{{ asset('storage/' . $profilePicture) }}" alt="Profile Picture">
+                @else
+                    <i class="fa-solid fa-user"></i>
+                @endif
+            </div>
+            <button class="icon-button" type="button" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="date-label">
+            <i class="fa-regular fa-calendar"></i>
+            {{ now()->format('l, F d, Y') }}
         </div>
 
-    </section>
+        <section class="welcome">
+            <div>
+                <div class="welcome-tag">MY ACCOUNT PROFILE</div>
+                <h1>Hello,<br><span>{{ $debtorName }}!</span></h1>
+                <p>View your registered information. You can only change your password.</p>
+            </div>
+        </section>
 
-    <!-- FOOTER -->
-    <footer class="footer">
-        © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.
-        <br>
-        Debtor Portal
-        <i class="fa-solid fa-shield-halved" style="color:#d5aa48;"></i>
-    </footer>
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
 
-</main>
+        @if(session('error'))
+            <div class="alert alert-error">{{ session('error') }}</div>
+        @endif
 
-<!-- MOBILE BOTTOM NAVIGATION -->
-<nav class="bottom-nav">
+        @if($errors->any())
+            <div class="alert alert-error">
+                <strong>Please check the following:</strong>
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <a href="{{ route('debtor.dashboard') }}">
-        <i class="fa-solid fa-house"></i>
-        <span>Home</span>
-    </a>
+        <section class="panel profile-card">
+            <div class="large-avatar">
+                @if($profilePicture)
+                    <img src="{{ asset('storage/' . $profilePicture) }}" alt="Profile Picture">
+                @else
+                    {{ $initial }}
+                @endif
+            </div>
+            <h2>{{ $debtorName }}</h2>
+            <div class="active-badge">ACTIVE ACCOUNT</div>
+        </section>
 
-    <a href="{{ route('debtor.debts') }}">
-        <i class="fa-solid fa-wallet"></i>
-        <span>Debts</span>
-    </a>
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Personal Information</h3>
+                    <p>These details cannot be edited here.</p>
+                </div>
+                <span class="account-tag"><i class="fa-solid fa-lock"></i> READ ONLY</span>
+            </div>
 
-    <a href="{{ route('debtor.transactions') }}">
-        <i class="fa-solid fa-receipt"></i>
-        <span>Transactions</span>
-    </a>
+            <div class="account-row">
+                <div class="row-icon"><i class="fa-solid fa-user"></i></div>
+                <div class="row-info">
+                    <h4>Full Name</h4>
+                    <p>{{ $debtorName }}</p>
+                </div>
+            </div>
+            <div class="account-row">
+                <div class="row-icon"><i class="fa-solid fa-phone"></i></div>
+                <div class="row-info">
+                    <h4>Contact Number</h4>
+                    <p>{{ $debtorContact ?: 'Not provided' }}</p>
+                </div>
+            </div>
+            <div class="account-row">
+                <div class="row-icon"><i class="fa-solid fa-envelope"></i></div>
+                <div class="row-info">
+                    <h4>Email Address</h4>
+                    <p>{{ $email ?: 'Not provided' }}</p>
+                </div>
+            </div>
+            <div class="account-row">
+                <div class="row-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div class="row-info">
+                    <h4>Address</h4>
+                    <p>{{ $address ?: 'Not provided' }}</p>
+                </div>
+            </div>
+            <div class="account-row">
+                <div class="row-icon"><i class="fa-solid fa-calendar"></i></div>
+                <div class="row-info">
+                    <h4>Registration Date</h4>
+                    <p>{{ $createdAt ? $createdAt->format('M d, Y') : 'Not available' }}</p>
+                </div>
+            </div>
 
-    <button type="button" onclick="toggleMenu()" aria-label="Open more menu">
-        <i class="fa-solid fa-bars"></i>
-        <span>More</span>
-    </button>
+            <div class="account-note">Contact your store owner if you need to correct your information.</div>
+        </section>
 
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Change Password</h3>
+                    <p>Only your account password can be changed here.</p>
+                </div>
+                <i class="fa-solid fa-key"></i>
+            </div>
+
+            <form action="{{ route('debtor.profile.password') }}" method="POST">
+                @csrf
+                @method('PUT')
+
+                <div class="password-field">
+                    <label for="current_password">CURRENT PASSWORD</label>
+                    <div class="password-input">
+                        <input type="password" name="current_password" id="current_password" placeholder="Enter current password" required autocomplete="current-password">
+                        <button type="button" class="toggle-password" data-target="current_password" aria-label="Show password" aria-pressed="false">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    @error('current_password') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="password-field">
+                    <label for="password">NEW PASSWORD</label>
+                    <div class="password-input">
+                        <input type="password" name="password" id="password" placeholder="Enter new password" required autocomplete="new-password">
+                        <button type="button" class="toggle-password" data-target="password" aria-label="Show password" aria-pressed="false">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    @error('password') <span class="field-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="password-field">
+                    <label for="password_confirmation">CONFIRM NEW PASSWORD</label>
+                    <div class="password-input">
+                        <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Confirm new password" required autocomplete="new-password">
+                        <button type="button" class="toggle-password" data-target="password_confirmation" aria-label="Show password" aria-pressed="false">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="save-password">
+                    <i class="fa-solid fa-lock"></i> UPDATE PASSWORD
+                </button>
+            </form>
+
+            <div class="account-note">Enter your current password first. Keep your password private.</div>
+        </section>
+
+        <footer class="footer">
+            © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.<br>Debtor Portal
+        </footer>
+    </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Mobile navigation">
+    <a href="{{ route('debtor.dashboard') }}"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="{{ route('debtor.debts') }}"><i class="fa-solid fa-wallet"></i><span>Debts</span></a>
+    <a href="{{ route('debtor.transactions') }}"><i class="fa-solid fa-receipt"></i><span>Transactions</span></a>
+    <button type="button" class="active" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i><span>More</span></button>
 </nav>
 
-<!-- JAVASCRIPT -->
 <script>
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('overlay');
-    const menuButtons = document.querySelectorAll(
-        '.icon-button, .bottom-nav button'
-    );
 
-    function toggleMenu() {
-        const isOpen = !sidebar.classList.contains('show');
-
+    function setMenu(isOpen) {
         sidebar.classList.toggle('show', isOpen);
         overlay.classList.toggle('show', isOpen);
         document.body.classList.toggle('menu-open', isOpen);
-
-        menuButtons.forEach(function(button) {
-            button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
+        document.querySelector('.icon-button').setAttribute('aria-expanded', isOpen);
     }
 
-    function closeMenu() {
-        sidebar.classList.remove('show');
-        overlay.classList.remove('show');
-        document.body.classList.remove('menu-open');
+    function toggleMenu() { setMenu(!sidebar.classList.contains('show')); }
+    function closeMenu() { setMenu(false); }
 
-        menuButtons.forEach(function(button) {
-            button.setAttribute('aria-expanded', 'false');
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeMenu();
+    });
+
+    // Show / hide password
+    document.querySelectorAll('.toggle-password').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(this.dataset.target);
+            const show = input.type === 'password';
+
+            input.type = show ? 'text' : 'password';
+            this.querySelector('i').className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            this.setAttribute('aria-pressed', show);
         });
-    }
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            closeMenu();
-        }
     });
-
-    // SHOW / HIDE PASSWORD
-    document.querySelectorAll('.toggle-password').forEach(function(button) {
-
-        button.addEventListener('click', function() {
-
-            const target = document.getElementById(this.dataset.target);
-            const icon = this.querySelector('i');
-
-            if (!target || !icon) {
-                return;
-            }
-
-            const isPassword = target.type === 'password';
-
-            target.type = isPassword ? 'text' : 'password';
-
-            icon.classList.toggle('fa-eye', !isPassword);
-            icon.classList.toggle('fa-eye-slash', isPassword);
-
-            this.setAttribute(
-                'aria-label',
-                isPassword ? 'Hide password' : 'Show password'
-            );
-
-            this.setAttribute(
-                'aria-pressed',
-                isPassword ? 'true' : 'false'
-            );
-
-        });
-
-    });
-</script>
-
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-window.addEventListener('load', () => {
-    const all = [...document.querySelectorAll('body *')];
-    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    if (side) side.style.setProperty('display', 'none', 'important');
-    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
-    all.forEach(e => {
-        const s = getComputedStyle(e);
-        ['margin-left', 'padding-left'].forEach(p => {
-            const v = parseFloat(s.getPropertyValue(p));
-            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
-        });
-        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
-    });
-});
-</script>
-@endif
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-/* center-page */
-window.addEventListener('load', () => {
-    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    let main = null;
-    while (node && node !== document.body && !main) {
-        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
-        node = node.parentElement;
-    }
-    if (!main) return;
-    const set = (p, v) => main.style.setProperty(p, v, 'important');
-    set('box-sizing', 'border-box');
-    set('width', '100%');
-    set('max-width', '1300px');
-    set('margin', '0 auto');
-    set('padding-left', '32px');
-    set('padding-right', '32px');
-});
-</script>
-@endif
-
-<style>
-/* readable-text */
-@media screen and (max-width:1024px){
-    img{max-width:100%}
-    input,select,textarea,button{font-size:16px!important;min-height:44px}
-    table{display:block;max-width:100%;overflow-x:auto}
-    th,td{white-space:nowrap}
-}
-</style>
-<script>
-window.addEventListener('load', () => {
-    const grow = () => document.querySelectorAll('body *').forEach(e => {
-        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
-        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
-    });
-    grow();
-    setTimeout(grow, 800);
-});
 </script>
 </body>
 </html>
