@@ -9,9 +9,49 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
-
 class DebtorsController extends Controller
 {
+    // ==========================================
+    // PASSWORD DUPLICATE HELPERS
+    // ==========================================
+    private function passwordFingerprint(string $password): string
+    {
+        return hash_hmac('sha256', $password, config('app.key'));
+    }
+
+    private function passwordAlreadyUsed($userId, string $password, $exceptId = null): bool
+    {
+        $query = DB::table('debtors')
+            ->where('user_id', $userId)
+            ->whereNull('deleted_at')
+            ->whereNotNull('password')
+            ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId));
+
+        // Fast check for passwords saved with a fingerprint.
+        if (Schema::hasColumn('debtors', 'password_fingerprint')) {
+            $fingerprint = $this->passwordFingerprint($password);
+
+            if ((clone $query)->where('password_fingerprint', $fingerprint)->exists()) {
+                return true;
+            }
+
+            // Older debtors (no fingerprint yet) are checked against their hash.
+            $query->whereNull('password_fingerprint');
+        }
+
+        foreach ($query->select('password')->get() as $row) {
+            try {
+                if ($row->password && Hash::check($password, $row->password)) {
+                    return true;
+                }
+            } catch (\Throwable $e) {
+                // Skip rows whose password is not a valid hash.
+            }
+        }
+
+        return false;
+    }
+
     // ==========================================
     // DISPLAY DEBTORS
     // ==========================================
@@ -126,6 +166,7 @@ class DebtorsController extends Controller
                 'max:255',
             ],
 
+            // Same contact number is allowed for different debtors.
             'contact_number' => [
                 'nullable',
                 'string',
@@ -156,13 +197,18 @@ class DebtorsController extends Controller
                 'min:0',
             ],
 
-            // Optional password. Needs password_confirmation in the form.
+            // Optional password. Must be different from other debtors' passwords.
             'password' => [
                 'nullable',
                 'string',
                 'min:6',
                 'max:100',
                 'confirmed',
+                function ($attribute, $value, $fail) use ($userId) {
+                    if ($value && $this->passwordAlreadyUsed($userId, $value)) {
+                        $fail('This password is already used by another customer. Please use a different password.');
+                    }
+                },
             ],
 
             'profile_photo' => [
@@ -303,6 +349,12 @@ class DebtorsController extends Controller
             ) {
                 // Never store plain text passwords.
                 $debtorData['password'] = Hash::make($validated['password']);
+
+                // Fingerprint used only to detect duplicate passwords.
+                if (Schema::hasColumn('debtors', 'password_fingerprint')) {
+                    $debtorData['password_fingerprint'] =
+                        $this->passwordFingerprint($validated['password']);
+                }
             }
 
             if (Schema::hasColumn('debtors', 'updated_at')) {
@@ -388,7 +440,6 @@ class DebtorsController extends Controller
         return view('debtors.edit', compact('debtor'));
     }
 
-
     // ==========================================
     // UPDATE EXISTING DEBTOR
     // ==========================================
@@ -425,7 +476,19 @@ class DebtorsController extends Controller
             'credit_limit' => 'nullable|numeric|min:0',
 
             // Leave empty to keep the current password.
-            'password' => 'nullable|string|min:6|max:100|confirmed',
+            // A new password must differ from other debtors' passwords.
+            'password' => [
+                'nullable',
+                'string',
+                'min:6',
+                'max:100',
+                'confirmed',
+                function ($attribute, $value, $fail) use ($userId, $id) {
+                    if ($value && $this->passwordAlreadyUsed($userId, $value, $id)) {
+                        $fail('This password is already used by another customer. Please use a different password.');
+                    }
+                },
+            ],
 
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'id_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
@@ -564,6 +627,11 @@ class DebtorsController extends Controller
                 !empty($validated['password'])
             ) {
                 $updateData['password'] = Hash::make($validated['password']);
+
+                if (Schema::hasColumn('debtors', 'password_fingerprint')) {
+                    $updateData['password_fingerprint'] =
+                        $this->passwordFingerprint($validated['password']);
+                }
             }
 
             if (Schema::hasColumn('debtors', 'profile_photo_uri')) {

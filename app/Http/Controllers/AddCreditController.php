@@ -22,9 +22,6 @@ class AddCreditController extends Controller
             && Schema::hasColumn($table, $column);
     }
 
-    /**
-     * Add only columns that exist in the actual database.
-     */
     private function existingColumns(string $table, array $data): array
     {
         if (!Schema::hasTable($table)) {
@@ -144,125 +141,190 @@ class AddCreditController extends Controller
                 ->with('error', 'Debtor not found.');
         }
 
+        /*
+         * VALIDATE FORM INPUT
+         */
         $validated = $request->validate([
-            'amount' => ['nullable', 'numeric', 'min:0.01'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'items' => ['nullable', 'array'],
-            'items.*.product_id' => ['required', 'integer'],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.sale_mode' => ['nullable', 'in:package,item'],
+            'transaction_type' => [
+                'nullable',
+                'in:credit_purchase,cash_loan',
+            ],
+            'amount' => [
+                'nullable',
+                'numeric',
+                'min:0.01',
+            ],
+            'description' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
+            'items' => [
+                'nullable',
+                'array',
+            ],
+            'items.*.product_id' => [
+                'required',
+                'integer',
+            ],
+            'items.*.quantity' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'items.*.sale_mode' => [
+                'nullable',
+                'in:package,item',
+            ],
         ]);
 
         $items = $validated['items'] ?? [];
+        $amount = (float) ($validated['amount'] ?? 0);
         $description = trim($validated['description'] ?? '');
 
-        if (count($items) === 0 && empty($validated['amount'])) {
+        /*
+         * DETERMINE TRANSACTION TYPE
+         *
+         * This also supports older forms that do not yet
+         * submit transaction_type.
+         */
+        $transactionType = $validated['transaction_type']
+            ?? (count($items) > 0 ? 'credit_purchase' : 'cash_loan');
+
+        /*
+         * VALIDATE CREDIT PURCHASE
+         */
+        if ($transactionType === 'credit_purchase' && count($items) === 0) {
             throw ValidationException::withMessages([
-                'amount' => 'Select products or enter an amount greater than zero.',
+                'items' => 'Please select at least one product for a Credit Purchase.',
             ]);
+        }
+
+        /*
+         * VALIDATE CASH LOAN
+         */
+        if ($transactionType === 'cash_loan') {
+            if ($amount <= 0) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Please enter a Cash Loan amount greater than zero.',
+                ]);
+            }
+
+            if (count($items) > 0) {
+                throw ValidationException::withMessages([
+                    'items' => 'Products are not required for a Cash Loan.',
+                ]);
+            }
         }
 
         try {
             DB::transaction(function () use (
                 $items,
-                $validated,
+                $amount,
                 $description,
                 $debtor,
                 $userId,
-                $debtorRecord
+                $debtorRecord,
+                $transactionType
             ) {
                 $currentBalance = $this->getBalance($debtor, $userId);
+
                 $creditLimit = (float) ($debtorRecord->credit_limit ?? 0);
 
                 $saleItems = [];
                 $totalAmount = 0;
+                $saleId = null;
 
                 /*
-                 * PROCESS SELECTED PRODUCTS
+                 * CREDIT PURCHASE:
+                 * PROCESS PRODUCTS AND DEDUCT STOCK
                  */
-                foreach ($items as $cartItem) {
-                    $productQuery = DB::table('products')
-                        ->where('id', $cartItem['product_id'])
-                        ->where('user_id', $userId);
+                if ($transactionType === 'credit_purchase') {
+                    foreach ($items as $cartItem) {
+                        $product = DB::table('products')
+                            ->where('id', $cartItem['product_id'])
+                            ->where('user_id', $userId)
+                            ->lockForUpdate()
+                            ->first();
 
-                    $product = $productQuery->lockForUpdate()->first();
+                        if (!$product) {
+                            throw ValidationException::withMessages([
+                                'items' => 'One of the selected products could not be found.',
+                            ]);
+                        }
 
-                    if (!$product) {
-                        throw ValidationException::withMessages([
-                            'items' => 'One of the selected products could not be found.',
-                        ]);
-                    }
+                        if (!$this->hasColumn('products', 'stock_quantity')) {
+                            throw new \RuntimeException(
+                                'The products table is missing the stock_quantity column.'
+                            );
+                        }
 
-                    if (!$this->hasColumn('products', 'stock_quantity')) {
-                        throw new \RuntimeException(
-                            'The products table is missing the stock_quantity column.'
+                        $quantity = (int) $cartItem['quantity'];
+                        $saleMode = $cartItem['sale_mode'] ?? 'package';
+
+                        $measurementValue = (int) (
+                            $product->measurement_value ?? 1
                         );
+
+                        $canSellByItem =
+                            (float) ($product->item_price ?? 0) > 0
+                            && $measurementValue > 0;
+
+                        if ($saleMode === 'item' && !$canSellByItem) {
+                            throw ValidationException::withMessages([
+                                'items' => ($product->name ?? 'Product')
+                                    . ' cannot be sold as a single item.',
+                            ]);
+                        }
+
+                        $unitPrice = $saleMode === 'item'
+                            ? (float) $product->item_price
+                            : (float) ($product->unit_price ?? 0);
+
+                        if ($unitPrice <= 0) {
+                            throw ValidationException::withMessages([
+                                'items' => ($product->name ?? 'Product')
+                                    . ' has an invalid selling price.',
+                            ]);
+                        }
+
+                        $stockPerSale = $saleMode === 'item'
+                            ? 1
+                            : max(1, $measurementValue);
+
+                        $stockToDeduct = $quantity * $stockPerSale;
+
+                        if ((float) $product->stock_quantity < $stockToDeduct) {
+                            throw ValidationException::withMessages([
+                                'items' => ($product->name ?? 'Product')
+                                    . ' does not have enough stock.',
+                            ]);
+                        }
+
+                        $lineTotal = $quantity * $unitPrice;
+
+                        $totalAmount += $lineTotal;
+
+                        $saleItems[] = [
+                            'product' => $product,
+                            'quantity' => $quantity,
+                            'unit_price' => $unitPrice,
+                        ];
+
+                        DB::table('products')
+                            ->where('id', $product->id)
+                            ->where('user_id', $userId)
+                            ->decrement('stock_quantity', $stockToDeduct);
                     }
-
-                    $quantity = (int) $cartItem['quantity'];
-                    $saleMode = $cartItem['sale_mode'] ?? 'package';
-
-                    $measurementValue = (int) ($product->measurement_value ?? 1);
-
-                    $canSellByItem =
-                        (float) ($product->item_price ?? 0) > 0
-                        && $measurementValue > 0;
-
-                    if ($saleMode === 'item' && !$canSellByItem) {
-                        throw ValidationException::withMessages([
-                            'items' => ($product->name ?? 'Product')
-                                . ' cannot be sold as a single item.',
-                        ]);
-                    }
-
-                    $unitPrice = $saleMode === 'item'
-                        ? (float) $product->item_price
-                        : (float) ($product->unit_price ?? 0);
-
-                    if ($unitPrice <= 0) {
-                        throw ValidationException::withMessages([
-                            'items' => ($product->name ?? 'Product')
-                                . ' has an invalid selling price.',
-                        ]);
-                    }
-
-                    // One package consumes its measurement value in stock.
-                    $stockPerSale = $saleMode === 'item'
-                        ? 1
-                        : max(1, $measurementValue);
-
-                    $stockToDeduct = $quantity * $stockPerSale;
-
-                    if ((float) $product->stock_quantity < $stockToDeduct) {
-                        throw ValidationException::withMessages([
-                            'items' => ($product->name ?? 'Product')
-                                . ' does not have enough stock.',
-                        ]);
-                    }
-
-                    $lineTotal = $quantity * $unitPrice;
-                    $totalAmount += $lineTotal;
-
-                    $saleItems[] = [
-                        'product' => $product,
-                        'quantity' => $quantity,
-                        'unit_price' => $unitPrice,
-                    ];
-
-                    /*
-                     * DEDUCT STOCK
-                     */
-                    DB::table('products')
-                        ->where('id', $product->id)
-                        ->where('user_id', $userId)
-                        ->decrement('stock_quantity', $stockToDeduct);
                 }
 
                 /*
-                 * MANUAL CREDIT AMOUNT
+                 * CASH LOAN:
+                 * USE THE ENTERED AMOUNT.
+                 * NO PRODUCT AND NO STOCK DEDUCTION.
                  */
-                if (count($items) === 0) {
-                    $totalAmount = (float) $validated['amount'];
+                if ($transactionType === 'cash_loan') {
+                    $totalAmount = $amount;
                 }
 
                 if ($totalAmount <= 0) {
@@ -278,19 +340,23 @@ class AddCreditController extends Controller
                     $creditLimit > 0
                     && ($currentBalance + $totalAmount) > $creditLimit
                 ) {
-                    $remaining = max(0, $creditLimit - $currentBalance);
+                    $remaining = max(
+                        0,
+                        $creditLimit - $currentBalance
+                    );
 
                     throw ValidationException::withMessages([
                         'credit_limit' =>
-                            'This credit exceeds the debtor\'s limit. Remaining credit: ₱'
+                            'This transaction exceeds the debtor\'s credit limit. Remaining credit: ₱'
                             . number_format($remaining, 2),
                     ]);
                 }
 
                 /*
-                 * SAVE PRODUCT SALE
+                 * SAVE SALE AND SALE ITEMS
+                 * ONLY FOR CREDIT PURCHASE.
                  */
-                if (count($items) > 0) {
+                if ($transactionType === 'credit_purchase') {
                     $saleData = [
                         'user_id' => $userId,
                         'debtor_id' => $debtor,
@@ -301,11 +367,13 @@ class AddCreditController extends Controller
                         'updated_at' => now(),
                     ];
 
-                    $saleData = $this->existingColumns('sales', $saleData);
+                    $saleData = $this->existingColumns(
+                        'sales',
+                        $saleData
+                    );
 
                     foreach (
-                        ['user_id', 'debtor_id', 'total_amount']
-                        as $required
+                        ['user_id', 'debtor_id', 'total_amount'] as $required
                     ) {
                         if (!array_key_exists($required, $saleData)) {
                             throw new \RuntimeException(
@@ -316,9 +384,6 @@ class AddCreditController extends Controller
 
                     $saleId = DB::table('sales')->insertGetId($saleData);
 
-                    /*
-                     * SAVE SALE ITEMS
-                     */
                     foreach ($saleItems as $saleItem) {
                         $product = $saleItem['product'];
 
@@ -338,8 +403,7 @@ class AddCreditController extends Controller
                         );
 
                         foreach (
-                            ['sale_id', 'product_id', 'quantity']
-                            as $required
+                            ['sale_id', 'product_id', 'quantity'] as $required
                         ) {
                             if (!array_key_exists($required, $saleItemData)) {
                                 throw new \RuntimeException(
@@ -350,42 +414,41 @@ class AddCreditController extends Controller
 
                         DB::table('sale_items')->insert($saleItemData);
                     }
-
-                    /*
-                     * SAVE CREDIT TRANSACTION
-                     */
-                    $this->insertTransaction([
-                        'user_id' => $userId,
-                        'debtor_id' => $debtor,
-                        'type' => 'credit',
-                        'amount' => $totalAmount,
-                        'description' => $description !== ''
-                            ? $description
-                            : 'Credit sale #' . $saleId,
-                        'product_id' => null,
-                        'quantity' => null,
-                    ]);
-                } else {
-                    /*
-                     * SAVE MANUAL CREDIT TRANSACTION
-                     */
-                    $this->insertTransaction([
-                        'user_id' => $userId,
-                        'debtor_id' => $debtor,
-                        'type' => 'credit',
-                        'amount' => $totalAmount,
-                        'description' => $description !== ''
-                            ? $description
-                            : 'Manual credit entry',
-                        'product_id' => null,
-                        'quantity' => null,
-                    ]);
                 }
+
+                /*
+                 * SAVE CREDIT TRANSACTION
+                 *
+                 * Both Credit Purchase and Cash Loan use
+                 * type = credit, so both count toward the
+                 * debtor's outstanding balance.
+                 */
+                if ($transactionType === 'cash_loan') {
+                    $defaultDescription = 'Cash Loan';
+                } else {
+                    $defaultDescription = 'Credit Purchase #' . $saleId;
+                }
+
+                $this->insertTransaction([
+                    'user_id' => $userId,
+                    'debtor_id' => $debtor,
+                    'type' => 'credit',
+                    'amount' => $totalAmount,
+                    'description' => $description !== ''
+                        ? $description
+                        : $defaultDescription,
+                    'product_id' => null,
+                    'quantity' => null,
+                ]);
             });
+
+            $successMessage = $transactionType === 'cash_loan'
+                ? 'Cash Loan successfully added to the debtor account.'
+                : 'Credit Purchase successfully added.';
 
             return redirect()
                 ->route('debtors.show', $debtor)
-                ->with('success', 'Credit sale successfully added.');
+                ->with('success', $successMessage);
 
         } catch (ValidationException $e) {
             throw $e;
@@ -397,7 +460,8 @@ class AddCreditController extends Controller
                 ->withInput()
                 ->with(
                     'error',
-                    'Unable to save the credit sale. Error: ' . $e->getMessage()
+                    'Unable to save the credit transaction. Error: '
+                    . $e->getMessage()
                 );
         }
     }

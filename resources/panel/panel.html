@@ -1,0 +1,182 @@
+<style>
+  .tt-who { position:fixed; left:14px; bottom:14px; z-index:900; background:#1f3a5f; color:#fff;
+    border-left:4px solid #c9a227; border-radius:8px; padding:8px 14px; font-size:12.5px; pointer-events:none; }
+  body { transition:padding-right .25s ease; }
+  body.tt-open { padding-right:var(--tt-w) !important; }
+  :root { --tt-w:min(520px, 45vw); }
+  .tt-drawer { position:fixed; top:0; right:0; width:var(--tt-w); height:100%; z-index:1000;
+    display:flex; flex-direction:column; background:#fff; border-left:4px solid #c9a227;
+    transform:translateX(105%); visibility:hidden; transition:transform .25s ease, visibility .25s; }
+  .tt-open .tt-drawer { transform:none; visibility:visible; }
+  .tt-drawer header { display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; background:#1f3a5f; color:#fff; font-weight:700; }
+  .tt-drawer header button { background:#fff; color:#1f3a5f; border:0; border-radius:8px;
+    padding:8px 14px; font-weight:600; cursor:pointer; }
+  .tt-drawer iframe { flex:1; width:100%; border:0; }
+  @media (max-width:900px) { :root { --tt-w:100vw; } body.tt-open { padding-right:0 !important; overflow:hidden; } }
+  @media (prefers-reduced-motion:reduce) { body, .tt-drawer { transition:none; } }
+
+  .tt-limit { margin:20px 0; }
+  .tt-limit label { display:block; font-weight:600; color:#1f3a5f; margin-bottom:6px; }
+  .tt-limit div { display:flex; align-items:center; gap:10px; border:1px solid #d8d1bf;
+    border-radius:12px; padding:0 14px; background:#fff; }
+  .tt-limit input { flex:1; min-width:0; height:44px; border:0; background:transparent; color:#1f3a5f; font:inherit; }
+  .tt-limit small { display:block; margin-top:6px; color:#66738a; }
+
+  /* Inside the panel: form only, buttons stay at the bottom */
+  html.tt-framed body { padding:0 18px !important; margin:0 !important; background:#fff !important; min-width:0 !important; }
+  html.tt-framed .tt-hide { display:none !important; }
+  html.tt-framed .tt-wrap { display:block !important; margin:0 !important; padding:0 !important;
+    width:auto !important; max-width:none !important; min-width:0 !important; }
+  html.tt-framed .tt-actions { position:sticky; bottom:0; background:#fff; padding:12px 0; z-index:5; }
+  html.tt-framed .tt-who { display:none; }
+</style>
+
+<script>
+(function () {
+  var cfg = __CFG__;
+  var framed = window.name === 'tt-frame';
+  var path = location.pathname.replace(/\/+$/, '');
+  var isForm = /\/debtors\/(create|[^\/]+\/edit)$/.test(path);
+
+  if (!framed && /\/debtors\/create$/.test(path)) { location.replace(path.slice(0, -7) + '#add'); return; }
+  if (!framed && location.hash === '#add') {
+    history.replaceState(null, '', location.pathname);
+    setTimeout(function () {
+      document.querySelector('iframe[name="tt-frame"]').src = path + '/create';
+      document.body.classList.add('tt-open');
+    }, 0);
+  }
+
+  // Saved (redirected away from the form): refresh the main page
+  if (framed && !isForm) { window.parent.location.href = location.href; return; }
+
+  var named = document.querySelector('[name="full_name"], [data-photo]');
+  var form = named && named.closest('form');
+
+  if (form && isForm && !form.querySelector('[name="credit_limit"]')) {
+    var box = document.createElement('div');
+    box.className = 'tt-limit';
+    box.innerHTML = '<label for="credit_limit">Utang limit</label>' +
+      '<div><span>\u20B1</span><input id="credit_limit" name="credit_limit" type="number" min="0" step="0.01" placeholder="0.00"></div>' +
+      '<small>The most this customer may owe.</small>';
+    var anchor = form.querySelector('.tt-photos, .tt-actions');
+    if (anchor) { anchor.parentNode.insertBefore(box, anchor); } else { form.appendChild(box); }
+    if (cfg.limit !== null) { box.querySelector('input').defaultValue = cfg.limit; }
+  }
+
+  if (framed) {
+    if (!form) { return; }
+    document.documentElement.classList.add('tt-framed');
+    for (var el = form; el && el !== document.body; el = el.parentElement) {
+      Array.prototype.forEach.call(el.parentElement.children, function (s) {
+        if (s !== el && !/alert|error/i.test(s.getAttribute('class') || '')) { s.classList.add('tt-hide'); }
+      });
+      if (el !== form) { el.classList.add('tt-wrap'); }
+    }
+    form.addEventListener('click', function (e) {
+      var a = e.target.closest('.tt-actions a');
+      if (a) { e.preventDefault(); window.parent.postMessage('tt-close', location.origin); }
+    });
+    return;
+  }
+
+  var badge = document.createElement('div');
+  badge.className = 'tt-who';
+  badge.textContent = cfg.role + ': ' + cfg.name;
+  document.body.appendChild(badge);
+
+  var drawer = document.createElement('aside');
+  drawer.className = 'tt-drawer';
+  drawer.setAttribute('aria-label', 'Add debtor');
+  drawer.innerHTML = '<header><span>Add debtor</span><button type="button">Close</button></header>' +
+    '<iframe name="tt-frame" title="Add debtor form"></iframe>';
+  document.body.appendChild(drawer);
+  var frame = drawer.querySelector('iframe');
+
+  function close() { document.body.classList.remove('tt-open'); }
+
+  drawer.querySelector('button').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); } });
+  window.addEventListener('message', function (e) {
+    if (e.origin === location.origin && e.data === 'tt-close') { close(); }
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a || !/\/debtors\/create\/?$/.test(a.pathname) || e.ctrlKey || e.metaKey) { return; }
+    e.preventDefault();
+    frame.src = a.href;
+    document.body.classList.add('tt-open');
+  });
+})();
+</script>
+
+<!--tt-design-->
+<style>
+  .tt-form input:not([type=hidden]):not([type=file]), .tt-form textarea, .tt-form select {
+    width:100% !important; box-sizing:border-box; min-height:46px; padding:10px 14px !important;
+    border:2px solid #d8d1bf !important; border-radius:12px !important;
+    background:#fff !important; color:#1f3a5f !important; font:inherit; }
+  .tt-form textarea { min-height:90px; }
+  .tt-form input:focus, .tt-form textarea:focus {
+    outline:none; border-color:#c9a227 !important; box-shadow:0 0 0 4px rgba(201,162,39,.25); }
+  .tt-form label { font-weight:700; color:#1f3a5f; }
+
+  .tt-limit-card { margin:22px 0 !important; padding:18px; border-radius:16px; background:#1f3a5f; }
+  .tt-limit-card label, .tt-limit-card small, .tt-limit-card span { color:#fff !important; }
+  .tt-limit-card label { font-size:17px; }
+  .tt-limit-card > div:not(.tt-chips) { border:0 !important; background:transparent !important; padding:0 !important; }
+  .tt-limit-card input { border-color:#c9a227 !important; font-size:24px !important; font-weight:700; }
+  .tt-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .tt-chips button { flex:1; min-width:76px; height:40px; border:2px solid #c9a227; border-radius:10px;
+    background:transparent; color:#fff; font-weight:700; cursor:pointer; }
+  .tt-chips button[aria-pressed=true] { background:#c9a227; color:#1f3a5f; }
+
+  .tt-actions .tt-btn { height:48px !important; font-size:14.5px !important; }
+  .tt-actions .tt-btn--primary { background:#c9a227 !important; color:#14263f !important;
+    padding:0 28px !important; box-shadow:0 8px 18px rgba(201,162,39,.45) !important; }
+  .tt-actions .tt-btn--soft { border:2px solid #c9a227 !important; }
+  .tt-actions .tt-btn--ghost { border:2px solid #1f3a5f !important; }
+  .tt-actions .tt-btn:focus-visible, .tt-chips button:focus-visible { outline:3px solid #2f6fed; outline-offset:2px; }
+</style>
+<script>
+(function () {
+  var named = document.querySelector('[name="full_name"]');
+  var form = named && named.closest('form');
+  if (!form) { return; }
+  form.classList.add('tt-form');
+
+  var hints = { full_name:'Juan Dela Cruz', contact_number:'09XX XXX XXXX',
+    address:'Street, barangay, city', notes:'Optional notes about this customer' };
+  Object.keys(hints).forEach(function (n) {
+    var f = form.querySelector('[name="' + n + '"]');
+    if (f && !f.placeholder) { f.placeholder = hints[n]; }
+  });
+
+  var input = form.querySelector('[name="credit_limit"]');
+  if (!input) { return; }
+  var card = input.closest('.tt-limit') || input.parentElement;
+  card.classList.add('tt-limit-card');
+
+  var chips = document.createElement('div');
+  chips.className = 'tt-chips';
+  function mark() {
+    Array.prototype.forEach.call(chips.children, function (b) {
+      b.setAttribute('aria-pressed', input.value !== '' && Number(input.value) === Number(b.value));
+    });
+  }
+  [500, 1000, 2000, 5000].forEach(function (v) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.value = v;
+    b.textContent = '\u20B1' + v.toLocaleString();
+    b.addEventListener('click', function () { input.value = v; mark(); });
+    chips.appendChild(b);
+  });
+  card.appendChild(chips);
+  input.addEventListener('input', mark);
+  form.addEventListener('reset', function () { setTimeout(mark, 0); });
+  mark();
+})();
+</script>

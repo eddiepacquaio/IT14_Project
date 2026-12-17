@@ -1,0 +1,98 @@
+﻿
+  app\Http\Controllers\InventoryImportController.php:27:            'Content-Type'        => 'text/csv',
+  app\Http\Controllers\InventoryImportController.php:28:            'Content-Disposition' => 'attachment; 
+filename="inventory-template.csv"',
+  app\Http\Controllers\InventoryImportController.php:29:        ]);
+  app\Http\Controllers\InventoryImportController.php:30:    }
+  app\Http\Controllers\InventoryImportController.php:31:
+  app\Http\Controllers\InventoryImportController.php:32:    public function store(Request $request)
+  app\Http\Controllers\InventoryImportController.php:33:    {
+  app\Http\Controllers\InventoryImportController.php:34:        $request->validate([
+  app\Http\Controllers\InventoryImportController.php:35:            'file' => 
+'required|file|max:5120|mimes:csv,txt,xlsx,xls',
+  app\Http\Controllers\InventoryImportController.php:36:            'mode' => 'required|in:skip,update,add_stock',
+  app\Http\Controllers\InventoryImportController.php:37:        ]);
+  app\Http\Controllers\InventoryImportController.php:38:
+  app\Http\Controllers\InventoryImportController.php:39:        $file = $request->file('file');
+  app\Http\Controllers\InventoryImportController.php:40:        $ext  = 
+strtolower($file->getClientOriginalExtension());
+  app\Http\Controllers\InventoryImportController.php:41:
+  app\Http\Controllers\InventoryImportController.php:42:        try {
+  app\Http\Controllers\InventoryImportController.php:43:            $rows = in_array($ext, ['xlsx', 'xls'])
+  app\Http\Controllers\InventoryImportController.php:44:                ? $this->readSpreadsheet($file->getRealPath())
+  app\Http\Controllers\InventoryImportController.php:45:                : $this->readCsv($file->getRealPath());
+  app\Http\Controllers\InventoryImportController.php:46:        } catch (\Throwable $e) {
+  app\Http\Controllers\InventoryImportController.php:47:            return back()->with('error', $e->getMessage());
+  app\Http\Controllers\InventoryImportController.php:48:        }
+  app\Http\Controllers\InventoryImportController.php:49:
+  app\Http\Controllers\InventoryImportController.php:50:        if (count($rows) < 2) {
+  app\Http\Controllers\InventoryImportController.php:51:            return back()->with('error', 'The file has no data 
+rows.');
+  app\Http\Controllers\InventoryImportController.php:52:        }
+  app\Http\Controllers\InventoryImportController.php:53:
+  app\Http\Controllers\InventoryImportController.php:54:        $header = array_map(fn ($h) => 
+strtolower(trim(str_replace(' ', '_', (string) $h))), array_shift($rows));
+  app\Http\Controllers\InventoryImportController.php:55:
+  app\Http\Controllers\InventoryImportController.php:56:        if (! in_array('name', $header)) {
+> app\Http\Controllers\InventoryImportController.php:57:            return back()->with('error', 'The first row must 
+contain a "name" column.');
+  app\Http\Controllers\InventoryImportController.php:58:        }
+  app\Http\Controllers\InventoryImportController.php:59:
+  app\Http\Controllers\InventoryImportController.php:60:        $mode = $request->input('mode');
+  app\Http\Controllers\InventoryImportController.php:61:        $created = $updated = $skipped = 0;
+  app\Http\Controllers\InventoryImportController.php:62:
+  app\Http\Controllers\InventoryImportController.php:63:        DB::transaction(function () use ($rows, $header, 
+$mode, &$created, &$updated, &$skipped) {
+  app\Http\Controllers\InventoryImportController.php:64:            foreach ($rows as $line) {
+  app\Http\Controllers\InventoryImportController.php:65:                $line = array_pad($line, count($header), null);
+  app\Http\Controllers\InventoryImportController.php:66:                $row  = array_combine($header, 
+array_slice($line, 0, count($header)));
+  app\Http\Controllers\InventoryImportController.php:67:
+  app\Http\Controllers\ProfileController.php:52:                Rule::unique('users', 'phone_number')->ignore($userId),
+  app\Http\Controllers\ProfileController.php:53:            ],
+  app\Http\Controllers\ProfileController.php:54:        ]);
+  app\Http\Controllers\ProfileController.php:55:
+  app\Http\Controllers\ProfileController.php:56:        DB::table('users')
+  app\Http\Controllers\ProfileController.php:57:            ->where('id', $userId)
+  app\Http\Controllers\ProfileController.php:58:            ->update([
+  app\Http\Controllers\ProfileController.php:59:                'store_name' => trim($validated['store_name']),
+  app\Http\Controllers\ProfileController.php:60:                'owner_name' => trim($validated['owner_name'] ?? ''),
+  app\Http\Controllers\ProfileController.php:61:                'phone_number' => trim($validated['phone_number']),
+  app\Http\Controllers\ProfileController.php:62:                'updated_at' => now(),
+  app\Http\Controllers\ProfileController.php:63:            ]);
+  app\Http\Controllers\ProfileController.php:64:
+  app\Http\Controllers\ProfileController.php:65:        return redirect()
+  app\Http\Controllers\ProfileController.php:66:            ->route('profile.index')
+  app\Http\Controllers\ProfileController.php:67:            ->with('success', 'Your store profile has been updated 
+successfully.');
+  app\Http\Controllers\ProfileController.php:68:    }
+  app\Http\Controllers\ProfileController.php:69:
+  app\Http\Controllers\ProfileController.php:70:    public function updatePassword(Request $request)
+  app\Http\Controllers\ProfileController.php:71:    {
+  app\Http\Controllers\ProfileController.php:72:        $userId = $this->getUserId();
+  app\Http\Controllers\ProfileController.php:73:
+  app\Http\Controllers\ProfileController.php:74:        if (!$userId) {
+  app\Http\Controllers\ProfileController.php:75:            return redirect('/login');
+  app\Http\Controllers\ProfileController.php:76:        }
+  app\Http\Controllers\ProfileController.php:77:
+  app\Http\Controllers\ProfileController.php:78:        $validated = $request->validate([
+  app\Http\Controllers\ProfileController.php:79:            'current_password' => ['required', 'string'],
+  app\Http\Controllers\ProfileController.php:80:            'new_password' => ['required', 'string', 'min:8', 
+'confirmed'],
+  app\Http\Controllers\ProfileController.php:81:        ], [
+> app\Http\Controllers\ProfileController.php:82:            'new_password.min' => 'Your new password must contain at 
+least 8 characters.',
+  app\Http\Controllers\ProfileController.php:83:            'new_password.confirmed' => 'The new password confirmation 
+does not match.',
+  app\Http\Controllers\ProfileController.php:84:        ]);
+  app\Http\Controllers\ProfileController.php:85:
+  app\Http\Controllers\ProfileController.php:86:        $user = DB::table('users')
+  app\Http\Controllers\ProfileController.php:87:            ->where('id', $userId)
+  app\Http\Controllers\ProfileController.php:88:            ->first();
+  app\Http\Controllers\ProfileController.php:89:
+  app\Http\Controllers\ProfileController.php:90:        if (!$user || empty($user->password) ||
+  app\Http\Controllers\ProfileController.php:91:            !Hash::check($validated['current_password'], 
+$user->password)) {
+  app\Http\Controllers\ProfileController.php:92:            return back()
+
+

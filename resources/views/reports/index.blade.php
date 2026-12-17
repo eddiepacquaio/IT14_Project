@@ -967,6 +967,7 @@
             }
         }
     </style>
+    @include('partials.sidebar-styles')
 </head>
 
 <body>
@@ -1001,74 +1002,7 @@
 
 <!-- SIDEBAR -->
 
-<aside class="sidebar" id="sidebar">
-
-    <div class="brand">
-        <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
-
-        <div class="brand-name">
-            Track<span>&</span>Tally
-        </div>
-    </div>
-
-    <div class="menu-label">MAIN MENU</div>
-
-    <nav class="nav-list">
-
-        <a href="{{ url('/dashboard') }}" class="nav-link">
-            <i class="fa-solid fa-house"></i>
-            <span>Home</span>
-        </a>
-
-        <a href="{{ url('/debtors') }}" class="nav-link">
-            <i class="fa-solid fa-user-tie"></i>
-            <span>Debtors</span>
-        </a>
-
-        <a href="{{ url('/sell') }}" class="nav-link">
-            <i class="fa-solid fa-cart-shopping"></i>
-            <span>Sell</span>
-        </a>
-
-        <a href="{{ url('/inventory') }}" class="nav-link">
-            <i class="fa-solid fa-table-cells"></i>
-            <span>Inventory</span>
-        </a>
-
-        <a href="{{ route('reports.index') }}" class="nav-link active">
-            <i class="fa-solid fa-chart-column"></i>
-            <span>Reports</span>
-        </a>
-
-    </nav>
-
-    <div class="sidebar-bottom">
-
-        <div class="profile">
-
-            <div class="avatar">
-                {{ strtoupper(substr($ownerName, 0, 1)) }}
-            </div>
-
-            <div>
-                <div class="profile-name">{{ $ownerName }}</div>
-                <div class="profile-store">{{ $storeName }}</div>
-            </div>
-
-        </div>
-
-        <form method="POST" action="{{ url('/logout') }}" class="logout-form">
-            @csrf
-
-            <button class="logout-btn" type="submit">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                Log Out
-            </button>
-        </form>
-
-    </div>
-
-</aside>
+@include('partials.sidebar')
 
 <!-- MAIN CONTENT -->
 
@@ -1926,5 +1860,73 @@
 
 </script>
 
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
+
+<style>
+/* table-align */
+table th, table td{text-align:left!important;vertical-align:middle!important;padding-left:18px!important;padding-right:18px!important}
+table th > *, table td > *{text-align:left!important;justify-content:flex-start!important;margin-left:0!important;margin-right:0!important}
+</style>
+
+<style>
+/* readable-text */
+@media screen and (max-width:1024px){
+    img{max-width:100%}
+    input,select,textarea,button{font-size:16px!important;min-height:44px}
+    table{display:block;max-width:100%;overflow-x:auto}
+    th,td{white-space:nowrap}
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const grow = () => document.querySelectorAll('body *').forEach(e => {
+        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
+    });
+    grow();
+    setTimeout(grow, 800);
+});
+</script>
 </body>
 </html>

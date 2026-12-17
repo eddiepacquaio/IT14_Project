@@ -42,7 +42,7 @@
             font-family: 'DM Sans', sans-serif;
         }
 
-        button, input, textarea {
+        button, input, textarea, select {
             font: inherit;
         }
 
@@ -50,78 +50,49 @@
             text-decoration: none;
         }
 
-        /* HEADER */
+        /* TOP HEADER */
 
         .topbar {
-            height: 68px;
-            padding: 0 5%;
-            background: rgba(255,255,255,.96);
+            min-height: 70px;
+            padding: 0 7%;
+            background: #FFFFFF;
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             position: sticky;
             top: 0;
             z-index: 50;
-            backdrop-filter: blur(15px);
         }
 
         .brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             color: var(--navy);
             font-family: 'Manrope', sans-serif;
-            font-size: 19px;
+            font-size: 23px;
             font-weight: 800;
-            letter-spacing: -.7px;
+            white-space: nowrap;
+            letter-spacing: -.5px;
         }
 
         .brand img {
-            width: 38px;
-            height: 38px;
+            width: 46px;
+            height: 46px;
             object-fit: contain;
             border-radius: 10px;
         }
 
         .brand span {
             color: var(--gold);
+            margin: 0 2px;
         }
 
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .secure {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 8px 12px;
-            border-radius: 30px;
-            background: #EDF6F0;
-            border: 1px solid #DCEDE2;
-            color: var(--green);
-            font-size: 9px;
-            font-weight: 800;
-        }
-
-        .secure-dot,
-        .ready-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #42A777;
-        }
-
-        /* MAIN PAGE */
+        /* PAGE */
 
         .page {
-            width: min(1180px, 94%);
+            width: min(1108px, 94%);
             margin: 24px auto 35px;
         }
 
@@ -147,8 +118,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 18px;
+            gap: 20px;
+            margin-bottom: 20px;
         }
 
         .eyebrow {
@@ -184,27 +155,48 @@
             line-height: 1.5;
         }
 
-        .back-button {
+        /* BACK BUTTON */
+
+        .back-button,
+        .back-button:link,
+        .back-button:visited,
+        .back-button:hover,
+        .back-button:focus,
+        .back-button:active {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 14px;
-            background: white;
-            border: 1px solid var(--border);
+            justify-content: center;
+            gap: 9px;
+            min-width: 175px;
+            min-height: 48px;
+            padding: 12px 19px;
+            background: #FFFFFF !important;
+            color: var(--navy) !important;
+            border: 1px solid var(--gold);
             border-radius: 10px;
-            color: var(--navy);
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
             white-space: nowrap;
-            transition: .2s;
+            box-shadow: 0 3px 10px rgba(23,45,72,.06);
+            transition: .2s ease;
         }
 
         .back-button:hover {
-            border-color: var(--gold);
+            background: #FFFFFF !important;
+            color: var(--navy) !important;
+            border-color: #B58A2D;
+            box-shadow: 0 5px 14px rgba(23,45,72,.10);
             transform: translateY(-1px);
         }
 
-        /* WELCOME BANNER */
+        .back-button:focus,
+        .back-button:active {
+            background: #FFFFFF !important;
+            color: var(--navy) !important;
+            outline: none;
+        }
+
+        /* HERO */
 
         .hero {
             position: relative;
@@ -221,27 +213,15 @@
             box-shadow: 0 10px 25px rgba(23,45,72,.11);
         }
 
-        .hero::before,
-        .hero::after {
+        .hero::before {
             content: "";
             position: absolute;
-            border: 1px solid rgba(245,232,195,.14);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .hero::before {
             width: 250px;
             height: 250px;
             right: -65px;
             top: -180px;
-        }
-
-        .hero::after {
-            width: 110px;
-            height: 110px;
-            right: 230px;
-            bottom: -85px;
+            border: 1px solid rgba(245,232,195,.14);
+            border-radius: 50%;
         }
 
         .hero-left {
@@ -295,10 +275,10 @@
         /* ALERTS */
 
         .alert {
-            padding: 11px 15px;
+            padding: 12px 15px;
             border-radius: 10px;
             margin-bottom: 14px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 600;
             line-height: 1.6;
         }
@@ -320,30 +300,13 @@
             margin-top: 5px;
         }
 
-        /* NEW FORM ARRANGEMENT */
-
-        .form-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 15px;
-            align-items: start;
-        }
+        /* FORM */
 
         .main-column {
             display: grid;
-            gap: 15px;
+            gap: 16px;
             min-width: 0;
         }
-
-        .side-column {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-            min-width: 0;
-            align-items: stretch;
-        }
-
-        /* CARDS */
 
         .card {
             padding: 21px;
@@ -354,16 +317,12 @@
             min-width: 0;
         }
 
-        .card:hover {
-            border-color: #E5D7B3;
-        }
-
         .section-heading {
             display: flex;
             align-items: center;
             gap: 11px;
             padding-bottom: 13px;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
             border-bottom: 1px solid #F0EFEA;
         }
 
@@ -383,7 +342,7 @@
         .section-heading h3 {
             color: var(--navy);
             font-family: 'Manrope', sans-serif;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 800;
         }
 
@@ -393,37 +352,17 @@
             margin-top: 3px;
         }
 
-        .sub-heading {
-            grid-column: 1 / -1;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 2px;
-            color: #B28C3A;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 1.4px;
-        }
-
-        .sub-heading::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: #F0EFEA;
-        }
-
-        /* FORM INPUTS */
-
         .field-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
+            column-gap: 20px;
+            row-gap: 20px;
         }
 
         .field {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 9px;
             min-width: 0;
         }
 
@@ -433,9 +372,11 @@
 
         .field label,
         .credit-box label {
+            display: block;
             color: var(--navy);
-            font-size: 10px;
+            font-size: 13px;
             font-weight: 800;
+            line-height: 1.45;
         }
 
         .required {
@@ -449,7 +390,7 @@
         .field-symbol {
             position: absolute;
             top: 50%;
-            left: 12px;
+            left: 13px;
             transform: translateY(-50%);
             color: #A48B54;
             font-size: 14px;
@@ -457,24 +398,27 @@
         }
 
         input,
-        textarea {
+        textarea,
+        select {
             width: 100%;
             outline: none;
             border: 1px solid #E8E7E1;
-            border-radius: 9px;
+            border-radius: 10px;
             background: #FCFBF8;
-            padding: 11px 12px;
+            padding: 13px 12px;
             color: var(--text);
-            font-size: 11px;
+            font-size: 13px;
             transition: .2s;
         }
 
         .input-wrap input {
-            padding-left: 36px;
+            padding-left: 38px;
+            min-height: 50px;
         }
 
         input:focus,
-        textarea:focus {
+        textarea:focus,
+        select:focus {
             border-color: #D6B45F;
             background: white;
             box-shadow: 0 0 0 3px rgba(213,173,82,.10);
@@ -486,14 +430,14 @@
         }
 
         textarea {
-            min-height: 85px;
+            min-height: 105px;
             resize: vertical;
             line-height: 1.6;
         }
 
         .field-hint {
             color: #9AA2AC;
-            font-size: 9px;
+            font-size: 10px;
             line-height: 1.5;
         }
 
@@ -507,29 +451,52 @@
             font-weight: 700;
         }
 
+        .sub-heading {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+            color: #B28C3A;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+        }
+
+        .sub-heading::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #F0EFEA;
+        }
+
         /* PASSWORD */
 
         .password-wrap input {
-            padding-right: 65px;
+            padding-right: 85px;
         }
 
         .toggle-password {
             position: absolute;
             top: 50%;
-            right: 7px;
+            right: 8px;
             transform: translateY(-50%);
-            padding: 6px 9px;
-            border: 0;
-            border-radius: 7px;
-            background: #F3EFE2;
+            z-index: 2;
+            min-width: 54px;
+            min-height: 34px;
+            padding: 7px 11px;
+            border: 1px solid #E8D7AC;
+            border-radius: 8px;
+            background: #F6EED9;
             color: var(--navy);
-            font-size: 9px;
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
         }
 
         .toggle-password:hover {
-            background: var(--gold-light);
+            background: #F6EED9;
+            border-color: var(--gold);
         }
 
         .strength {
@@ -540,7 +507,7 @@
 
         .strength-track {
             flex: 1;
-            height: 4px;
+            height: 5px;
             overflow: hidden;
             border-radius: 20px;
             background: #EEECE5;
@@ -562,129 +529,17 @@
             font-weight: 800;
         }
 
-        /* PHOTO CARDS */
-
-        .photo-card {
-            text-align: center;
-        }
-
-        .photo-card .section-heading {
-            text-align: left;
-        }
-
-        .photo-preview {
-            width: 115px;
-            height: 115px;
-            padding: 4px;
-            margin: 5px auto 12px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #E9D18C, #C69A3B);
-        }
-
-        .photo-preview.square {
-            border-radius: 20px;
-        }
-
-        .photo-preview-inner {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            place-items: center;
-            overflow: hidden;
-            border-radius: 50%;
-            background: #F8F6EF;
-        }
-
-        .photo-preview.square .photo-preview-inner {
-            border-radius: 16px;
-        }
-
-        .photo-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: none;
-        }
-
-        .photo-preview.square img {
-            object-fit: contain;
-            background: #F8F6EF;
-        }
-
-        .photo-placeholder {
-            color: #B99B59;
-            font-size: 35px;
-        }
-
-        .photo-label {
-            display: block;
-            margin-bottom: 4px;
-            color: var(--navy);
-            font-size: 11px;
-            font-weight: 800;
-        }
-
-        .photo-description {
-            margin-bottom: 11px;
-            color: var(--muted);
-            font-size: 9px;
-            line-height: 1.5;
-        }
-
-        /* UPLOAD BUTTONS */
-
-        .upload-button {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 7px;
-            width: 100%;
-            padding: 10px;
-            border-radius: 9px;
-            color: white;
-            background: var(--navy);
-            cursor: pointer;
-            font-size: 10px;
-            font-weight: 800;
-            transition: .2s;
-        }
-
-        .upload-button:hover {
-            background: var(--navy-light);
-            transform: translateY(-1px);
-        }
-
-        .upload-button input {
-            display: none;
-        }
-
-        .remove-photo {
-            display: none;
-            border: 0;
-            background: none;
-            color: var(--red);
-            cursor: pointer;
-            font-size: 9px;
-            font-weight: 800;
-            margin-top: 8px;
-        }
-
-        .remove-photo:hover {
-            text-decoration: underline;
-        }
-
-        /* CREDIT SETTINGS */
+        /* CREDIT LIMIT */
 
         .credit-box {
-            padding: 15px;
-            border: 1px solid #EFE3C4;
-            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #D5AD52;
+            border-radius: 14px;
             background: linear-gradient(145deg, #FCF8ED, #F8F2E1);
         }
 
         .credit-box label {
-            display: block;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .currency-wrap {
@@ -694,167 +549,285 @@
         .currency-symbol {
             position: absolute;
             top: 50%;
-            left: 13px;
+            left: 14px;
             transform: translateY(-50%);
             color: #A47D2B;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: 800;
         }
 
         .currency-wrap input {
-            padding-left: 34px;
+            min-height: 52px;
+            padding-left: 38px;
             background: white;
+            color: var(--navy);
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .credit-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .credit-preset {
+            min-height: 42px;
+            padding: 8px;
+            background: var(--navy);
+            color: white;
+            border: 1px solid var(--gold);
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .credit-preset:hover,
+        .credit-preset.active {
+            background: #D5AD52;
+            color: var(--navy);
+        }
+
+        .credit-caption {
+            margin-top: 10px;
+            color: #93845F;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* PHOTOS */
+
+        .photos-section {
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .photos-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .photos-heading .section-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 19px;
+        }
+
+        .photos-heading h3 {
             color: var(--navy);
             font-size: 15px;
             font-weight: 800;
         }
 
-        .credit-caption {
-            margin-top: 8px;
-            color: #93845F;
-            font-size: 9px;
-            line-height: 1.5;
-        }
-
-        /* SAVE PANEL */
-
-        .save-card {
-            position: static;
-            border-color: #E9D9AE;
-            background: linear-gradient(155deg, #FFFFFF 65%, #FCF8ED);
-        }
-
-        .ready {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 9px;
-            border-radius: 30px;
-            color: var(--green);
-            background: #EDF7F0;
-            border: 1px solid #DDEDE2;
-            font-size: 8px;
-            font-weight: 800;
-        }
-
-        .save-title {
-            margin: 12px 0 5px;
-            color: var(--navy);
-            font-family: 'Manrope', sans-serif;
-            font-size: 16px;
-            font-weight: 800;
-        }
-
-        .save-description {
-            margin-bottom: 13px;
+        .photos-heading p {
+            margin-top: 4px;
             color: var(--muted);
-            font-size: 10px;
-            line-height: 1.6;
+            font-size: 11px;
         }
 
-        .summary-item {
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .photo-card {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: #FCFBF6;
+            min-width: 0;
+        }
+
+        .photo-label {
+            display: block;
+            margin-bottom: 12px;
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .photo-preview {
+            width: 100%;
+            height: 198px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            margin-bottom: 12px;
+            border: 1px dashed #D9D5C9;
+            border-radius: 12px;
+            background: white;
+            position: relative;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .photo-placeholder {
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
             gap: 8px;
-            padding: 9px 0;
-            border-bottom: 1px solid #F0EDE4;
-            color: #8A929B;
-            font-size: 9px;
+            color: #B8AD83;
+            text-align: center;
         }
 
-        .summary-item strong {
-            color: var(--navy);
+        .photo-placeholder strong {
+            font-size: 30px;
+        }
+
+        .photo-placeholder span {
+            color: #9AA2AC;
+            font-size: 11px;
+        }
+
+        .upload-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .upload-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            padding: 11px 15px;
+            border-radius: 9px;
+            color: #8D702D;
+            background: #F8EFCF;
+            border: 1px solid #F0E2B7;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .upload-button:hover {
+            background: #F1E2B6;
+        }
+
+        .upload-button input {
+            display: none;
+        }
+
+        .file-name {
+            color: var(--muted);
             font-size: 10px;
+            overflow-wrap: anywhere;
+            margin-top: 8px;
         }
 
-        .completion {
-            margin: 14px 0;
+        .remove-photo {
+            display: none;
+            border: 0;
+            background: none;
+            color: var(--red);
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 800;
         }
 
-        .completion-top {
+        .remove-photo:hover {
+            text-decoration: underline;
+        }
+
+        /* FORM ACTIONS */
+
+        .form-actions {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 7px;
-            color: #7F8995;
-            font-size: 9px;
-            font-weight: 700;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
         }
 
-        .completion-top strong {
+        .action-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cancel-button,
+        .reset-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 43px;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .cancel-button {
+            background: white;
             color: var(--navy);
+            border: 1px solid var(--border);
         }
 
-        .progress-track {
-            height: 5px;
-            overflow: hidden;
-            border-radius: 20px;
-            background: #EEECE5;
+        .cancel-button:hover {
+            border-color: var(--gold);
         }
 
-        .progress-fill {
-            width: 0%;
-            height: 100%;
-            border-radius: inherit;
-            background: linear-gradient(90deg, #D5AD52, #E8C96E);
-            transition: width .3s;
+        .reset-button {
+            background: #F8EFCF;
+            color: #94752E;
+            border: 1px solid #F0E2B7;
+        }
+
+        .reset-button:hover {
+            background: #F1E2B6;
         }
 
         .save-button {
-            width: 100%;
+            min-width: 145px;
             min-height: 45px;
-            border: 0;
-            border-radius: 9px;
-            color: var(--navy);
-            background: linear-gradient(135deg, #F0D78F, #D5AD52);
-            font-size: 11px;
+            padding: 12px 20px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            background: linear-gradient(135deg, #172D48, #294966);
+            color: white;
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            font-size: 12px;
             font-weight: 900;
             cursor: pointer;
-            box-shadow: 0 6px 14px rgba(213,173,82,.20);
+            box-shadow: 0 6px 14px rgba(23,45,72,.18);
             transition: .2s;
         }
 
         .save-button:hover {
-            transform: translateY(-1px);
+            background: linear-gradient(135deg, #294966, #172D48);
+            border-color: #E8C66D;
+            transform: translateY(-2px);
         }
 
         .save-button:disabled {
             opacity: .65;
             cursor: wait;
+            transform: none;
         }
-
-        .cancel-button {
-            display: block;
-            padding: 11px 8px 3px;
-            text-align: center;
-            color: #8993A0;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .cancel-button:hover {
-            color: var(--navy);
-        }
-
-        .security-note {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            margin-top: 13px;
-            padding-top: 11px;
-            border-top: 1px solid #EEEAE0;
-            color: #929BA5;
-            font-size: 8px;
-            line-height: 1.6;
-        }
-
-        .security-note span {
-            color: var(--green);
-            font-size: 12px;
-        }
-
-        /* FOOTER */
 
         .footer {
             margin-top: 25px;
@@ -867,43 +840,44 @@
 
         /* RESPONSIVE */
 
-        @media (max-width: 900px) {
-            .form-layout {
+        @media (max-width: 700px) {
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .field-grid,
+            .photo-grid {
                 grid-template-columns: 1fr;
-                gap: 13px;
             }
 
-            .side-column {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            .field.full {
+                grid-column: auto;
             }
 
-            .card {
-                padding: 17px;
+            .credit-presets {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .photo-preview {
+                height: 180px;
             }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 480px) {
             .topbar {
-                height: 62px;
+                min-height: 62px;
                 padding: 0 4%;
             }
 
             .brand {
-                font-size: 16px;
+                font-size: 19px;
+                gap: 8px;
             }
 
             .brand img {
-                width: 34px;
-                height: 34px;
-            }
-
-            .header-right > span:first-child {
-                display: none;
-            }
-
-            .secure {
-                padding: 7px 9px;
-                font-size: 8px;
+                width: 38px;
+                height: 38px;
             }
 
             .page {
@@ -911,27 +885,8 @@
                 margin-top: 18px;
             }
 
-            .page-heading {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .back-button {
-                padding: 9px 12px;
-            }
-
             .hero {
                 padding: 17px;
-            }
-
-            .hero-left {
-                align-items: flex-start;
-            }
-
-            .hero-icon {
-                width: 40px;
-                height: 40px;
-                font-size: 18px;
             }
 
             .hero-label {
@@ -940,16 +895,29 @@
 
             .card {
                 padding: 16px;
-                border-radius: 13px;
             }
 
-            .field-grid,
-            .side-column {
-                grid-template-columns: 1fr;
+            .form-actions,
+            .action-right {
+                width: 100%;
             }
 
-            .field.full {
-                grid-column: auto;
+            .action-right {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .save-button {
+                grid-column: 1 / -1;
+                width: 100%;
+            }
+
+            .cancel-button {
+                width: 100%;
+            }
+
+            .back-button {
+                min-width: 160px;
             }
         }
 
@@ -966,692 +934,1069 @@
 
 <body>
 
-    <!-- HEADER -->
-    <header class="topbar">
-        <a href="{{ url('/dashboard') }}" class="brand">
-            <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
-            Track<span>&</span>Tally
+<header class="topbar">
+
+    <a href="{{ url('/dashboard') }}" class="brand">
+        <img src="{{ asset('icon.png') }}" alt="Track&Tally Logo">
+        Track <span>&</span> Tally
+    </a>
+
+</header>
+
+<main class="page">
+
+    <nav class="breadcrumb">
+        <a href="{{ route('debtors.index') }}">Debtors</a>
+        <span>›</span>
+        <span>New Debtor</span>
+    </nav>
+
+    <div class="page-heading">
+
+        <div>
+            <div class="eyebrow">CUSTOMER MANAGEMENT</div>
+
+            <h1>Create debtor profile</h1>
+
+            <p class="heading-description">
+                Register a new customer and organize their information in one place.
+            </p>
+        </div>
+
+        <a href="{{ route('debtors.index') }}" class="back-button">
+            <span>←</span>
+            Back to Debtors
         </a>
 
-        <div class="header-right">
-            <span>Customer Management</span>
-            <span class="secure">
-                <span class="secure-dot"></span>
-                SECURE FORM
-            </span>
-        </div>
-    </header>
+    </div>
 
-    <!-- MAIN CONTENT -->
-    <main class="page">
+    <section class="hero">
 
-        <nav class="breadcrumb">
-            <a href="{{ route('debtors.index') }}">Debtors</a>
-            <span>›</span>
-            <span>New Debtor</span>
-        </nav>
+        <div class="hero-left">
 
-        <!-- PAGE TITLE -->
-        <div class="page-heading">
+            <div class="hero-icon">✦</div>
+
             <div>
-                <div class="eyebrow">CUSTOMER MANAGEMENT</div>
-                <h1>Create debtor profile</h1>
-                <p class="heading-description">
-                    Register a new customer and organize their information in one place.
+                <h2>Welcome a new customer</h2>
+
+                <p>
+                    Create a complete customer record. Add contact information,
+                    identification, and a credit limit to manage customer transactions.
                 </p>
             </div>
 
-            <a href="{{ route('debtors.index') }}" class="back-button">
-                ← Back to Debtors
-            </a>
         </div>
 
-        <!-- WELCOME BANNER -->
-        <section class="hero">
-            <div class="hero-left">
-                <div class="hero-icon">✦</div>
-                <div>
-                    <h2>Welcome a new customer</h2>
-                    <p>
-                        Create a complete customer record. Add contact information,
-                        identification, and a credit limit to manage customer transactions.
-                    </p>
-                </div>
-            </div>
+        <div class="hero-label">TRACK & TALLY</div>
 
-            <div class="hero-label">TRACK & TALLY</div>
-        </section>
+    </section>
 
-        <!-- ALERT MESSAGES -->
-        @if(session('success'))
-            <div class="alert alert-success">
-                ✓ {{ session('success') }}
-            </div>
-        @endif
+    @if(session('success'))
+        <div class="alert alert-success">
+            ✓ {{ session('success') }}
+        </div>
+    @endif
 
-        @if(session('error'))
-            <div class="alert alert-error">
-                {{ session('error') }}
-            </div>
-        @endif
+    @if(session('error'))
+        <div class="alert alert-error">
+            {{ session('error') }}
+        </div>
+    @endif
 
-        @if($errors->any())
-            <div class="alert alert-error">
-                <strong>Please check the following information:</strong>
-                <ul>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+    @if($errors->any())
+        <div class="alert alert-error">
+            <strong>Please check the following information:</strong>
 
-        <!-- DEBTOR FORM -->
-        <form
-            action="{{ route('debtors.store') }}"
-            method="POST"
-            enctype="multipart/form-data"
-            id="debtorForm"
-            autocomplete="off"
-        >
-            @csrf
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-            <div class="form-layout">
+    <form
+        action="{{ route('debtors.store') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        id="debtorForm"
+        autocomplete="off"
+    >
 
-                <!-- BASIC INFORMATION - FULL WIDTH -->
-                <div class="main-column">
+        @csrf
 
-                    <section class="card">
+        <div class="main-column">
 
-                        <div class="section-heading">
-                            <div class="section-icon">♙</div>
-                            <div>
-                                <h3>Basic Information</h3>
-                                <p>Customer identity, contact and account details</p>
-                            </div>
-                        </div>
+            <!-- BASIC INFORMATION -->
 
-                        <div class="field-grid">
+            <section class="card">
 
-                            <!-- FULL NAME -->
-                            <div class="field full">
-                                <label>
-                                    Full name <span class="required">*</span>
-                                </label>
+                <div class="section-heading">
 
-                                <div class="input-wrap">
-                                    <span class="field-symbol">♙</span>
-                                    <input
-                                        type="text"
-                                        name="full_name"
-                                        value="{{ old('full_name') }}"
-                                        placeholder="Enter customer's complete name"
-                                        maxlength="255"
-                                        required
-                                    >
-                                </div>
-                            </div>
+                    <div class="section-icon">♙</div>
 
-                            <!-- CONTACT NUMBER -->
-                            <div class="field">
-                                <label>Contact number</label>
-
-                                <div class="input-wrap">
-                                    <span class="field-symbol">☎</span>
-                                    <input
-                                        type="tel"
-                                        name="contact_number"
-                                        value="{{ old('contact_number') }}"
-                                        placeholder="09XX XXX XXXX"
-                                    >
-                                </div>
-                            </div>
-
-                            <!-- ID NUMBER -->
-                            <div class="field">
-                                <label>ID number</label>
-
-                                <div class="input-wrap">
-                                    <span class="field-symbol">▤</span>
-                                    <input
-                                        type="text"
-                                        name="id_number"
-                                        value="{{ old('id_number') }}"
-                                        placeholder="Identification number"
-                                    >
-                                </div>
-                            </div>
-
-                            <!-- ADDRESS -->
-                            <div class="field full">
-                                <label>Complete address</label>
-
-                                <div class="input-wrap">
-                                    <span class="field-symbol">⌖</span>
-                                    <input
-                                        type="text"
-                                        name="address"
-                                        value="{{ old('address') }}"
-                                        placeholder="House number, street, barangay, city"
-                                    >
-                                </div>
-                            </div>
-
-                            <!-- ACCOUNT SECURITY -->
-                            <div class="sub-heading">ACCOUNT SECURITY</div>
-
-                            <!-- PASSWORD -->
-                            <div class="field">
-                                <label for="password">Password</label>
-
-                                <div class="input-wrap password-wrap">
-                                    <span class="field-symbol">🔒</span>
-                                    <input
-                                        type="password"
-                                        name="password"
-                                        id="password"
-                                        placeholder="Create a password"
-                                        minlength="6"
-                                        maxlength="100"
-                                        autocomplete="new-password"
-                                    >
-
-                                    <button
-                                        type="button"
-                                        class="toggle-password"
-                                        data-target="password"
-                                    >
-                                        Show
-                                    </button>
-                                </div>
-
-                                <div class="strength">
-                                    <div class="strength-track">
-                                        <div class="strength-fill" id="strengthFill"></div>
-                                    </div>
-                                    <span class="strength-text" id="strengthText"></span>
-                                </div>
-                            </div>
-
-                            <!-- CONFIRM PASSWORD -->
-                            <div class="field">
-                                <label for="password_confirmation">Confirm password</label>
-
-                                <div class="input-wrap password-wrap">
-                                    <span class="field-symbol">🔒</span>
-                                    <input
-                                        type="password"
-                                        name="password_confirmation"
-                                        id="password_confirmation"
-                                        placeholder="Re-enter the password"
-                                        maxlength="100"
-                                        autocomplete="new-password"
-                                    >
-
-                                    <button
-                                        type="button"
-                                        class="toggle-password"
-                                        data-target="password_confirmation"
-                                    >
-                                        Show
-                                    </button>
-                                </div>
-
-                                <span class="field-hint" id="matchHint">
-                                    Optional. Use at least 6 characters.
-                                </span>
-                            </div>
-
-                            <!-- ADDITIONAL NOTES -->
-                            <div class="field full">
-                                <label>Additional notes</label>
-
-                                <textarea
-                                    name="notes"
-                                    placeholder="Write additional information about this customer..."
-                                >{{ old('notes') }}</textarea>
-
-                                <span class="field-hint">
-                                    Optional information that may help you manage this customer.
-                                </span>
-                            </div>
-
-                        </div>
-                    </section>
+                    <div>
+                        <h3>Basic Information</h3>
+                        <p>Customer identity, contact and account details</p>
+                    </div>
 
                 </div>
 
-                <!-- SECOND ROW: PROFILE PHOTO, ID, CREDIT AND SAVE -->
-                <aside class="side-column">
+                <div class="field-grid">
 
-                    <!-- PROFILE PHOTO -->
-                    <section class="card photo-card">
+                    <div class="field full">
 
-                        <div class="section-heading">
-                            <div class="section-icon">♙</div>
-                            <div>
-                                <h3>Profile Photo</h3>
-                                <p>Customer identification</p>
-                            </div>
-                        </div>
-
-                        <div class="photo-preview">
-                            <div class="photo-preview-inner">
-                                <div class="photo-placeholder" id="profilePlaceholder">♙</div>
-                                <img id="profilePreview" alt="Profile photo preview">
-                            </div>
-                        </div>
-
-                        <span class="photo-label">Customer photo</span>
-
-                        <p class="photo-description">
-                            Upload a clear photo to easily recognize this customer.
-                        </p>
-
-                        <label class="upload-button">
-                            <span>＋</span>
-                            Choose Profile Photo
-                            <input
-                                type="file"
-                                name="profile_photo"
-                                id="profilePhoto"
-                                accept="image/jpeg,image/png,image/webp"
-                                capture="user"
-                            >
+                        <label for="full_name">
+                            Full name <span class="required">*</span>
                         </label>
 
-                        <button
-                            type="button"
-                            class="remove-photo"
-                            id="removeProfile"
-                        >
-                            Remove profile photo
-                        </button>
+                        <div class="input-wrap">
 
-                    </section>
+                            <span class="field-symbol">♙</span>
 
-                    <!-- ID VERIFICATION -->
-                    <section class="card photo-card">
-
-                        <div class="section-heading">
-                            <div class="section-icon">▣</div>
-                            <div>
-                                <h3>ID Verification</h3>
-                                <p>Customer identification document</p>
-                            </div>
-                        </div>
-
-                        <div class="photo-preview square">
-                            <div class="photo-preview-inner">
-                                <div class="photo-placeholder" id="idPlaceholder">▤</div>
-                                <img id="idPreview" alt="ID photo preview">
-                            </div>
-                        </div>
-
-                        <span class="photo-label">Identification document</span>
-
-                        <p class="photo-description">
-                            Upload a clear photo of a valid ID. JPG, PNG or WEBP, up to 4 MB.
-                        </p>
-
-                        <label class="upload-button">
-                            <span>＋</span>
-                            Choose ID Photo
                             <input
-                                type="file"
-                                name="id_photo"
-                                id="idPhoto"
-                                accept="image/jpeg,image/png,image/webp"
-                                capture="environment"
+                                type="text"
+                                name="full_name"
+                                id="full_name"
+                                value="{{ old('full_name') }}"
+                                placeholder="Enter customer's complete name"
+                                maxlength="255"
+                                required
                             >
-                        </label>
 
-                        <button
-                            type="button"
-                            class="remove-photo"
-                            id="removeId"
-                        >
-                            Remove ID photo
-                        </button>
-
-                    </section>
-
-                    <!-- CREDIT SETTINGS -->
-                    <section class="card">
-
-                        <div class="section-heading">
-                            <div class="section-icon">₱</div>
-                            <div>
-                                <h3>Credit Settings</h3>
-                                <p>Customer borrowing allowance</p>
-                            </div>
                         </div>
 
-                        <div class="credit-box">
-                            <label for="credit_limit">Credit limit (PHP)</label>
+                    </div>
 
-                            <div class="currency-wrap">
-                                <span class="currency-symbol">₱</span>
-                                <input
-                                    type="number"
-                                    id="credit_limit"
-                                    name="credit_limit"
-                                    value="{{ old('credit_limit', '0') }}"
-                                    min="0"
-                                    step="0.01"
-                                    placeholder="0.00"
-                                >
-                            </div>
+                    <div class="field">
 
-                            <p class="credit-caption">
-                                Set the maximum amount this customer is allowed
-                                to borrow. Enter 0 if no limit is specified.
-                            </p>
+                        <label for="contact_number">Contact number</label>
+
+                        <div class="input-wrap">
+
+                            <span class="field-symbol">☎</span>
+
+                            <input
+                                type="tel"
+                                name="contact_number"
+                                id="contact_number"
+                                value="{{ old('contact_number') }}"
+                                placeholder="09XX XXX XXXX"
+                            >
+
                         </div>
 
-                    </section>
+                    </div>
 
-                    <!-- SAVE PANEL -->
-                    <section class="card save-card">
+                    <div class="field">
 
-                        <span class="ready">
-                            <span class="ready-dot"></span>
-                            READY TO SAVE
+                        <label for="id_number">ID number</label>
+
+                        <div class="input-wrap">
+
+                            <span class="field-symbol">▤</span>
+
+                            <input
+                                type="text"
+                                name="id_number"
+                                id="id_number"
+                                value="{{ old('id_number') }}"
+                                placeholder="Identification number"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="field full">
+
+                        <label for="address">Complete address</label>
+
+                        <div class="input-wrap">
+
+                            <span class="field-symbol">⌖</span>
+
+                            <input
+                                type="text"
+                                name="address"
+                                id="address"
+                                value="{{ old('address') }}"
+                                placeholder="House number, street, barangay, city"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <!-- ACCOUNT SECURITY -->
+
+                    <div class="sub-heading">ACCOUNT SECURITY</div>
+
+                    <div class="field">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrap password-wrap">
+
+                            <span class="field-symbol">🔒</span>
+
+                            <input
+                                type="password"
+                                name="password"
+                                id="password"
+                                placeholder="Create a password"
+                                minlength="6"
+                                maxlength="100"
+                                autocomplete="new-password"
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >Show</button>
+
+                        </div>
+
+                        <div class="strength">
+
+                            <div class="strength-track">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+
+                            <span class="strength-text" id="strengthText"></span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="password_confirmation">Confirm password</label>
+
+                        <div class="input-wrap password-wrap">
+
+                            <span class="field-symbol">🔒</span>
+
+                            <input
+                                type="password"
+                                name="password_confirmation"
+                                id="password_confirmation"
+                                placeholder="Re-enter the password"
+                                maxlength="100"
+                                autocomplete="new-password"
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password_confirmation"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >Show</button>
+
+                        </div>
+
+                        <span class="field-hint" id="matchHint">
+                            Optional. Use at least 6 characters.
                         </span>
 
-                        <h3 class="save-title">Create customer profile</h3>
+                    </div>
 
-                        <p class="save-description">
-                            Review the information before adding this customer
-                            to your Track&Tally records.
+                    <!-- NOTES -->
+
+                    <div class="field full">
+
+                        <label for="notes">Additional notes</label>
+
+                        <textarea
+                            name="notes"
+                            id="notes"
+                            placeholder="Write additional information about this customer..."
+                        >{{ old('notes') }}</textarea>
+
+                        <span class="field-hint">
+                            Optional information that may help you manage this customer.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CREDIT LIMIT -->
+
+            <section class="credit-box">
+
+                <label for="credit_limit">Customer Credit Limit</label>
+
+                <div class="currency-wrap">
+
+                    <span class="currency-symbol">₱</span>
+
+                    <input
+                        type="number"
+                        name="credit_limit"
+                        id="credit_limit"
+                        value="{{ old('credit_limit', 1000) }}"
+                        min="0"
+                        step="0.01"
+                        placeholder="Enter credit limit"
+                    >
+
+                </div>
+
+                <div class="credit-presets">
+
+                    <button type="button" class="credit-preset" data-amount="500">
+                        ₱500
+                    </button>
+
+                    <button type="button" class="credit-preset" data-amount="1000">
+                        ₱1,000
+                    </button>
+
+                    <button type="button" class="credit-preset" data-amount="2000">
+                        ₱2,000
+                    </button>
+
+                    <button type="button" class="credit-preset" data-amount="5000">
+                        ₱5,000
+                    </button>
+
+                </div>
+
+                <p class="credit-caption">
+                    Pinakadako nga utang nga itugot niini nga customer.
+                </p>
+
+            </section>
+
+            <!-- PHOTOS -->
+
+            <section class="photos-section">
+
+                <div class="photos-heading">
+
+                    <div class="section-icon">📷</div>
+
+                    <div>
+                        <h3>Photos</h3>
+                        <p>
+                            JPG, PNG or WEBP, up to 4 MB each.
+                            Files are renamed after the debtor.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="photo-grid">
+
+                    <!-- PROFILE PHOTO -->
+
+                    <div class="photo-card">
+
+                        <label class="photo-label" for="profilePhoto">
+                            Profile picture
+                        </label>
+
+                        <div class="photo-preview">
+
+                            <div class="photo-placeholder" id="profilePlaceholder">
+                                <strong>♟</strong>
+                                <span>A clear photo of the customer</span>
+                            </div>
+
+                            <img
+                                id="profilePreview"
+                                src=""
+                                alt="Profile photo preview"
+                            >
+
+                        </div>
+
+                        <div class="upload-row">
+
+                            <label class="upload-button">
+                                ↑ Choose photo
+
+                                <input
+                                    type="file"
+                                    name="profile_photo"
+                                    id="profilePhoto"
+                                    accept="image/jpeg,image/png,image/webp"
+                                >
+                            </label>
+
+                            <button
+                                type="button"
+                                class="remove-photo"
+                                id="removeProfile"
+                            >
+                                Remove
+                            </button>
+
+                        </div>
+
+                        <p class="file-name" id="profileFileName">
+                            No file chosen
                         </p>
 
-                        <div class="summary-item">
-                            <span>Required fields</span>
-                            <strong>1 field</strong>
-                        </div>
+                    </div>
 
-                        <div class="summary-item">
-                            <span>Password</span>
-                            <strong id="passwordStatus">Not set</strong>
-                        </div>
+                    <!-- ID PHOTO -->
 
-                        <div class="summary-item">
-                            <span>Profile photo</span>
-                            <strong id="profileStatus">Not added</strong>
-                        </div>
+                    <div class="photo-card">
 
-                        <div class="summary-item">
-                            <span>ID document</span>
-                            <strong id="idStatus">Not added</strong>
-                        </div>
+                        <label class="photo-label" for="idPhoto">
+                            ID picture
+                        </label>
 
-                        <div class="completion">
-                            <div class="completion-top">
-                                <span>Required information</span>
-                                <strong id="completionText">0%</strong>
+                        <div class="photo-preview">
+
+                            <div class="photo-placeholder" id="idPlaceholder">
+                                <strong>▤</strong>
+                                <span>Front of a valid ID</span>
                             </div>
 
-                            <div class="progress-track">
-                                <div class="progress-fill" id="progressFill"></div>
-                            </div>
+                            <img
+                                id="idPreview"
+                                src=""
+                                alt="ID photo preview"
+                            >
+
                         </div>
 
-                        <button type="submit" class="save-button" id="saveButton">
-                            ✓ &nbsp; Save Debtor
-                        </button>
+                        <div class="upload-row">
 
-                        <a href="{{ route('debtors.index') }}" class="cancel-button">
-                            Cancel and go back
-                        </a>
+                            <label class="upload-button">
+                                ↑ Choose photo
 
-                        <div class="security-note">
-                            <span>✓</span>
-                            <p>
-                                Your customer information and uploaded images
-                                will be saved with your Track&Tally records.
-                                Passwords are securely hashed.
-                            </p>
+                                <input
+                                    type="file"
+                                    name="id_photo"
+                                    id="idPhoto"
+                                    accept="image/jpeg,image/png,image/webp"
+                                >
+                            </label>
+
+                            <button
+                                type="button"
+                                class="remove-photo"
+                                id="removeId"
+                            >
+                                Remove
+                            </button>
+
                         </div>
 
-                    </section>
+                        <p class="file-name" id="idFileName">
+                            No file chosen
+                        </p>
 
-                </aside>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FORM BUTTONS -->
+
+            <div class="form-actions">
+
+                <a href="{{ route('debtors.index') }}" class="cancel-button">
+                    ← Cancel
+                </a>
+
+                <div class="action-right">
+
+                    <button
+                        type="reset"
+                        class="reset-button"
+                        id="resetButton"
+                    >
+                        ↶ Reset
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                        id="saveButton"
+                    >
+                        ▣ Save debtor
+                    </button>
+
+                </div>
 
             </div>
-        </form>
 
-        <!-- FOOTER -->
-        <footer class="footer">
-            © {{ date('Y') }} Track&Tally. Customer Management System.
-        </footer>
+        </div>
 
-    </main>
+    </form>
 
-    <script>
-        /* IMAGE PREVIEW AND FILE VALIDATION */
+    <footer class="footer">
+        © {{ date('Y') }} Track&Tally. Customer Management System.
+    </footer>
 
-        function setupImagePreview(inputId, previewId, placeholderId, removeId, statusId) {
-            const input = document.getElementById(inputId);
-            const preview = document.getElementById(previewId);
-            const placeholder = document.getElementById(placeholderId);
-            const removeButton = document.getElementById(removeId);
-            const status = document.getElementById(statusId);
+</main>
 
-            let currentUrl = null;
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-            function resetPreview() {
-                if (currentUrl) {
-                    URL.revokeObjectURL(currentUrl);
-                    currentUrl = null;
-                }
+    /* SHOW / HIDE PASSWORD */
 
-                preview.src = '';
-                preview.style.display = 'none';
-                placeholder.style.display = 'block';
-                removeButton.style.display = 'none';
+    document.querySelectorAll('.toggle-password').forEach(function (button) {
 
-                if (status) {
-                    status.textContent = 'Not added';
-                    status.style.color = '';
-                }
-            }
+        button.addEventListener('click', function () {
 
-            input.addEventListener('change', function () {
-                const file = this.files[0];
+            const targetId = this.dataset.target;
+            const passwordField = document.getElementById(targetId);
 
-                if (!file) return;
-
-                const allowedTypes = [
-                    'image/jpeg',
-                    'image/png',
-                    'image/webp'
-                ];
-
-                if (!allowedTypes.includes(file.type)) {
-                    alert('Please select a JPG, PNG, or WEBP image.');
-                    this.value = '';
-                    resetPreview();
-                    return;
-                }
-
-                if (file.size > 4 * 1024 * 1024) {
-                    alert('Image must not exceed 4 MB.');
-                    this.value = '';
-                    resetPreview();
-                    return;
-                }
-
-                if (currentUrl) {
-                    URL.revokeObjectURL(currentUrl);
-                }
-
-                currentUrl = URL.createObjectURL(file);
-
-                preview.src = currentUrl;
-                preview.style.display = 'block';
-                placeholder.style.display = 'none';
-                removeButton.style.display = 'inline-block';
-
-                if (status) {
-                    status.textContent = 'Added';
-                    status.style.color = '#25835D';
-                }
-            });
-
-            removeButton.addEventListener('click', function () {
-                input.value = '';
-                resetPreview();
-            });
-        }
-
-        setupImagePreview(
-            'profilePhoto',
-            'profilePreview',
-            'profilePlaceholder',
-            'removeProfile',
-            'profileStatus'
-        );
-
-        setupImagePreview(
-            'idPhoto',
-            'idPreview',
-            'idPlaceholder',
-            'removeId',
-            'idStatus'
-        );
-
-
-        /* REQUIRED FIELD COMPLETION */
-
-        const fullNameInput = document.querySelector('[name="full_name"]');
-        const progressFill = document.getElementById('progressFill');
-        const completionText = document.getElementById('completionText');
-
-        function updateCompletion() {
-            const percentage = fullNameInput.value.trim() !== '' ? 100 : 0;
-
-            progressFill.style.width = percentage + '%';
-            completionText.textContent = percentage + '%';
-        }
-
-        fullNameInput.addEventListener('input', updateCompletion);
-        updateCompletion();
-
-
-        /* PASSWORD SHOW / HIDE */
-
-        const passwordInput = document.getElementById('password');
-        const confirmInput = document.getElementById('password_confirmation');
-        const strengthFill = document.getElementById('strengthFill');
-        const strengthText = document.getElementById('strengthText');
-        const matchHint = document.getElementById('matchHint');
-        const passwordStatus = document.getElementById('passwordStatus');
-
-        document.querySelectorAll('.toggle-password').forEach(function (button) {
-            button.addEventListener('click', function () {
-                const target = document.getElementById(button.dataset.target);
-                const showing = target.type === 'text';
-
-                target.type = showing ? 'password' : 'text';
-                button.textContent = showing ? 'Show' : 'Hide';
-            });
-        });
-
-
-        /* PASSWORD STRENGTH AND MATCH */
-
-        function updatePassword() {
-            const value = passwordInput.value;
-            const confirmValue = confirmInput.value;
-
-            let score = 0;
-
-            if (value.length >= 6) score++;
-            if (value.length >= 10) score++;
-            if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
-            if (/\d/.test(value) && /[^A-Za-z0-9]/.test(value)) score++;
-
-            const levels = [
-                { width: 0, color: '#D9534F', label: '' },
-                { width: 25, color: '#D9534F', label: 'Weak' },
-                { width: 50, color: '#E8A33D', label: 'Fair' },
-                { width: 75, color: '#9BBE45', label: 'Good' },
-                { width: 100, color: '#25835D', label: 'Strong' }
-            ];
-
-            const level = value ? levels[Math.max(score, 1)] : levels[0];
-
-            strengthFill.style.width = level.width + '%';
-            strengthFill.style.background = level.color;
-            strengthText.textContent = level.label;
-
-            matchHint.className = 'field-hint';
-
-            if (!value && !confirmValue) {
-                matchHint.textContent = 'Optional. Use at least 6 characters.';
-                passwordStatus.textContent = 'Not set';
-                passwordStatus.style.color = '';
-            } else if (value.length < 6) {
-                matchHint.textContent = 'Password must be at least 6 characters.';
-                matchHint.classList.add('error');
-                passwordStatus.textContent = 'Too short';
-                passwordStatus.style.color = '#B94C48';
-            } else if (confirmValue && value !== confirmValue) {
-                matchHint.textContent = 'Passwords do not match.';
-                matchHint.classList.add('error');
-                passwordStatus.textContent = 'Not matching';
-                passwordStatus.style.color = '#B94C48';
-            } else if (confirmValue && value === confirmValue) {
-                matchHint.textContent = 'Passwords match.';
-                matchHint.classList.add('ok');
-                passwordStatus.textContent = 'Set';
-                passwordStatus.style.color = '#25835D';
-            } else {
-                matchHint.textContent = 'Re-enter the password to confirm.';
-                passwordStatus.textContent = 'Confirm it';
-                passwordStatus.style.color = '#B28C3A';
-            }
-        }
-
-        passwordInput.addEventListener('input', updatePassword);
-        confirmInput.addEventListener('input', updatePassword);
-
-        updatePassword();
-
-
-        /* FORM SUBMISSION */
-
-        document.getElementById('debtorForm').addEventListener('submit', function (event) {
-            if (!fullNameInput.value.trim()) {
-                event.preventDefault();
-                fullNameInput.focus();
-                alert("Please enter the debtor's full name.");
+            if (!passwordField) {
                 return;
             }
 
-            if (passwordInput.value || confirmInput.value) {
-                if (passwordInput.value.length < 6) {
-                    event.preventDefault();
-                    passwordInput.focus();
-                    alert('Password must be at least 6 characters.');
-                    return;
-                }
+            const showPassword = passwordField.type === 'password';
 
-                if (passwordInput.value !== confirmInput.value) {
-                    event.preventDefault();
-                    confirmInput.focus();
-                    alert('Passwords do not match.');
-                    return;
-                }
+            passwordField.type = showPassword ? 'text' : 'password';
+
+            this.textContent = showPassword ? 'Hide' : 'Show';
+
+            this.setAttribute(
+                'aria-label',
+                showPassword ? 'Hide password' : 'Show password'
+            );
+
+            this.setAttribute(
+                'aria-pressed',
+                showPassword ? 'true' : 'false'
+            );
+
+        });
+
+    });
+
+
+    /* PASSWORD STRENGTH AND MATCH */
+
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('password_confirmation');
+
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthText = document.getElementById('strengthText');
+    const matchHint = document.getElementById('matchHint');
+
+    function updatePassword() {
+
+        const value = passwordInput.value;
+        const confirmValue = confirmInput.value;
+
+        let score = 0;
+
+        if (value.length >= 6) score++;
+        if (value.length >= 10) score++;
+        if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++;
+        if (/\d/.test(value) && /[^A-Za-z0-9]/.test(value)) score++;
+
+        const levels = [
+            { width: 0, color: '#D9534F', label: '' },
+            { width: 25, color: '#D9534F', label: 'Weak' },
+            { width: 50, color: '#E8A33D', label: 'Fair' },
+            { width: 75, color: '#9BBE45', label: 'Good' },
+            { width: 100, color: '#25835D', label: 'Strong' }
+        ];
+
+        const level = value ? levels[Math.max(score, 1)] : levels[0];
+
+        strengthFill.style.width = level.width + '%';
+        strengthFill.style.background = level.color;
+        strengthText.textContent = level.label;
+
+        matchHint.className = 'field-hint';
+
+        if (!value && !confirmValue) {
+
+            matchHint.textContent = 'Optional. Use at least 6 characters.';
+
+        } else if (value.length < 6) {
+
+            matchHint.textContent = 'Password must be at least 6 characters.';
+            matchHint.classList.add('error');
+
+        } else if (confirmValue && value !== confirmValue) {
+
+            matchHint.textContent = 'Passwords do not match.';
+            matchHint.classList.add('error');
+
+        } else if (confirmValue && value === confirmValue) {
+
+            matchHint.textContent = 'Passwords match.';
+            matchHint.classList.add('ok');
+
+        } else {
+
+            matchHint.textContent = 'Re-enter the password to confirm.';
+
+        }
+
+    }
+
+    passwordInput.addEventListener('input', updatePassword);
+    confirmInput.addEventListener('input', updatePassword);
+
+
+    /* CREDIT LIMIT PRESET BUTTONS */
+
+    const creditInput = document.getElementById('credit_limit');
+    const presetButtons = document.querySelectorAll('.credit-preset');
+
+    function updateCreditPresets() {
+
+        presetButtons.forEach(function (button) {
+
+            button.classList.toggle(
+                'active',
+                Number(button.dataset.amount) === Number(creditInput.value)
+                && creditInput.value !== ''
+            );
+
+        });
+
+    }
+
+    presetButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            creditInput.value = this.dataset.amount;
+
+            updateCreditPresets();
+
+        });
+
+    });
+
+    creditInput.addEventListener('input', updateCreditPresets);
+
+    updateCreditPresets();
+
+
+    /* IMAGE PREVIEW AND VALIDATION */
+
+    function setupImagePreview(
+        inputId,
+        previewId,
+        placeholderId,
+        removeId,
+        fileNameId
+    ) {
+
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        const placeholder = document.getElementById(placeholderId);
+        const removeButton = document.getElementById(removeId);
+        const fileName = document.getElementById(fileNameId);
+
+        let currentUrl = null;
+
+        function resetPreview() {
+
+            if (currentUrl) {
+                URL.revokeObjectURL(currentUrl);
+                currentUrl = null;
             }
 
-            const button = document.getElementById('saveButton');
+            preview.src = '';
+            preview.style.display = 'none';
 
-            button.disabled = true;
-            button.textContent = 'Saving customer...';
+            placeholder.style.display = 'flex';
+            removeButton.style.display = 'none';
+
+            fileName.textContent = 'No file chosen';
+
+        }
+
+        input.addEventListener('change', function () {
+
+            const file = this.files[0];
+
+            if (!file) {
+                resetPreview();
+                return;
+            }
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+
+                alert('Please select a JPG, PNG, or WEBP image.');
+
+                this.value = '';
+                resetPreview();
+
+                return;
+
+            }
+
+            if (file.size > 4 * 1024 * 1024) {
+
+                alert('Image must not exceed 4 MB.');
+
+                this.value = '';
+                resetPreview();
+
+                return;
+
+            }
+
+            if (currentUrl) {
+                URL.revokeObjectURL(currentUrl);
+            }
+
+            currentUrl = URL.createObjectURL(file);
+
+            preview.src = currentUrl;
+            preview.style.display = 'block';
+
+            placeholder.style.display = 'none';
+            removeButton.style.display = 'inline-block';
+
+            fileName.textContent = file.name;
+
         });
-    </script>
 
+        removeButton.addEventListener('click', function () {
+
+            input.value = '';
+
+            resetPreview();
+
+        });
+
+        return resetPreview;
+
+    }
+
+    const resetProfile = setupImagePreview(
+        'profilePhoto',
+        'profilePreview',
+        'profilePlaceholder',
+        'removeProfile',
+        'profileFileName'
+    );
+
+    const resetId = setupImagePreview(
+        'idPhoto',
+        'idPreview',
+        'idPlaceholder',
+        'removeId',
+        'idFileName'
+    );
+
+
+    /* FORM RESET */
+
+    const form = document.getElementById('debtorForm');
+
+    form.addEventListener('reset', function () {
+
+        setTimeout(function () {
+
+            resetProfile();
+            resetId();
+
+            document.querySelectorAll('.toggle-password').forEach(function (button) {
+
+                const target = document.getElementById(button.dataset.target);
+
+                if (target) {
+                    target.type = 'password';
+                }
+
+                button.textContent = 'Show';
+
+                button.setAttribute('aria-label', 'Show password');
+                button.setAttribute('aria-pressed', 'false');
+
+            });
+
+            updateCreditPresets();
+            updatePassword();
+
+        }, 0);
+
+    });
+
+
+    /* FORM SUBMISSION VALIDATION */
+
+    form.addEventListener('submit', function (event) {
+
+        const fullNameInput = document.getElementById('full_name');
+
+        if (!fullNameInput.value.trim()) {
+
+            event.preventDefault();
+
+            alert("Please enter the debtor's full name.");
+
+            fullNameInput.focus();
+
+            return;
+
+        }
+
+        if (passwordInput.value || confirmInput.value) {
+
+            if (passwordInput.value.length < 6) {
+
+                event.preventDefault();
+
+                alert('Password must be at least 6 characters.');
+
+                passwordInput.focus();
+
+                return;
+
+            }
+
+            if (passwordInput.value !== confirmInput.value) {
+
+                event.preventDefault();
+
+                alert('Passwords do not match.');
+
+                confirmInput.focus();
+
+                return;
+
+            }
+
+        }
+
+        const saveButton = document.getElementById('saveButton');
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving debtor...';
+
+    });
+
+    updatePassword();
+
+});
+</script>
+
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
+
+<style>
+/* readable-text */
+@media screen and (max-width:1024px){
+    img{max-width:100%}
+    input,select,textarea,button{font-size:16px!important;min-height:44px}
+    table{display:block;max-width:100%;overflow-x:auto}
+    th,td{white-space:nowrap}
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const grow = () => document.querySelectorAll('body *').forEach(e => {
+        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
+    });
+    grow();
+    setTimeout(grow, 800);
+});
+</script>
+
+{{-- DUPLICATE PASSWORD MODAL --}}
+@php
+    $dupPasswordError = collect($errors->get('password'))
+        ->contains(fn ($message) => str_contains($message, 'already used'));
+@endphp
+
+<style>
+.dup-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(23, 45, 72, .55);
+    backdrop-filter: blur(3px);
+}
+
+.dup-modal-overlay.open {
+    display: flex;
+}
+
+.dup-modal {
+    width: min(420px, 100%);
+    padding: 28px 26px 24px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #E9E7DF;
+    border-top: 4px solid #D5AD52;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(23, 45, 72, .30);
+    animation: dupModalIn .22s ease;
+}
+
+.dup-modal-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #FFF1F0;
+    border: 1px solid #F1D6D3;
+    color: #B94C48;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.dup-modal h3 {
+    margin-bottom: 8px;
+    color: #172D48;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.dup-modal p {
+    margin-bottom: 20px;
+    color: #5D6B7C;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.dup-modal button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 2px solid #D5AD52;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #172D48, #294966);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.dup-modal button:hover {
+    border-color: #E8C66D;
+}
+
+@keyframes dupModalIn {
+    from { opacity: 0; transform: translateY(12px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+}
+</style>
+
+<div
+    class="dup-modal-overlay {{ $dupPasswordError ? 'open' : '' }}"
+    id="dupPasswordModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dupModalTitle"
+>
+    <div class="dup-modal">
+        <div class="dup-modal-icon">!</div>
+        <h3 id="dupModalTitle">Password already in use</h3>
+        <p>
+            Another customer is already using this password.
+            Please choose a different password.
+        </p>
+        <button type="button" id="dupModalClose">Use another password</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById('dupPasswordModal');
+    var closeButton = document.getElementById('dupModalClose');
+
+    if (!modal || !closeButton) {
+        return;
+    }
+
+    function closeModal() {
+        modal.classList.remove('open');
+
+        var passwordField = document.getElementById('password');
+
+        if (passwordField) {
+            passwordField.focus();
+        }
+    }
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('open')) {
+            closeModal();
+        }
+    });
+
+    if (modal.classList.contains('open')) {
+        closeButton.focus();
+    }
+});
+</script>
 </body>
 </html>

@@ -11,20 +11,29 @@ class SellCartController extends Controller
 {
     public function index()
     {
-        $cart = session()->get('sell_cart', []);
+        $cart = collect(session()->get('sell_cart', []))->map(function ($item) {
+            $item['name']         = $item['name'] ?? $item['product_name'] ?? 'Product';
+            $item['product_name'] = $item['product_name'] ?? $item['name'];
+            $item['id']           = $item['id'] ?? $item['product_id'] ?? null;
+            $item['price']        = $item['price'] ?? $item['unit_price'] ?? 0;
+            return $item;
+        })->all();
 
         $subtotal = collect($cart)->sum(function ($item) {
             return $item['unit_price'] * $item['quantity'];
         });
 
-        return view('sell.cart', compact('cart', 'subtotal'));
+        return view('sell.cart', compact('cart', 'subtotal') + [
+            'total' => $subtotal,
+            'cartCount' => collect($cart)->sum('quantity'),
+        ]);
     }
 
     public function add(Request $request, $id)
     {
         $product = DB::table('products')
             ->where('id', $id)
-            ->where('user_id', Auth::id())
+            ->where('user_id', (Auth::id() ?? session('user_id')))
             ->first();
 
         if (!$product) {
@@ -48,6 +57,7 @@ class SellCartController extends Controller
         $cart[$key] = [
             'product_id' => $product->id,
             'product_name' => $product->name,
+            'name' => $product->name,
             'unit_price' => (float) $product->unit_price,
             'quantity' => $existingQuantity + $quantity,
         ];
@@ -71,7 +81,7 @@ class SellCartController extends Controller
 
         $product = DB::table('products')
             ->where('id', $id)
-            ->where('user_id', Auth::id())
+            ->where('user_id', (Auth::id() ?? session('user_id')))
             ->first();
 
         if (!$product) {

@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Concerns\ScopesInventory;
+use App\Models\Product;
+use App\Models\StockMovement;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class InventoryImportController extends Controller
+{
+    use ScopesInventory;
+
+    public function index()
+    {
+        return view('inventory.import');
+    }
+
+    public function template()
+    {
+        $csv = "name,category,unit,measurement_value,item_price,unit_price,stock_quantity,low_stock_threshold\n"
+             . "Century Tuna 155g,Canned Goods,piece,1,38.00,0,24,5\n"
+             . "Downy Fabric Soft,Household,pcs,1,12.00,0,40,10\n";
+
+        return response($csv, 200, [
+            'Content-Type'        => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="inventory-template.csv"',
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:5120|mimes:csv,txt,xlsx,xls',
+            'mode' => 'required|in:skip,update,add_stock',
+        ]);
+
+        $file = $request->file('file');
+        $ext  = strtolower($file->getClientOriginalExtension());
+
+        try {
+            $rows = in_array($ext, ['xlsx', 'xls'])
+                ? $this->readSpreadsheet($file->getRealPath())
+                : $this->readCsv($file->getRealPath());
+        } catch (\Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        if (count($rows) < 2) {
+            return back()->with('error', 'The file has no data rows.');
+        }
+
+        $aliases = ['product' => 'name', 'product_name' => 'name', 'item_name' => 'name', 'initial_stock' => 'stock_quantity', 'stock' => 'stock_quantity', 'quantity' => 'stock_quantity'];
+        $header = array_map(function ($h) use ($aliases) {
+            $h = preg_replace('/^\xEF\xBB\xBF/', '', (string) $h);
+            $h = strtolower(trim(preg_replace('/[\s\-]+/', '_', $h)));
+            return $aliases[$h] ?? $h;
+        }, array_shift($rows));
+
+        if (! in_array('name', $header)) {
+            return back()->with('error', 'The first row must contain a "name" column.');
+        }
+
+        $mode = $request->input('mode');
+        $created = $updated = $skipped = 0;
+
+        DB::transaction(function () use ($rows, $header, $mode, &$created, &$updated, &$skipped) {
+            foreach ($rows as $line) {
+                $line = array_pad($line, count($header), null);
+                $row  = array_combine($header, array_slice($line, 0, count($header)));
+
+                if (! filled($row['name'] ?? null)) {
+                    continue;
+                }
+
+                $existing = $this->products()->whereRaw('LOWER(name) = ?', [strtolower(trim($row['name']))])->first();
+
+                if (! $existing) {
+                    $this->createProduct($row);
+                    $created++;
+                    continue;
+                }
+
+                if ($mode === 'skip') {
+                    $skipped++;
+                    continue;
+                }
+
+                if ($mode === 'update') {
+                    $existing->update(array_filter([
+                        'category'            => $row['category'] ?? null,
+                        'unit'                => $row['unit'] ?? null,
+                        'measurement_value'   => $row['measurement_value'] ?? null,
+                        'item_price'          => $this->num($row, 'item_price'),
+                        'unit_price'          => $this->num($row, 'unit_price'),
+                        'low_stock_threshold' => $this->num($row, 'low_stock_threshold'),
+                    ], fn ($v) => $v !== null && $v !== ''));
+                    $updated++;
+                    continue;
+                }
+
+                // add_stock
+                $add = (float) ($row['stock_quantity'] ?? 0);
+                if ($add > 0) {
+                    $before = (float) $existing->stock_quantity;
+                    $existing->update(['stock_quantity' => $before + $add]);
+                    $this->logMovement($existing, 'import', $add, $before, $before + $add, 'Imported from file');
+                    $updated++;
+                } else {
+                    $skipped++;
+                }
+            }
+        });
+
+        return redirect()->route('inventory.index')
+            ->with('success', "Import finished: {$created} added, {$updated} updated, {$skipped} skipped.");
+    }
+
+    private function num(array $row, string $key): ?float
+    {
+        return isset($row[$key]) && $row[$key] !== '' ? (float) $row[$key] : null;
+    }
+
+    private function createProduct(array $row): Product
+    {
+        $data = [
+            'name'                => trim($row['name']),
+            'category'            => ($row['category'] ?? null) ?: null,
+            'unit'                => ($row['unit'] ?? null) ?: 'piece',
+            'measurement_value'   => ($row['measurement_value'] ?? null) ?: null,
+            'item_price'          => (float) ($row['item_price'] ?? 0),
+            'unit_price'          => (float) ($row['unit_price'] ?? 0),
+            'stock_quantity'      => (float) ($row['stock_quantity'] ?? 0),
+            'low_stock_threshold' => (float) ($row['low_stock_threshold'] ?? 5),
+        ];
+
+        if ($col = $this->ownerColumn()) {
+            $data[$col] = $this->ownerValue($col);
+        }
+
+        $product = Product::create($data);
+
+        if ($data['stock_quantity'] > 0) {
+            $this->logMovement($product, 'import', $data['stock_quantity'], 0, $data['stock_quantity'], 'Imported from file');
+        }
+
+        return $product;
+    }
+
+    private function readCsv(string $path): array
+    {
+        $rows = [];
+        $h = fopen($path, 'r');
+
+        if (fread($h, 3) !== "\xEF\xBB\xBF") {
+            rewind($h);
+        }
+
+        while (($data = fgetcsv($h)) !== false) {
+            if ($data === [null]) {
+                continue;
+            }
+            $rows[] = $data;
+        }
+
+        fclose($h);
+
+        return $rows;
+    }
+
+    private function readSpreadsheet(string $path): array
+    {
+        if (! class_exists(\PhpOffice\PhpSpreadsheet\IOFactory::class)) {
+            throw new \RuntimeException('Excel import needs: composer require phpoffice/phpspreadsheet — or save your file as CSV.');
+        }
+
+        return \PhpOffice\PhpSpreadsheet\IOFactory::load($path)->getActiveSheet()->toArray(null, true, true, false);
+    }
+}

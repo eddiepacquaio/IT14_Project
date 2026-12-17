@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CheckoutController extends Controller
 {
@@ -24,16 +23,12 @@ class CheckoutController extends Controller
         });
 
         $debtors = DB::table('debtors')
-            ->where('user_id', Auth::id())
+            ->where('user_id', (Auth::id() ?? session('user_id')))
             ->whereNull('deleted_at')
             ->orderBy('full_name')
             ->get();
 
-        return view('sell.checkout', compact(
-            'cart',
-            'total',
-            'debtors'
-        ));
+        return view('sell.checkout', compact('cart', 'total', 'debtors'));
     }
 
     public function complete(Request $request)
@@ -61,7 +56,7 @@ class CheckoutController extends Controller
         }
 
         $saleId = DB::transaction(function () use ($request, $cart) {
-
+            $userId = Auth::id() ?? session('user_id');
             $total = 0;
 
             foreach ($cart as $item) {
@@ -69,11 +64,12 @@ class CheckoutController extends Controller
             }
 
             $debtor = null;
+            $currentBalance = 0;
 
             if ($request->sale_type === 'credit') {
                 $debtor = DB::table('debtors')
                     ->where('id', $request->debtor_id)
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', $userId)
                     ->whereNull('deleted_at')
                     ->first();
 
@@ -81,21 +77,23 @@ class CheckoutController extends Controller
                     throw new \RuntimeException('Selected debtor does not exist.');
                 }
 
+                $currentBalance = $this->getBalance($debtor->id, $userId);
+
+                // Check the existing balance plus this sale against the limit
                 if (
                     $debtor->credit_limit > 0 &&
-                    (float) $debtor->credit_limit < $total
+                    $currentBalance + $total > (float) $debtor->credit_limit
                 ) {
                     throw new \RuntimeException('Sale exceeds the debtor credit limit.');
                 }
             }
 
             $saleId = DB::table('sales')->insertGetId([
-                'user_id' => Auth::id(),
+                'user_id' => $userId,
                 'debtor_id' => $debtor->id ?? null,
                 'sale_type' => $request->sale_type,
                 'total_amount' => $total,
-                'customer_name' => $debtor->full_name
-                    ?? $request->customer_name,
+                'customer_name' => $debtor->full_name ?? $request->customer_name,
                 'payment_method' => $request->sale_type === 'cash'
                     ? ($request->payment_method ?: 'cash')
                     : 'credit',
@@ -104,11 +102,12 @@ class CheckoutController extends Controller
                 'created_at' => now(),
             ]);
 
-            foreach ($cart as $item) {
+            $soldItems = [];
 
+            foreach ($cart as $item) {
                 $product = DB::table('products')
                     ->where('id', $item['product_id'])
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', $userId)
                     ->lockForUpdate()
                     ->first();
 
@@ -117,9 +116,7 @@ class CheckoutController extends Controller
                 }
 
                 if ((int) $product->stock_quantity < (int) $item['quantity']) {
-                    throw new \RuntimeException(
-                        'Insufficient stock for ' . $product->name
-                    );
+                    throw new \RuntimeException('Insufficient stock for ' . $product->name);
                 }
 
                 DB::table('products')
@@ -133,6 +130,32 @@ class CheckoutController extends Controller
                     'unit_price' => $item['unit_price'],
                     'quantity' => $item['quantity'],
                 ]);
+
+                $soldItems[] = $product->name . ' x' . $item['quantity'];
+            }
+
+            // Record the utang in the debtor's transaction history
+            if ($debtor) {
+                $data = [
+                    'user_id' => $userId,
+                    'debtor_id' => $debtor->id,
+                    'sale_id' => $saleId,
+                    'type' => 'credit',
+                    'transaction_type' => 'credit_purchase',
+                    'amount' => $total,
+                    'balance' => $currentBalance + $total,
+                    'balance_after' => $currentBalance + $total,
+                    'description' => implode(', ', $soldItems),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+
+                // Keep only the columns that the table actually has
+                $columns = Schema::getColumnListing('transactions');
+
+                DB::table('transactions')->insert(
+                    array_intersect_key($data, array_flip($columns))
+                );
             }
 
             return $saleId;
@@ -148,7 +171,7 @@ class CheckoutController extends Controller
     {
         $sale = DB::table('sales')
             ->where('id', $id)
-            ->where('user_id', Auth::id())
+            ->where('user_id', (Auth::id() ?? session('user_id')))
             ->first();
 
         abort_if(!$sale, 404);
@@ -161,10 +184,17 @@ class CheckoutController extends Controller
             return $item->unit_price * $item->quantity;
         });
 
-        return view('sell.receipt', compact(
-            'sale',
-            'items',
-            'total'
-        ));
+        return view('sell.receipt', compact('sale', 'items', 'total'));
+    }
+
+    private function getBalance($debtorId, $userId): float
+    {
+        $sum = fn (string $type) => (float) DB::table('transactions')
+            ->where('user_id', $userId)
+            ->where('debtor_id', $debtorId)
+            ->where('type', $type)
+            ->sum('amount');
+
+        return max(0, $sum('credit') - $sum('payment'));
     }
 }

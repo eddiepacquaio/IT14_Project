@@ -1,6 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BulkRestockController;
+use App\Http\Controllers\InventoryImportController;
+use App\Http\Controllers\StockHistoryController;
+use App\Http\Controllers\CategoryController;
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Auth\LoginController;
@@ -301,3 +305,38 @@ Route::post('/debtor/notifications/{id}/flag', [
     DebtorNotificationsController::class,
     'toggleFlag'
 ])->name('debtor.notifications.flag');
+
+// ---- Sell page: live cart (JSON) ----
+Route::prefix('sell/api')->group(function () {
+    Route::post('/add/{id}', [\App\Http\Controllers\SellApiController::class, 'add'])->whereNumber('id')->name('sell.api.add');
+    Route::patch('/update/{id}', [\App\Http\Controllers\SellApiController::class, 'update'])->whereNumber('id')->name('sell.api.update');
+    Route::delete('/remove/{id}', [\App\Http\Controllers\SellApiController::class, 'remove'])->whereNumber('id')->name('sell.api.remove');
+    Route::delete('/clear', [\App\Http\Controllers\SellApiController::class, 'clear'])->name('sell.api.clear');
+});
+
+// ---- Inventory tools ----
+Route::controller(\App\Http\Controllers\InventoryToolsController::class)->prefix('inventory-tools')->group(function () {
+    Route::get('/{page}', 'show')->whereIn('page', ['bulk-add', 'restock', 'import', 'history', 'categories'])->name('tools.show');
+    Route::post('/bulk-add', 'bulkAdd')->name('tools.bulk');
+    Route::post('/restock', 'restock')->name('tools.restock');
+    Route::post('/import', 'import')->name('tools.import');
+    Route::post('/categories', 'renameCategory')->name('tools.category');
+});
+
+// ---- Inventory: Restock / Import / History / Categories ----
+Route::get('/inventory/restock',  [BulkRestockController::class, 'index'])->name('restock.index');
+Route::post('/inventory/restock', [BulkRestockController::class, 'store'])->name('restock.store');
+
+Route::get('/inventory/import',          [InventoryImportController::class, 'index'])->name('import.index');
+Route::post('/inventory/import',         [InventoryImportController::class, 'store'])->name('import.store');
+Route::get('/inventory/import/review', [\App\Http\Controllers\InventoryImportController::class, 'review'])->name('import.review');
+Route::post('/inventory/import/confirm', [\App\Http\Controllers\InventoryImportController::class, 'confirm'])->name('import.confirm');
+Route::post('/inventory/import/update', [InventoryImportController::class, 'update'])->name('import.update');
+Route::get('/inventory/import/template', [InventoryImportController::class, 'template'])->name('import.template');
+
+Route::get('/inventory/stock-history', [StockHistoryController::class, 'index'])->name('history.index');
+
+Route::get('/inventory/categories',         [CategoryController::class, 'index'])->name('categories.index');
+Route::post('/inventory/categories/rename', [CategoryController::class, 'rename'])->name('categories.rename');
+Route::post('/inventory/categories/delete', [CategoryController::class, 'delete'])->name('categories.delete');
+Route::post('/inventory/categories/assign', [CategoryController::class, 'assign'])->name('categories.assign');

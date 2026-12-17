@@ -12,7 +12,7 @@ class SellController extends Controller
     public function index()
     {
         $products = DB::table('products')
-            ->where('user_id', Auth::id())
+            ->where('user_id', (Auth::id() ?? session('user_id')))
             ->orderBy('name')
             ->get();
 

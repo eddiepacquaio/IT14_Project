@@ -1758,5 +1758,245 @@
 
 </script>
 
+<!--photoPreview-->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.querySelector('input[type="file"][name="receipt"]') || document.querySelector('input[type="file"]');
+    var video = document.querySelector('video');
+    if (!input) return;
+
+    var title = [].filter.call(document.querySelectorAll('h1,h2,h3,h4,h5,p,div,span,strong'), function (e) {
+        return e.textContent.trim() === 'Choose Receipt Image';
+    })[0];
+    var uploadBox = title ? title.parentElement : input.parentElement;
+    var cameraBox = video ? video.parentElement : null;
+    var overlay = null, url = null, fromCamera = false, fileName = '';
+
+    function clearPreview() {
+        if (overlay) { overlay.remove(); overlay = null; }
+        if (url) { URL.revokeObjectURL(url); url = null; }
+    }
+
+    function show(box, file) {
+        clearPreview();
+        url = URL.createObjectURL(file);
+        fileName = file.name;
+        if (getComputedStyle(box).position === 'static') { box.style.position = 'relative'; }
+        overlay = document.createElement('div');
+        overlay.style.cssText = 'position:absolute;inset:0;z-index:20;background:#101b2d;border-radius:14px;overflow:hidden;';
+        overlay.innerHTML = '<img alt="Receipt preview" style="width:100%;height:100%;object-fit:contain;">' +
+            '<button type="button" style="position:absolute;top:10px;right:10px;border:0;border-radius:9px;padding:9px 14px;background:#b42318;color:#fff;font-weight:700;cursor:pointer;">&times; Remove</button>';
+        overlay.querySelector('img').src = url;
+        overlay.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
+        overlay.querySelector('button').addEventListener('click', function () {
+            var old = fileName;
+            input.value = '';
+            clearPreview();
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            [].forEach.call(document.querySelectorAll('p,span,div,small'), function (e) {
+                if (!e.children.length && e.textContent.trim() === old) { e.textContent = 'No file selected'; }
+            });
+        });
+        box.appendChild(overlay);
+    }
+
+    input.addEventListener('change', function () {
+        var file = input.files[0];
+        if (!file) { clearPreview(); return; }
+        show(fromCamera && cameraBox ? cameraBox : uploadBox, file);
+        fromCamera = false;
+    });
+
+    // Capture: kuhaon ang picture gikan sa camera ug ibutang sa file input
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn || !video || btn.textContent.trim() !== 'Capture' || !video.videoWidth) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob(function (blob) {
+            var dt = new DataTransfer();
+            dt.items.add(new File([blob], 'camera-receipt.jpg', { type: 'image/jpeg' }));
+            input.files = dt.files;
+            fromCamera = true;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }, 'image/jpeg', 0.95);
+    }, true);
+});
+</script>
+<!--/photoPreview-->
+<!--inlineScan-->
+<style>
+    #scanResult .item { border:1px solid #EAD9A5; border-left:5px solid #d9a928; border-radius:14px; padding:14px; margin-bottom:12px; }
+    #scanResult .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+    #scanResult label { display:block; font-size:11px; font-weight:700; }
+    #scanResult input, #scanResult select { width:100%; padding:9px; margin-top:4px; border:1px solid #dce1e8; border-radius:8px; }
+    #scanResult .foot { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:12px; }
+    #scanResult .ask { max-width:340px; display:none; }
+    #scanResult .del { border:0; background:#FDEDEC; color:#b42318; padding:8px 14px; border-radius:8px; font-weight:700; cursor:pointer; }
+    #scanResult .btn { border:0; background:#d9a928; color:#172b4d; font-weight:800; padding:13px 22px; border-radius:11px; cursor:pointer; }
+    #scanResult a.btn { display:none; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.querySelector('input[type="file"][name="receipt"]') || document.querySelector('input[type="file"]');
+    var heads = [].filter.call(document.querySelectorAll('h1,h2,h3,h4,h5,div,span,strong'), function (e) {
+        return e.textContent.trim() === 'Review Detected Products';
+    });
+    var card = heads.pop();
+    while (card && card.textContent.indexOf('No scanned products yet') < 0) { card = card.parentElement; }
+    if (!input || !card) return;
+
+    var empty = [].filter.call(card.children, function (c) { return c.textContent.indexOf('No scanned products yet') > -1; })[0];
+    var result = document.createElement('div');
+    result.id = 'scanResult';
+    result.style.marginTop = '16px';
+    card.appendChild(result);
+
+    function message(text, color) {
+        if (empty) { empty.style.display = 'none'; }
+        result.innerHTML = '';
+        var p = document.createElement('p');
+        p.style.cssText = 'text-align:center;padding:30px;color:' + color;
+        p.textContent = text;
+        result.appendChild(p);
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('button, input[type="submit"]');
+        if (!btn || (btn.textContent || btn.value).indexOf('Scan Receipt') < 0) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        if (!input.files.length) { message('Choose or capture a receipt first.', '#b42318'); return; }
+
+        var data = new FormData();
+        data.append('_token', '{{ csrf_token() }}');
+        data.append('receipt', input.files[0]);
+        btn.disabled = true;
+        message('Scanning receipt...', '#7A8AA5');
+        card.scrollIntoView({ behavior: 'smooth' });
+
+        fetch("{{ action([\App\Http\Controllers\ReceiptScannerController::class, 'scan']) }}", {
+            method: 'POST',
+            body: data,
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) {
+            return r.text().then(function (text) {
+                if (!r.ok) {
+                    var why = 'Scan failed (error ' + r.status + ').';
+                    try { why = JSON.parse(text).message || why; } catch (x) {}
+                    throw new Error(why);
+                }
+                return new DOMParser().parseFromString(text, 'text/html');
+            });
+        })
+        .then(function (doc) {
+            var list = doc.getElementById('list');
+            if (!list) { throw new Error('Could not read the scan result. Refresh and try again.'); }
+            result.innerHTML = '';
+            var cats = doc.getElementById('cats');
+            if (cats) { result.appendChild(document.importNode(cats, true)); }
+            result.appendChild(document.importNode(list.closest('form'), true));
+            [].forEach.call(doc.querySelectorAll('script'), function (s) {
+                if (s.textContent.indexOf('var existing') > -1) {
+                    var run = document.createElement('script');
+                    run.textContent = s.textContent;
+                    result.appendChild(run);
+                }
+            });
+        })
+        .catch(function (err) { message(err.message, '#b42318'); })
+        .then(function () { btn.disabled = false; });
+    }, true);
+});
+</script>
+<!--/inlineScan-->
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
+
+<script>
+/* low-stock-link */
+document.addEventListener('click', e => {
+    let el = e.target;
+    while (el && el !== document.body && !/(low|out of) stock alert/i.test(el.textContent)) el = el.parentElement;
+    if (!el || el === document.body || el.textContent.length > 200) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const key = /low/i.test(el.textContent) ? 'low' : 'out';
+    location.href = "{{ url('/inventory') }}?stock=" + key;
+}, true);
+</script>
+
+<style>
+/* table-align */
+table th, table td{text-align:left!important;vertical-align:middle!important;padding-left:18px!important;padding-right:18px!important}
+table th > *, table td > *{text-align:left!important;justify-content:flex-start!important;margin-left:0!important;margin-right:0!important}
+</style>
+
+<style>
+/* readable-text */
+@media screen and (max-width:1024px){
+    img{max-width:100%}
+    input,select,textarea,button{font-size:16px!important;min-height:44px}
+    table{display:block;max-width:100%;overflow-x:auto}
+    th,td{white-space:nowrap}
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const grow = () => document.querySelectorAll('body *').forEach(e => {
+        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
+    });
+    grow();
+    setTimeout(grow, 800);
+});
+</script>
 </body>
 </html>

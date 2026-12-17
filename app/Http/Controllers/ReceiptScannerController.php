@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +13,14 @@ class ReceiptScannerController extends Controller
     // Display the receipt scanner
     public function index()
     {
-        return view('receipts.index');
+        return view('receipts.scanner');
     }
 
     // Upload receipt and read it using OCR
     public function scan(Request $request)
     {
         $request->validate([
-            'receipt' => 'required|image|mimes:jpg,jpeg,png|max:10240',
+            'receipt' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
 
         $path = $request->file('receipt')->store('receipts', 'public');
@@ -30,13 +29,12 @@ class ReceiptScannerController extends Controller
             $fullPath = Storage::disk('public')->path($path);
 
             $ocr = new TesseractOCR($fullPath);
-            $ocr->executable('C:\Program Files\Tesseract-OCR\tesseract.exe');
 
             $text = $ocr->lang('eng')->run();
 
             $items = $this->extractItems($text);
 
-            return view('receipts.index', [
+            return view('receipts.review', [
                 'items' => $items,
                 'ocrText' => $text,
                 'receiptPath' => $path,
@@ -44,6 +42,10 @@ class ReceiptScannerController extends Controller
 
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($path);
+
+            if ($request->ajax()) {
+                return response()->json(['message' => 'OCR failed: ' . $e->getMessage()], 422);
+            }
 
             return back()->withErrors([
                 'receipt' => 'OCR failed: ' . $e->getMessage()
@@ -55,43 +57,26 @@ class ReceiptScannerController extends Controller
     private function extractItems($text)
     {
         $items = [];
-        $lines = preg_split('/\r\n|\r|\n/', $text);
+        $skip = '/total|vat|tin\b|bill|date|payment|transaction|change|thank|come again|street|city|cash|receipt|invoice/i';
 
-        foreach ($lines as $line) {
+        foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
             $line = trim($line);
+            if ($line === '' || preg_match($skip, $line)) continue;
 
-            if ($line === '' || strlen($line) < 3) {
+            if (preg_match('/^(\d{1,3})\s+(.+?)\s+(\d[\d,]*\.\d{2})(?:\s+(\d[\d,]*\.\d{2}))?$/', $line, $m)) {
+                $qty = max(1, (int) $m[1]);
+                $price = (float) str_replace(',', '', $m[3]);
+                if (!isset($m[4])) $price = round($price / $qty, 2);
+                $name = $m[2];
+            } elseif (preg_match('/^(\d{1,3})\s+([A-Za-z].+)$/', $line, $m)) {
+                $qty = max(1, (int) $m[1]);
+                $price = 0;
+                $name = $m[2];
+            } else {
                 continue;
             }
 
-            // Skip common receipt headings and totals
-            if (preg_match('/receipt|invoice|subtotal|grand total|total|cash|change|vat|thank you/i', $line)) {
-                continue;
-            }
-
-            $quantity = 1;
-            $name = $line;
-
-            // Detect quantities at the beginning, such as:
-            // 2 x Coca Cola
-            // 2 Coca Cola
-            if (preg_match('/^(\d+(?:\.\d+)?)\s*(?:x|X|\*|\s)\s*(.+)$/', $line, $matches)) {
-                $quantity = (float) $matches[1];
-                $name = trim($matches[2]);
-            }
-
-            // Remove a possible price at the end of the line
-            $name = preg_replace('/\s+₱?\s*\d+[,.]?\d*\s*$/', '', $name);
-            $name = trim($name, " \t\n\r\0\x0B-:");
-
-            if (strlen($name) < 2 || !preg_match('/[a-zA-Z]/', $name)) {
-                continue;
-            }
-
-            $items[] = [
-                'name' => $name,
-                'quantity' => max(1, $quantity),
-            ];
+            $items[] = ['name' => trim($name), 'quantity' => $qty, 'price' => $price];
         }
 
         return $items;
@@ -103,40 +88,58 @@ class ReceiptScannerController extends Controller
         $request->validate([
             'items' => 'required|array|min:1',
             'items.*.name' => 'required|string|max:255',
+            'items.*.category' => 'required|string|max:255',
             'items.*.quantity' => 'required|numeric|min:0.01',
+            'items.*.price' => 'required|numeric|min:0',
+            'items.*.package_price' => 'required|numeric|min:0',
+            'items.*.per_pack' => 'required|numeric|min:0.01',
         ]);
 
-        DB::transaction(function () use ($request) {
+        $userId = auth()->id() ?? session('user_id');
+        abort_unless($userId, 403);
+
+        DB::transaction(function () use ($request, $userId) {
             foreach ($request->items as $item) {
                 $name = trim($item['name']);
-                $quantity = (float) $item['quantity'];
+                $category = trim($item['category']);
+                $price = round((float) $item['price'], 2);
+                $action = $item['action'] ?? '';
 
-                $product = Product::whereRaw(
-                    'LOWER(name) = ?',
-                    [mb_strtolower($name)]
-                )->first();
+                $matches = Product::where('user_id', $userId)
+                    ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                    ->whereRaw('LOWER(category) = ?', [mb_strtolower($category)])
+                    ->get();
 
-                if ($product) {
-                    // Add quantity to existing stock
-                    $product->increment('stock_quantity', $quantity);
-                } else {
-                    // Create a new product
-                    Product::create([
-                        'name' => $name,
-                        'category' => 'Uncategorized',
-                        'unit' => 'pcs',
-                        'measurement_value' => 1,
-                        'item_price' => 0,
-                        'unit_price' => 0,
-                        'stock_quantity' => $quantity,
-                        'low_stock_threshold' => 5,
-                    ]);
+                $same = $matches->first(fn ($p) => abs($p->unit_price - $price) < 0.005);
+                $target = $same ?: (in_array($action, ['update', 'keep']) ? $matches->first() : null);
+
+                if ($target) {
+                    if (!$same && $action === 'update') {
+                        DB::table('products')->where('id', $target->id)->update([
+                            'unit_price' => $price,
+                            'item_price' => $item['package_price'],
+                            'measurement_value' => $item['per_pack'],
+                        ]);
+                    }
+                    $target->increment('stock_quantity', (float) $item['quantity']);
+                    continue;
                 }
+
+                DB::table('products')->insert([
+                    'user_id' => $userId,
+                    'name' => $name,
+                    'category' => $category,
+                    'unit' => 'pcs',
+                    'measurement_value' => $item['per_pack'],
+                    'item_price' => $item['package_price'],
+                    'unit_price' => $price,
+                    'stock_quantity' => $item['quantity'],
+                    'low_stock_threshold' => 5,
+                    'created_at' => now(),
+                ]);
             }
         });
 
-        return redirect()
-            ->route('inventory.index')
-            ->with('success', 'Receipt items successfully imported into inventory!');
+        return redirect()->route('inventory.index')->with('success', 'Receipt items imported!');
     }
 }

@@ -18,7 +18,7 @@ RUN npm run build
 FROM php:8.2-apache
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y tesseract-ocr tesseract-ocr-eng \
     git \
     unzip \
     libzip-dev \

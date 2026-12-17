@@ -158,5 +158,46 @@
 
 </div>
 
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
 </body>
 </html>

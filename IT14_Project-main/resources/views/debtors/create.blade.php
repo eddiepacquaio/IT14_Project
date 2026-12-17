@@ -963,6 +963,299 @@
         }
     </style>
         <x-responsive-assets />
+
+<style id="tt-create-debtor-final-ui">
+
+/* =========================================
+   BACK TO DEBTORS - WHITE PREMIUM BUTTON
+========================================= */
+
+.page-heading .back-button {
+    width: 270px !important;
+    min-width: 270px !important;
+    min-height: 76px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+
+    padding: 20px 30px !important;
+
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+
+    color: #172D48 !important;
+
+    border: 2px solid #D5AD52 !important;
+    border-radius: 16px !important;
+
+    font-size: 17px !important;
+    font-weight: 800 !important;
+
+    text-decoration: none !important;
+
+    box-shadow: 0 7px 20px rgba(23,45,72,.10) !important;
+
+    cursor: pointer !important;
+
+    transition:
+        box-shadow .2s ease,
+        transform .2s ease,
+        border-color .2s ease !important;
+}
+
+/* Hover: remain white */
+
+.page-heading .back-button:hover {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #172D48 !important;
+
+    border-color: #B99036 !important;
+
+    box-shadow: 0 10px 24px rgba(23,45,72,.14) !important;
+
+    transform: translateY(-2px) !important;
+}
+
+/* Click: remain white */
+
+.page-heading .back-button:active {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #172D48 !important;
+
+    transform: scale(.98) !important;
+}
+
+/* Keyboard focus */
+
+.page-heading .back-button:focus,
+.page-heading .back-button:focus-visible {
+    background: #ffffff !important;
+    color: #172D48 !important;
+
+    outline: 3px solid rgba(213,173,82,.30) !important;
+    outline-offset: 3px !important;
+}
+
+/* =========================================
+   INPUT LABEL ARRANGEMENT
+========================================= */
+
+.field-grid {
+    column-gap: 20px !important;
+    row-gap: 20px !important;
+}
+
+.field {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+}
+
+.field > label,
+.credit-box > label {
+    display: block !important;
+    margin: 0 !important;
+
+    color: #172D48 !important;
+
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.5 !important;
+}
+
+.field input:not([type="checkbox"]),
+.field textarea,
+.field select {
+    width: 100% !important;
+    min-height: 50px !important;
+
+    padding: 13px 14px !important;
+
+    border: 1px solid #E5E3DC !important;
+    border-radius: 11px !important;
+
+    background: #FCFBF8 !important;
+
+    color: #29384B !important;
+
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+}
+
+.field .input-wrap input {
+    padding-left: 39px !important;
+    padding-right: 14px !important;
+}
+
+.field .password-wrap input {
+    padding-right: 82px !important;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+    border-color: #D5AD52 !important;
+    background: #ffffff !important;
+
+    box-shadow: 0 0 0 3px rgba(213,173,82,.14) !important;
+
+    outline: none !important;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+    color: #A1A8B0 !important;
+    font-size: 12px !important;
+}
+
+.field-symbol {
+    left: 14px !important;
+    font-size: 15px !important;
+}
+
+/* =========================================
+   PASSWORD SHOW / HIDE BUTTON
+========================================= */
+
+.password-wrap {
+    position: relative !important;
+}
+
+.password-wrap .toggle-password {
+    position: absolute !important;
+
+    top: 50% !important;
+    right: 9px !important;
+
+    transform: translateY(-50%) !important;
+
+    min-width: 54px !important;
+    min-height: 34px !important;
+
+    padding: 7px 11px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    background: #F6EED9 !important;
+    color: #172D48 !important;
+
+    border: 1px solid #E8D7AC !important;
+    border-radius: 8px !important;
+
+    font-size: 11px !important;
+    font-weight: 800 !important;
+
+    cursor: pointer !important;
+
+    transition: background .2s ease, border-color .2s ease !important;
+}
+
+.password-wrap .toggle-password:hover,
+.password-wrap .toggle-password:focus,
+.password-wrap .toggle-password:active {
+    background: #F6EED9 !important;
+    color: #172D48 !important;
+    border-color: #D5AD52 !important;
+    outline: none !important;
+}
+
+/* Password hints */
+
+.field-hint {
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+}
+
+/* =========================================
+   PREMIUM SAVE DEBTOR
+========================================= */
+
+#saveButton,
+.save-button {
+    width: 100% !important;
+    min-height: 64px !important;
+
+    padding: 17px 25px !important;
+
+    background: linear-gradient(
+        135deg,
+        #172D48,
+        #294966
+    ) !important;
+
+    color: #ffffff !important;
+
+    border: 2px solid #D5AD52 !important;
+    border-radius: 13px !important;
+
+    font-size: 16px !important;
+    font-weight: 850 !important;
+
+    box-shadow: 0 7px 18px rgba(23,45,72,.18) !important;
+
+    cursor: pointer !important;
+
+    transition: all .2s ease !important;
+}
+
+#saveButton:hover,
+.save-button:hover {
+    background: linear-gradient(
+        135deg,
+        #294966,
+        #172D48
+    ) !important;
+
+    border-color: #E8C66D !important;
+
+    transform: translateY(-2px) !important;
+}
+
+#saveButton:disabled,
+.save-button:disabled {
+    opacity: .65 !important;
+    cursor: wait !important;
+    transform: none !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .page-heading .back-button {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 62px !important;
+        font-size: 15px !important;
+    }
+
+    .field-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .field.full {
+        grid-column: auto !important;
+    }
+
+    #saveButton,
+    .save-button {
+        min-height: 60px !important;
+    }
+
+}
+
+</style>
+
 </head>
 
 <body>
@@ -1541,23 +1834,44 @@
         updateCompletion();
 
 
-        /* PASSWORD SHOW / HIDE */
-
-        const passwordInput = document.getElementById('password');
-        const confirmInput = document.getElementById('password_confirmation');
-        const strengthFill = document.getElementById('strengthFill');
-        const strengthText = document.getElementById('strengthText');
-        const matchHint = document.getElementById('matchHint');
-        const passwordStatus = document.getElementById('passwordStatus');
+                /* PASSWORD SHOW / HIDE */
 
         document.querySelectorAll('.toggle-password').forEach(function (button) {
-            button.addEventListener('click', function () {
-                const target = document.getElementById(button.dataset.target);
-                const showing = target.type === 'text';
 
-                target.type = showing ? 'password' : 'text';
-                button.textContent = showing ? 'Show' : 'Hide';
+            // Prevent accidental form submission
+            button.type = 'button';
+
+            // Set initial accessible state
+            button.setAttribute('aria-pressed', 'false');
+
+            button.addEventListener('click', function () {
+
+                const targetId = button.dataset.target;
+                const target = document.getElementById(targetId);
+
+                if (!target) {
+                    console.error('Password input not found:', targetId);
+                    return;
+                }
+
+                const isVisible = target.type === 'text';
+
+                if (isVisible) {
+                    target.type = 'password';
+                    button.textContent = 'Show';
+                    button.setAttribute('aria-pressed', 'false');
+                    button.setAttribute('aria-label', 'Show password');
+                } else {
+                    target.type = 'text';
+                    button.textContent = 'Hide';
+                    button.setAttribute('aria-pressed', 'true');
+                    button.setAttribute('aria-label', 'Hide password');
+                }
+
+                target.focus();
+
             });
+
         });
 
 
@@ -1654,6 +1968,179 @@
             button.textContent = 'Saving customer...';
         });
     </script>
+
+
+<!-- TRACK&TALLY CREATE DEBTOR BUTTON ENHANCEMENTS -->
+
+<style>
+
+/* ==================================================
+   BACK TO DEBTORS
+   Keep original white design.
+   Increase button size only.
+================================================== */
+
+.back-button {
+    min-width: 205px !important;
+    min-height: 56px !important;
+
+    padding: 16px 25px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    font-size: 15px !important;
+    font-weight: 800 !important;
+
+    border-radius: 12px !important;
+
+    /* Preserve original background, border and color */
+    transition: transform .2s ease, box-shadow .2s ease !important;
+}
+
+.back-button:hover {
+    transform: translateY(-2px) !important;
+}
+
+/* ==================================================
+   SAVE DEBTOR
+   Premium Navy and Gold Design
+================================================== */
+
+.tt-save-premium,
+#saveButton.tt-save-premium {
+
+    width: 100% !important;
+    min-width: 225px !important;
+    min-height: 66px !important;
+
+    padding: 18px 30px !important;
+
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+
+    background: linear-gradient(
+        135deg,
+        #192e50,
+        #28466f
+    ) !important;
+
+    color: #ffffff !important;
+
+    border: 2px solid #e5ad20 !important;
+    border-radius: 15px !important;
+
+    font-size: 17px !important;
+    font-weight: 850 !important;
+    letter-spacing: .3px !important;
+
+    box-shadow: 0 7px 18px rgba(25,46,80,.20) !important;
+
+    cursor: pointer !important;
+
+    transition: all .25s ease !important;
+}
+
+.tt-save-premium:hover {
+    background: linear-gradient(
+        135deg,
+        #28466f,
+        #192e50
+    ) !important;
+
+    border-color: #f4c84b !important;
+
+    box-shadow: 0 10px 24px rgba(25,46,80,.28) !important;
+
+    transform: translateY(-2px) !important;
+}
+
+.tt-save-premium:active {
+    transform: scale(.98) !important;
+}
+
+.tt-save-premium:disabled {
+    opacity: .65 !important;
+    cursor: wait !important;
+    transform: none !important;
+}
+
+/* MOBILE */
+
+@media(max-width: 600px) {
+
+    .back-button {
+        min-width: 185px !important;
+        min-height: 52px !important;
+        padding: 14px 20px !important;
+        font-size: 14px !important;
+    }
+
+    .tt-save-premium {
+        width: 100% !important;
+        min-height: 60px !important;
+        font-size: 16px !important;
+    }
+
+}
+
+</style>
+
+<script>
+
+/* ==================================================
+   APPLY PREMIUM SAVE BUTTON DESIGN
+   Keep original Laravel form submission.
+================================================== */
+
+(function () {
+
+    function applyDebtorButtonDesign() {
+
+        document.querySelectorAll(
+            'form button[type="submit"], form input[type="submit"]'
+        ).forEach(function (button) {
+
+            var label = (
+                button.innerText ||
+                button.value ||
+                button.textContent ||
+                ''
+            ).trim().toLowerCase();
+
+            if (
+                button.id === 'saveButton' ||
+                label.includes('save debtor') ||
+                button.classList.contains('save-button')
+            ) {
+                button.classList.add('tt-save-premium');
+            }
+
+        });
+
+    }
+
+    if (document.readyState === 'loading') {
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            applyDebtorButtonDesign
+        );
+
+    } else {
+
+        applyDebtorButtonDesign();
+
+    }
+
+})();
+
+</script>
+
+<!-- END TRACK&TALLY CREATE DEBTOR BUTTON ENHANCEMENTS -->
 
 </body>
 </html>

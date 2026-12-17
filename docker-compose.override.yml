@@ -1,0 +1,6 @@
+services:
+  app:
+    volumes:
+      - ./public/private:/var/www/html/public/private
+      - ./database:/var/www/html/database
+      - ./docker/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro

@@ -19,6 +19,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // tt-credit-limit
+        \Illuminate\Support\Facades\Event::listen('eloquent.saving: *', function (string $event, array $data) {
+            $model = $data[0];
+            $limit = request()->input('credit_limit');
+
+            if (request()->is('debtors*') && is_numeric($limit) && $limit >= 0
+                && \Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'credit_limit')) {
+                $model->credit_limit = $limit;
+            }
+        });
+
         //
     }
 }

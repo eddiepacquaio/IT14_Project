@@ -1171,7 +1171,21 @@
     .product-row td:nth-child(7)::before { content: "STATUS"; }
     .product-row .actions { justify-content: flex-end; }
 }
-</style>
+
+/* INVENTORY BROWSER + QUICK ACTIONS */
+.browser-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:6px 0 16px;flex-wrap:wrap}
+.browser-head h2{font-size:22px;font-weight:900;color:var(--navy);letter-spacing:-.5px}
+.browser-head p{font-size:11px;color:var(--muted);margin-top:6px}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.quick-card{display:flex;align-items:center;gap:12px;padding:18px 20px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);font-size:13px;font-weight:800;color:var(--navy);transition:.25s}
+.quick-card i{color:#b98712;font-size:18px}
+.quick-card:hover{transform:translateY(-3px);border-color:#e4d5aa;box-shadow:0 12px 26px rgba(23,36,59,.09)}
+@media (max-width:760px){.quick-actions{grid-template-columns:1fr}}
+/* STOCK DROPDOWN */
+.stock-filter-group{display:none !important}
+.stock-select{height:42px;min-width:175px;border:1px solid var(--border);border-radius:9px;padding:0 12px;font-size:11px;font-weight:700;color:var(--navy);background:#fcfcfd;outline:none;cursor:pointer}
+.stock-select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,169,40,.1)}</style>
+    @include('partials.sidebar-styles')
 </head>
 
 <body>
@@ -1225,80 +1239,7 @@
 
     {{-- SIDEBAR - SAME AS DEBTORS PAGE --}}
 
-    <aside class="sidebar" id="sidebar">
-
-        <div class="brand">
-
-            <img
-                src="{{ asset('icon.png') }}"
-                alt="Track&Tally Logo"
-                onerror="this.style.display='none';"
-            >
-
-            <div class="brand-name">
-                Track<span>&</span>Tally
-            </div>
-
-        </div>
-
-        <div class="menu-label">MAIN MENU</div>
-
-        <nav class="nav-menu">
-
-            <a href="{{ url('/dashboard') }}" class="nav-link">
-                <i class="fa-solid fa-house"></i>
-                <span>Home</span>
-            </a>
-
-            <a href="{{ route('debtors.index') }}" class="nav-link">
-                <i class="fa-solid fa-users"></i>
-                <span>Debtors</span>
-            </a>
-
-            <a href="{{ route('sell.index') }}" class="nav-link">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span>Sell</span>
-            </a>
-
-            <a href="{{ route('inventory.index') }}" class="nav-link active">
-                <i class="fa-solid fa-boxes-stacked"></i>
-                <span>Inventory</span>
-            </a>
-
-            <a href="{{ route('reports.index') }}" class="nav-link">
-                <i class="fa-solid fa-chart-column"></i>
-                <span>Reports</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-
-            <div class="sidebar-profile">
-
-                <div class="avatar">
-                    {{ strtoupper(substr($userName, 0, 1)) }}
-                </div>
-
-                <div class="profile-info">
-                    <strong>{{ $userName }}</strong>
-                    <small>{{ $storeName }}</small>
-                </div>
-
-            </div>
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-
-                <button type="submit" class="logout-button">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Log Out</span>
-                </button>
-            </form>
-
-        </div>
-
-    </aside>
+    @include('partials.sidebar')
 
     {{-- MAIN CONTENT --}}
 
@@ -1324,6 +1265,7 @@
                     <i class="fas fa-plus"></i>
                     Add Product
                 </a>
+                
 
             </div>
 
@@ -1394,6 +1336,36 @@
                 <i class="fas fa-boxes-stacked"></i>
             </div>
 
+        </section>
+
+        {{-- INVENTORY BROWSER HEADER --}}
+
+        <div class="browser-head">
+            <div>
+                <h2>Inventory Browser</h2>
+                <p>Filter products, search your inventory, and manage selected items.</p>
+            </div>
+
+            <a href="{{ route('categories.index') }}" class="btn btn-light">
+                <i class="fas fa-tags" style="color:var(--gold);"></i>
+                Manage Categories
+            </a>
+        </div>
+
+        {{-- QUICK ACTIONS --}}
+
+        <section class="quick-actions">
+            <a href="{{ route('restock.index') }}" class="quick-card">
+                <i class="fas fa-boxes-stacked"></i> Bulk Restock
+            </a>
+
+            <a href="{{ route('import.index') }}" class="quick-card">
+                <i class="fas fa-file-import"></i> Import CSV / Excel
+            </a>
+
+            <a href="{{ route('history.index') }}" class="quick-card">
+                <i class="fas fa-clock-rotate-left"></i> Stock History
+            </a>
         </section>
 
         {{-- SUMMARY CARDS --}}
@@ -1506,11 +1478,11 @@
 
                     <h2>
                         <i class="fas fa-boxes-stacked"></i>
-                        Product Inventory
+                        Products
                     </h2>
 
                     <p>
-                        View and manage all products registered in your store.
+                        <span id="panelSubtitle">Showing {{ $products->count() }} products in your inventory</span>
                     </p>
 
                 </div>
@@ -1532,6 +1504,13 @@
                         >
 
                     </form>
+
+                    <select class="stock-select" id="stockSelect" onchange="setStockFilter(this.value)" aria-label="Filter stock">
+                        <option value="all">All Products ({{ $totalProducts }})</option>
+                        <option value="in">In Stock ({{ $inStockCount }})</option>
+                        <option value="low">Low Stock ({{ $lowStockCount }})</option>
+                        <option value="out">Out of Stock ({{ $outOfStockCount }})</option>
+                    </select>
 
                 </div>
 
@@ -1973,5 +1952,149 @@
 
 </script>
 
+<script>
+    /* Sync the stock dropdown + subtitle with the existing filter function */
+    (function () {
+        var select = document.getElementById('stockSelect');
+        var subtitle = document.getElementById('panelSubtitle');
+        if (!select || typeof window.setStockFilter !== 'function') return;
+
+        var original = window.setStockFilter;
+
+        window.setStockFilter = function (value) {
+            original(value);
+            select.value = value;
+
+            if (subtitle) {
+                var n = 0;
+                document.querySelectorAll('.product-row').forEach(function (row) {
+                    if (row.style.display !== 'none') n++;
+                });
+                subtitle.textContent = 'Showing ' + n + ' products in your inventory';
+            }
+        };
+    })();
+</script>
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
+
+<style>
+.sf-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 18px 4px}
+.sf-bar b{font-size:11px;letter-spacing:1px;color:#7c8aa0;margin-right:4px}
+.sf-bar button{display:inline-flex;align-items:center;gap:8px;border:1px solid #dbe3ee;background:#fff;color:#16294f;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.sf-bar button.on{background:#16294f;color:#fff;border-color:#16294f}
+.sf-hide{display:none!important}
+</style>
+<script>
+/* stock-filter-v2 */
+window.addEventListener('load', () => {
+    const ids = [...document.querySelectorAll('body *')].filter(e => e.tagName !== 'SCRIPT' && !e.children.length && /Product ID:/.test(e.textContent));
+    const cards = ids.map(e => {
+        while (e.parentElement && (e.parentElement.textContent.match(/Product ID:/g) || []).length === 1) e = e.parentElement;
+        return e;
+    });
+    if (!cards.length) return;
+    const state = c => /out of stock/i.test(c.textContent) ? 'out' : /low stock/i.test(c.textContent) ? 'low' : 'in';
+    const bar = document.createElement('div');
+    bar.className = 'sf-bar';
+    bar.innerHTML = '<b>FILTER STOCK:</b>';
+    [['all', 'All Stock', 'fa-layer-group'], ['in', 'In Stock', 'fa-circle-check'], ['low', 'Low Stock', 'fa-triangle-exclamation'], ['out', 'Out of Stock', 'fa-circle-xmark']].forEach(([key, label, icon]) => {
+        const b = document.createElement('button');
+        const n = cards.filter(c => key === 'all' || state(c) === key).length;
+        b.type = 'button';
+        b.innerHTML = '<i class="fas ' + icon + '"></i> ' + label + ' <span>' + n + '</span>';
+        if (key === 'all') b.className = 'on';
+        b.onclick = () => {
+            bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+            cards.forEach(c => c.classList.toggle('sf-hide', key !== 'all' && state(c) !== key));
+        };
+        bar.appendChild(b);
+    });
+    cards[0].parentElement.before(bar);
+    const i = ['all', 'in', 'low', 'out'].indexOf(new URLSearchParams(location.search).get('stock'));
+    if (i >= 0) {
+        bar.querySelectorAll('button')[i].click();
+        setTimeout(() => bar.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+    }
+});
+</script>
+
+<script>
+/* auto-stock-filter */
+window.addEventListener('load', () => setTimeout(() => {
+    const q = new URLSearchParams(location.search);
+    const i = ['all', 'in', 'low', 'out'].indexOf(q.get('filter') || q.get('stock'));
+    const bar = document.querySelector('.sf-bar');
+    if (i < 0 || !bar) return;
+    bar.querySelectorAll('button')[i].click();
+    bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}, 300));
+</script>
+
+<style>
+/* table-align */
+table th, table td{text-align:left!important;vertical-align:middle!important;padding-left:18px!important;padding-right:18px!important}
+table th > *, table td > *{text-align:left!important;justify-content:flex-start!important;margin-left:0!important;margin-right:0!important}
+</style>
+
+<style>
+/* readable-text */
+@media screen and (max-width:1024px){
+    img{max-width:100%}
+    input,select,textarea,button{font-size:16px!important;min-height:44px}
+    table{display:block;max-width:100%;overflow-x:auto}
+    th,td{white-space:nowrap}
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const grow = () => document.querySelectorAll('body *').forEach(e => {
+        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
+    });
+    grow();
+    setTimeout(grow, 800);
+});
+</script>
 </body>
 </html>

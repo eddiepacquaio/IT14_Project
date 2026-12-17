@@ -727,6 +727,7 @@
             }
         }
     </style>
+    @include('partials.sidebar-styles')
 </head>
 
 <body>
@@ -1150,94 +1151,7 @@
 
         {{-- RIGHT INFORMATION PANEL --}}
 
-        <aside class="side-column">
-
-            <section class="side-card">
-
-                <h3 class="side-title">
-                    <i class="fa-solid fa-chart-simple"></i>
-                    Current Product Overview
-                </h3>
-
-                <div class="stat-item">
-                    <span class="stat-label">Available Stock</span>
-                    <span class="stat-value">
-                        {{ number_format($currentStock, 2) }}
-                    </span>
-                </div>
-
-                <div class="stat-item">
-                    <span class="stat-label">Low Stock Limit</span>
-                    <span class="stat-value">
-                        {{ number_format($stockLimit, 0) }}
-                    </span>
-                </div>
-
-                <div class="stat-item">
-                    <span class="stat-label">Item Price</span>
-                    <span class="stat-value">
-                        ₱{{ number_format((float) ($product->item_price ?? 0), 2) }}
-                    </span>
-                </div>
-
-                <div class="stat-item">
-                    <span class="stat-label">Package Price</span>
-                    <span class="stat-value">
-                        ₱{{ number_format((float) ($product->unit_price ?? 0), 2) }}
-                    </span>
-                </div>
-
-            </section>
-
-            <section class="side-card">
-
-                <h3 class="side-title">
-                    <i class="fa-solid fa-lightbulb"></i>
-                    Helpful Tips
-                </h3>
-
-                <div class="tip-box">
-                    <strong>
-                        <i class="fa-solid fa-circle-info"></i>
-                        Keep your inventory accurate
-                    </strong>
-
-                    <p>
-                        Update the stock quantity whenever you receive new products
-                        or make inventory adjustments.
-                    </p>
-                </div>
-
-                <div class="tip-box" style="margin-top:12px;">
-                    <strong>
-                        <i class="fa-solid fa-tags"></i>
-                        Check your pricing
-                    </strong>
-
-                    <p>
-                        Make sure your single-item and package prices are correct
-                        before saving your changes.
-                    </p>
-                </div>
-
-            </section>
-
-            <section class="side-card">
-
-                <h3 class="side-title">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    Product Safety
-                </h3>
-
-                <p style="font-size:10px; color:var(--muted); line-height:1.8;">
-                    Your product changes will be saved to your inventory.
-                    Deleting a product is a separate action and cannot be
-                    undone through this page.
-                </p>
-
-            </section>
-
-        </aside>
+        @include('partials.sidebar')
 
     </div>
 
@@ -1255,5 +1169,80 @@
     }
 </script>
 
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
+
+<script>
+/* low-stock-link */
+document.addEventListener('click', e => {
+    let el = e.target;
+    while (el && el !== document.body && !/(low|out of) stock alert/i.test(el.textContent)) el = el.parentElement;
+    if (!el || el === document.body || el.textContent.length > 200) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const key = /low/i.test(el.textContent) ? 'low' : 'out';
+    location.href = "{{ url('/inventory') }}?stock=" + key;
+}, true);
+</script>
+
+<style>
+/* readable-text */
+@media screen and (max-width:1024px){
+    img{max-width:100%}
+    input,select,textarea,button{font-size:16px!important;min-height:44px}
+    table{display:block;max-width:100%;overflow-x:auto}
+    th,td{white-space:nowrap}
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const grow = () => document.querySelectorAll('body *').forEach(e => {
+        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
+    });
+    grow();
+    setTimeout(grow, 800);
+});
+</script>
 </body>
 </html>

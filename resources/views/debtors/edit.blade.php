@@ -1322,5 +1322,210 @@
     });
 </script>
 
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+window.addEventListener('load', () => {
+    const all = [...document.querySelectorAll('body *')];
+    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    if (side) side.style.setProperty('display', 'none', 'important');
+    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
+    all.forEach(e => {
+        const s = getComputedStyle(e);
+        ['margin-left', 'padding-left'].forEach(p => {
+            const v = parseFloat(s.getPropertyValue(p));
+            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
+        });
+        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
+    });
+});
+</script>
+@endif
+@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
+<script>
+/* center-page */
+window.addEventListener('load', () => {
+    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
+        || document.querySelector('aside, .sidebar');
+    let main = null;
+    while (node && node !== document.body && !main) {
+        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
+        node = node.parentElement;
+    }
+    if (!main) return;
+    const set = (p, v) => main.style.setProperty(p, v, 'important');
+    set('box-sizing', 'border-box');
+    set('width', '100%');
+    set('max-width', '1300px');
+    set('margin', '0 auto');
+    set('padding-left', '32px');
+    set('padding-right', '32px');
+});
+</script>
+@endif
+
+<style>
+/* readable-text */
+@media screen and (max-width:1024px){
+    img{max-width:100%}
+    input,select,textarea,button{font-size:16px!important;min-height:44px}
+    table{display:block;max-width:100%;overflow-x:auto}
+    th,td{white-space:nowrap}
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const grow = () => document.querySelectorAll('body *').forEach(e => {
+        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
+    });
+    grow();
+    setTimeout(grow, 800);
+});
+</script>
+
+{{-- DUPLICATE PASSWORD MODAL --}}
+@php
+    $dupPasswordError = collect($errors->get('password'))
+        ->contains(fn ($message) => str_contains($message, 'already used'));
+@endphp
+
+<style>
+.dup-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(23, 45, 72, .55);
+    backdrop-filter: blur(3px);
+}
+
+.dup-modal-overlay.open {
+    display: flex;
+}
+
+.dup-modal {
+    width: min(420px, 100%);
+    padding: 28px 26px 24px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #E9E7DF;
+    border-top: 4px solid #D5AD52;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(23, 45, 72, .30);
+    animation: dupModalIn .22s ease;
+}
+
+.dup-modal-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #FFF1F0;
+    border: 1px solid #F1D6D3;
+    color: #B94C48;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.dup-modal h3 {
+    margin-bottom: 8px;
+    color: #172D48;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.dup-modal p {
+    margin-bottom: 20px;
+    color: #5D6B7C;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.dup-modal button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 2px solid #D5AD52;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #172D48, #294966);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.dup-modal button:hover {
+    border-color: #E8C66D;
+}
+
+@keyframes dupModalIn {
+    from { opacity: 0; transform: translateY(12px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+}
+</style>
+
+<div
+    class="dup-modal-overlay {{ $dupPasswordError ? 'open' : '' }}"
+    id="dupPasswordModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dupModalTitle"
+>
+    <div class="dup-modal">
+        <div class="dup-modal-icon">!</div>
+        <h3 id="dupModalTitle">Password already in use</h3>
+        <p>
+            Another customer is already using this password.
+            Please choose a different password.
+        </p>
+        <button type="button" id="dupModalClose">Use another password</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById('dupPasswordModal');
+    var closeButton = document.getElementById('dupModalClose');
+
+    if (!modal || !closeButton) {
+        return;
+    }
+
+    function closeModal() {
+        modal.classList.remove('open');
+
+        var passwordField = document.getElementById('password');
+
+        if (passwordField) {
+            passwordField.focus();
+        }
+    }
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('open')) {
+            closeModal();
+        }
+    });
+
+    if (modal.classList.contains('open')) {
+        closeButton.focus();
+    }
+});
+</script>
 </body>
 </html>
