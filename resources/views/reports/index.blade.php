@@ -247,6 +247,11 @@
             cursor: pointer;
         }
 
+        /* the shared fixed sidebar button already covers phones */
+        @media (max-width: 760px) {
+            .menu-toggle { visibility: hidden; }
+        }
+
         .page-top {
             display: flex;
             justify-content: space-between;
