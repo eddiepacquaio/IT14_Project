@@ -2,10 +2,11 @@
 {{-- Collapsible sidebar: same navy + gold theme, curved active tab, hamburger toggle (3 equal lines) --}}
 
 @php
-    $sbUser    = auth()->user();
-    $sbName    = $ownerName ?? optional($sbUser)->name ?? 'Store Owner';
-    $sbStore   = $storeName ?? optional($sbUser)->store_name ?? 'My Store';
-    $sbInitial = strtoupper(mb_substr($sbName, 0, 1));
+    // Always read the logged-in Store Owner from the database, so profile edits show immediately.
+    $sbUserId  = auth()->id() ?? session('user_id');
+    $sbUser    = $sbUserId ? \Illuminate\Support\Facades\DB::table('users')->where('id', $sbUserId)->first() : null;
+    $sbName    = trim((string) ($sbUser->owner_name ?? '')) ?: trim((string) ($sbUser->name ?? '')) ?: trim((string) ($sbUser->store_name ?? ''));
+    $sbInitial = strtoupper(mb_substr($sbName !== '' ? $sbName : 'S', 0, 1));
 
     // Adjust the URLs if your routes are different
     $sbMenu = [
@@ -237,8 +238,8 @@
         <div class="user-info">
             <div class="avatar">{{ $sbInitial }}</div>
             <div class="user-text" style="min-width:0;">
-                <div class="user-name">{{ $sbName }}</div>
-                <div class="user-role">{{ $sbStore }}</div>
+                <div class="user-name">Store Owner</div>
+                <div class="user-role">{{ $sbName }}</div>
             </div>
         </div>
 

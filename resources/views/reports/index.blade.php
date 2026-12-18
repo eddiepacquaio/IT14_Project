@@ -995,7 +995,7 @@
 
     $currentUser = auth()->user();
     $ownerName = $currentUser?->owner_name ?? $currentUser?->name ?? 'Store Owner';
-    $storeName = $currentUser?->store_name ?? 'Susan Store';
+    $storeName = $currentUser?->store_name ?? 'My Store';
 @endphp
 
 <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
