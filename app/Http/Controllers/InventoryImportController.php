@@ -97,9 +97,10 @@ class InventoryImportController extends Controller
         }
 
         return view('inventory.import-review', [
-            'done'  => null,
-            'file'  => $import['file'],
-            'items' => $this->analyze($import['rows']), 'decisions' => $import['decisions'] ?? [],
+            'done'      => null,
+            'file'      => $import['file'],
+            'items'     => $this->analyze($import['rows']),
+            'decisions' => $import['decisions'] ?? [],
         ]);
     }
 
@@ -220,31 +221,30 @@ class InventoryImportController extends Controller
     private function analyze(array $rows): array
     {
         $items = [];
-        $seen = [];
+        $seen  = []; // name => ['row' => first row number, 'category' => its category]
 
         foreach ($rows as $n => $row) {
-            $errors = [];
-            $name = $row['name'] ?? '';
-            $key = mb_strtolower($name);
+            $name     = $row['name'] ?? '';
+            $category = mb_strtolower($row['category'] ?? '');
+            $key      = mb_strtolower($name);
+            $errors   = [];
+
+            // Same name AND same category as an earlier row: leave it out of the review.
+            // Only the first one is kept.
+            if ($name !== '' && isset($seen[$key]) && $seen[$key]['category'] === $category) {
+                continue;
+            }
 
             if ($name === '') {
                 $errors[] = 'Missing product name';
             } elseif (isset($seen[$key])) {
-                $errors[] = 'Same product as row ' . $seen[$key];
+                // Same name but a different category: still a conflict, so ask for correction
+                $errors[] = 'Same product as row ' . $seen[$key]['row'] . ' (different category)';
             } else {
-                $seen[$key] = $n;
+                $seen[$key] = ['row' => $n, 'category' => $category];
             }
 
-            $nums = [];
-            foreach (['stock_quantity' => 'quantity', 'item_price' => 'price', 'unit_price' => 'unit price', 'low_stock_threshold' => 'low stock level'] as $col => $label) {
-                $v = str_replace([',', "\xE2\x82\xB1", ' '], '', $row[$col] ?? '');
-                if ($v !== '' && (! is_numeric($v) || $v < 0)) {
-                    $errors[] = "Invalid $label";
-                    $v = '';
-                }
-                $nums[$col] = $v === '' ? null : (float) $v;
-            }
-
+            $nums     = $this->parseNumbers($row, $errors);
             $existing = $name === '' ? null : $this->products()->whereRaw('LOWER(name) = ?', [$key])->first();
 
             if (! $existing) {
@@ -256,20 +256,7 @@ class InventoryImportController extends Controller
                 }
             }
 
-            // Only prices that are filled in (above 0) and different count as a change
-            $prices = [];
-            if ($existing) {
-                foreach (['item_price', 'unit_price'] as $col) {
-                    if ($nums[$col] > 0 && abs($nums[$col] - (float) $existing->$col) >= 0.005) {
-                        $prices[$col] = $nums[$col];
-                    }
-                }
-            }
-
-            if ($existing && ! empty($existing->category) && ($row['category'] ?? '') !== ''
-                && mb_strtolower($row['category']) !== mb_strtolower($existing->category)) {
-                $prices['category'] = $row['category'];
-            }
+            $changes = $existing ? $this->detectChanges($row, $nums, $existing) : [];
 
             $items[$n] = [
                 'row'     => $row + ['name' => '', 'category' => ''],
@@ -277,14 +264,63 @@ class InventoryImportController extends Controller
                 'qty'     => $nums['stock_quantity'] ?? 0,
                 'id'      => $existing?->getKey(),
                 'stock'   => $existing ? (float) $existing->stock_quantity : 0,
-                'current' => $existing ? ['category' => (string) $existing->category, 'item_price' => (float) $existing->item_price, 'unit_price' => (float) $existing->unit_price] : [],
-                'prices'  => $prices,
+                'current' => $existing ? [
+                    'category'   => (string) $existing->category,
+                    'item_price' => (float) $existing->item_price,
+                    'unit_price' => (float) $existing->unit_price,
+                ] : [],
+                'prices'  => $changes,
                 'errors'  => $errors,
-                'status'  => $errors ? 'error' : ($prices ? 'approval' : 'ready'),
+                'status'  => $errors ? 'error' : ($changes ? 'approval' : 'ready'),
             ];
         }
 
         return $items;
+    }
+
+    /** Clean and validate the numeric columns. Adds to $errors by reference. */
+    private function parseNumbers(array $row, array &$errors): array
+    {
+        $columns = [
+            'stock_quantity'      => 'quantity',
+            'item_price'          => 'price',
+            'unit_price'          => 'unit price',
+            'low_stock_threshold' => 'low stock level',
+        ];
+
+        $nums = [];
+        foreach ($columns as $col => $label) {
+            $v = str_replace([',', "\xE2\x82\xB1", ' '], '', $row[$col] ?? '');
+
+            if ($v !== '' && (! is_numeric($v) || $v < 0)) {
+                $errors[] = "Invalid $label";
+                $v = '';
+            }
+
+            $nums[$col] = $v === '' ? null : (float) $v;
+        }
+
+        return $nums;
+    }
+
+    /** Only prices that are filled in (above 0) and different, or a different category, count as a change. */
+    private function detectChanges(array $row, array $nums, $existing): array
+    {
+        $changes = [];
+
+        foreach (['item_price', 'unit_price'] as $col) {
+            if ($nums[$col] > 0 && abs($nums[$col] - (float) $existing->$col) >= 0.005) {
+                $changes[$col] = $nums[$col];
+            }
+        }
+
+        $newCategory = $row['category'] ?? '';
+        if (! empty($existing->category) && $newCategory !== ''
+            && mb_strtolower($newCategory) !== mb_strtolower($existing->category)) {
+            $changes['category'] = $newCategory;
+        }
+
+        return $changes;
     }
 
     private function createProduct(array $item): Product

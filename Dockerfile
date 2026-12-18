@@ -73,4 +73,4 @@ RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cac
 
 EXPOSE 80
 
-CMD ["apache2-foreground"]
+CMD ["sh", "docker/render-start.sh"]
