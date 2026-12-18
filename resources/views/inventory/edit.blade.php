@@ -45,13 +45,19 @@
             font-family: inherit;
         }
 
-        /* MAIN CONTENT */
+        /* MAIN CONTENT (centered) */
 
         .main {
             width: 100%;
-            max-width: 1600px;
+            max-width: 1300px;
             margin: 0 auto;
-            padding: 35px 45px 50px;
+            padding: 35px 32px 50px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
         }
 
         /* BREADCRUMB */
@@ -289,24 +295,13 @@
             line-height: 1.8;
         }
 
-        /* FORM LAYOUT */
+        /* FORM CARD */
 
-        .content-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 300px;
-            gap: 24px;
-            align-items: start;
-        }
-
-        .form-card,
-        .side-card {
+        .form-card {
             background: white;
             border: 1px solid var(--border);
             border-radius: 19px;
             box-shadow: var(--shadow);
-        }
-
-        .form-card {
             padding: 30px;
         }
 
@@ -441,82 +436,6 @@
             margin: 26px 0;
         }
 
-        /* SIDE INFORMATION */
-
-        .side-column {
-            display: flex;
-            flex-direction: column;
-            gap: 17px;
-        }
-
-        .side-card {
-            padding: 22px;
-        }
-
-        .side-title {
-            color: var(--navy);
-            font-size: 12px;
-            font-weight: 900;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            margin-bottom: 17px;
-        }
-
-        .side-title i {
-            color: var(--gold);
-        }
-
-        .stat-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 13px 0;
-            border-bottom: 1px solid #F0F1F3;
-        }
-
-        .stat-item:last-child {
-            border-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .stat-label {
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 600;
-        }
-
-        .stat-value {
-            color: var(--navy);
-            font-size: 12px;
-            font-weight: 900;
-            text-align: right;
-        }
-
-        .tip-box {
-            background: var(--gold-soft);
-            border: 1px solid #F1E4BE;
-            border-radius: 13px;
-            padding: 15px;
-        }
-
-        .tip-box i {
-            color: var(--gold);
-            margin-right: 5px;
-        }
-
-        .tip-box strong {
-            font-size: 11px;
-        }
-
-        .tip-box p {
-            font-size: 10px;
-            line-height: 1.7;
-            color: #657086;
-            margin-top: 7px;
-        }
-
         /* ACTION BUTTONS */
 
         .form-actions {
@@ -558,8 +477,6 @@
             transition: transform .25s ease;
         }
 
-        /* SAVE BUTTON */
-
         .button-primary {
             color: var(--navy-dark);
             background: linear-gradient(135deg, #F4D77F, #D9A928);
@@ -582,8 +499,6 @@
             transform: translateY(0) scale(.98);
         }
 
-        /* CANCEL BUTTON */
-
         .button-secondary {
             color: #657086;
             background: #F5F6F8;
@@ -602,8 +517,6 @@
         .button-secondary:hover i {
             transform: translateX(-3px);
         }
-
-        /* DELETE BUTTON */
 
         .button-danger {
             color: white;
@@ -627,8 +540,6 @@
             transform: translateY(0) scale(.98);
         }
 
-        /* BUTTON FOCUS */
-
         .button:focus-visible,
         .back-button:focus-visible {
             outline: 3px solid rgba(217,169,40,.4);
@@ -636,17 +547,6 @@
         }
 
         /* RESPONSIVE */
-
-        @media(max-width: 1100px) {
-            .content-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .side-column {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
 
         @media(max-width: 760px) {
             .main {
@@ -680,10 +580,6 @@
                 grid-column: auto;
             }
 
-            .side-column {
-                grid-template-columns: 1fr;
-            }
-
             .form-actions {
                 align-items: stretch;
                 flex-direction: column;
@@ -697,10 +593,6 @@
             .button {
                 width: 100%;
                 min-width: 0;
-            }
-
-            .button-danger {
-                width: 100%;
             }
         }
 
@@ -738,7 +630,11 @@
     $isLowStock = $currentStock <= $stockLimit;
 @endphp
 
+{{-- App sidebar (hidden on this page by the script below). Kept outside the page layout so it never takes up space. --}}
+@include('partials.sidebar')
+
 <main class="main">
+<div class="container">
 
     {{-- BREADCRUMB --}}
 
@@ -797,11 +693,6 @@
                     <i class="fa-solid fa-box"></i>
                     {{ ucfirst($product->unit ?? 'piece') }}
                 </span>
-
-                <span>
-                    <i class="fa-solid fa-hashtag"></i>
-                    Product ID: {{ $product->id }}
-                </span>
             </div>
         </div>
 
@@ -841,320 +732,313 @@
         </div>
     @endif
 
-    <div class="content-layout">
+    {{-- EDIT FORM --}}
 
-        {{-- EDIT FORM --}}
+    <section class="form-card">
 
-        <section class="form-card">
-
-            <div class="card-heading">
-                <div class="heading-icon">
-                    <i class="fa-solid fa-box-open"></i>
-                </div>
-
-                <div>
-                    <h2>Product Information</h2>
-                    <p>Update the information below and save your changes.</p>
-                </div>
+        <div class="card-heading">
+            <div class="heading-icon">
+                <i class="fa-solid fa-box-open"></i>
             </div>
 
-            <form method="POST" action="{{ url('/inventory/' . $product->id) }}">
+            <div>
+                <h2>Product Information</h2>
+                <p>Update the information below and save your changes.</p>
+            </div>
+        </div>
 
-                @csrf
-                @method('PUT')
+        <form method="POST" action="{{ url('/inventory/' . $product->id) }}">
 
-                {{-- BASIC INFORMATION --}}
+            @csrf
+            @method('PUT')
 
-                <div class="section-label">
-                    <i class="fa-solid fa-circle-info"></i>
-                    Basic Information
+            {{-- BASIC INFORMATION --}}
+
+            <div class="section-label">
+                <i class="fa-solid fa-circle-info"></i>
+                Basic Information
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label for="name">
+                        Product Name <span class="required">*</span>
+                    </label>
+
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-box"></i>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            value="{{ old('name', $product->name) }}"
+                            placeholder="Enter product name"
+                            required
+                        >
+                    </div>
+
+                    @error('name')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <div class="form-grid">
+                <div class="form-group">
+                    <label for="category">Category</label>
 
-                    <div class="form-group full">
-                        <label for="name">
-                            Product Name <span class="required">*</span>
-                        </label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-layer-group"></i>
 
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-box"></i>
-
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                value="{{ old('name', $product->name) }}"
-                                placeholder="Enter product name"
-                                required
-                            >
-                        </div>
-
-                        @error('name')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
+                        <input
+                            type="text"
+                            id="category"
+                            name="category"
+                            value="{{ old('category', $product->category) }}"
+                            placeholder="e.g. Grocery, Beverage"
+                        >
                     </div>
 
-                    <div class="form-group">
-                        <label for="category">Category</label>
-
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-layer-group"></i>
-
-                            <input
-                                type="text"
-                                id="category"
-                                name="category"
-                                value="{{ old('category', $product->category) }}"
-                                placeholder="e.g. Grocery, Beverage"
-                            >
-                        </div>
-
-                        @error('category')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="form-group">
-                        <label for="unit">Unit</label>
-
-                        <select id="unit" name="unit">
-                            @foreach(['piece', 'pack', 'box', 'bottle', 'kg', 'g', 'L', 'mL', 'bundle'] as $unit)
-                                <option
-                                    value="{{ $unit }}"
-                                    {{ old('unit', $product->unit ?? 'piece') == $unit ? 'selected' : '' }}
-                                >
-                                    {{ ucfirst($unit) }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        @error('unit')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="form-group full">
-                        <label for="measurement_value">
-                            Items per Package / Measurement
-                        </label>
-
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-cubes"></i>
-
-                            <input
-                                type="number"
-                                id="measurement_value"
-                                name="measurement_value"
-                                min="0.01"
-                                step="0.01"
-                                value="{{ old('measurement_value', $product->measurement_value) }}"
-                                placeholder="e.g. 12"
-                            >
-                        </div>
-
-                        <span class="hint">
-                            Example: Enter 12 if one package contains 12 individual pieces.
-                        </span>
-
-                        @error('measurement_value')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
+                    @error('category')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <div class="divider"></div>
+                <div class="form-group">
+                    <label for="unit">Unit</label>
 
-                {{-- PRODUCT PRICING --}}
+                    <select id="unit" name="unit">
+                        @foreach(['piece', 'pack', 'box', 'bottle', 'kg', 'g', 'L', 'mL', 'bundle'] as $unit)
+                            <option
+                                value="{{ $unit }}"
+                                {{ old('unit', $product->unit ?? 'piece') == $unit ? 'selected' : '' }}
+                            >
+                                {{ ucfirst($unit) }}
+                            </option>
+                        @endforeach
+                    </select>
 
-                <div class="section-label">
-                    <i class="fa-solid fa-peso-sign"></i>
-                    Product Pricing
+                    @error('unit')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <div class="form-grid">
+                <div class="form-group full">
+                    <label for="measurement_value">
+                        Items per Package / Measurement
+                    </label>
 
-                    <div class="form-group">
-                        <label for="item_price">
-                            Single Item Selling Price (₱) <span class="required">*</span>
-                        </label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-cubes"></i>
 
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-coins"></i>
-
-                            <input
-                                type="number"
-                                id="item_price"
-                                name="item_price"
-                                min="0"
-                                step="0.01"
-                                value="{{ old('item_price', $product->item_price ?? 0) }}"
-                                placeholder="0.00"
-                                required
-                            >
-                        </div>
-
-                        <span class="hint">
-                            Price for selling one individual item.
-                        </span>
-
-                        @error('item_price')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
+                        <input
+                            type="number"
+                            id="measurement_value"
+                            name="measurement_value"
+                            min="0.01"
+                            step="0.01"
+                            value="{{ old('measurement_value', $product->measurement_value) }}"
+                            placeholder="e.g. 12"
+                        >
                     </div>
 
-                    <div class="form-group">
-                        <label for="unit_price">
-                            Package Selling Price (₱)
-                        </label>
+                    <span class="hint">
+                        Example: Enter 12 if one package contains 12 individual pieces.
+                    </span>
 
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-boxes-stacked"></i>
-
-                            <input
-                                type="number"
-                                id="unit_price"
-                                name="unit_price"
-                                min="0"
-                                step="0.01"
-                                value="{{ old('unit_price', $product->unit_price ?? 0) }}"
-                                placeholder="0.00"
-                            >
-                        </div>
-
-                        <span class="hint">
-                            Price when selling the entire package.
-                        </span>
-
-                        @error('unit_price')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
+                    @error('measurement_value')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <div class="divider"></div>
+            </div>
 
-                {{-- INVENTORY MANAGEMENT --}}
+            <div class="divider"></div>
 
-                <div class="section-label">
-                    <i class="fa-solid fa-warehouse"></i>
-                    Inventory Management
-                </div>
+            {{-- PRODUCT PRICING --}}
 
-                <div class="form-grid">
+            <div class="section-label">
+                <i class="fa-solid fa-peso-sign"></i>
+                Product Pricing
+            </div>
 
-                    <div class="form-group">
-                        <label for="stock_quantity">
-                            Stock Quantity <span class="required">*</span>
-                        </label>
+            <div class="form-grid">
 
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-boxes-packing"></i>
+                <div class="form-group">
+                    <label for="item_price">
+                        Single Item Selling Price (₱) <span class="required">*</span>
+                    </label>
 
-                            <input
-                                type="number"
-                                id="stock_quantity"
-                                name="stock_quantity"
-                                min="0"
-                                step="0.01"
-                                value="{{ old('stock_quantity', $product->stock_quantity ?? 0) }}"
-                                placeholder="Enter stock quantity"
-                                required
-                            >
-                        </div>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-coins"></i>
 
-                        <span class="hint">
-                            Current available product stock.
-                        </span>
-
-                        @error('stock_quantity')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
+                        <input
+                            type="number"
+                            id="item_price"
+                            name="item_price"
+                            min="0"
+                            step="0.01"
+                            value="{{ old('item_price', $product->item_price ?? 0) }}"
+                            placeholder="0.00"
+                            required
+                        >
                     </div>
 
-                    <div class="form-group">
-                        <label for="low_stock_threshold">
-                            Low Stock Alert Level
-                        </label>
+                    <span class="hint">
+                        Price for selling one individual item.
+                    </span>
 
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-bell"></i>
-
-                            <input
-                                type="number"
-                                id="low_stock_threshold"
-                                name="low_stock_threshold"
-                                min="0"
-                                step="1"
-                                value="{{ old('low_stock_threshold', $product->low_stock_threshold ?? 5) }}"
-                                placeholder="5"
-                            >
-                        </div>
-
-                        <span class="hint">
-                            A warning appears when stock reaches this quantity.
-                        </span>
-
-                        @error('low_stock_threshold')
-                            <span class="error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
+                    @error('item_price')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                {{-- FORM BUTTONS --}}
+                <div class="form-group">
+                    <label for="unit_price">
+                        Package Selling Price (₱)
+                    </label>
 
-                <div class="form-actions">
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-boxes-stacked"></i>
 
-                    <button
-                        type="button"
-                        class="button button-danger"
-                        onclick="confirmDelete()"
-                    >
-                        <i class="fa-solid fa-trash-can"></i>
-                        Delete Product
+                        <input
+                            type="number"
+                            id="unit_price"
+                            name="unit_price"
+                            min="0"
+                            step="0.01"
+                            value="{{ old('unit_price', $product->unit_price ?? 0) }}"
+                            placeholder="0.00"
+                        >
+                    </div>
+
+                    <span class="hint">
+                        Price when selling the entire package.
+                    </span>
+
+                    @error('unit_price')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+            </div>
+
+            <div class="divider"></div>
+
+            {{-- INVENTORY MANAGEMENT --}}
+
+            <div class="section-label">
+                <i class="fa-solid fa-warehouse"></i>
+                Inventory Management
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="stock_quantity">
+                        Stock Quantity <span class="required">*</span>
+                    </label>
+
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-boxes-packing"></i>
+
+                        <input
+                            type="number"
+                            id="stock_quantity"
+                            name="stock_quantity"
+                            min="0"
+                            step="0.01"
+                            value="{{ old('stock_quantity', $product->stock_quantity ?? 0) }}"
+                            placeholder="Enter stock quantity"
+                            required
+                        >
+                    </div>
+
+                    <span class="hint">
+                        Current available product stock.
+                    </span>
+
+                    @error('stock_quantity')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="low_stock_threshold">
+                        Low Stock Alert Level
+                    </label>
+
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-bell"></i>
+
+                        <input
+                            type="number"
+                            id="low_stock_threshold"
+                            name="low_stock_threshold"
+                            min="0"
+                            step="1"
+                            value="{{ old('low_stock_threshold', $product->low_stock_threshold ?? 5) }}"
+                            placeholder="5"
+                        >
+                    </div>
+
+                    <span class="hint">
+                        A warning appears when stock reaches this quantity.
+                    </span>
+
+                    @error('low_stock_threshold')
+                        <span class="error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+            </div>
+
+            {{-- FORM BUTTONS --}}
+
+            <div class="form-actions">
+
+                <button
+                    type="button"
+                    class="button button-danger"
+                    onclick="confirmDelete()"
+                >
+                    <i class="fa-solid fa-trash-can"></i>
+                    Delete Product
+                </button>
+
+                <div class="right-actions">
+
+                    <a href="{{ url('/inventory') }}" class="button button-secondary">
+                        <i class="fa-solid fa-xmark"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="button button-primary">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Changes
                     </button>
 
-                    <div class="right-actions">
-
-                        <a href="{{ url('/inventory') }}" class="button button-secondary">
-                            <i class="fa-solid fa-xmark"></i>
-                            Cancel
-                        </a>
-
-                        <button type="submit" class="button button-primary">
-                            <i class="fa-solid fa-floppy-disk"></i>
-                            Save Changes
-                        </button>
-
-                    </div>
-
                 </div>
 
-            </form>
+            </div>
 
-            {{-- DELETE FORM --}}
+        </form>
 
-            <form
-                id="deleteProductForm"
-                method="POST"
-                action="{{ url('/inventory/' . $product->id) }}"
-                style="display:none;"
-            >
-                @csrf
-                @method('DELETE')
-            </form>
+        {{-- DELETE FORM --}}
 
-        </section>
+        <form
+            id="deleteProductForm"
+            method="POST"
+            action="{{ url('/inventory/' . $product->id) }}"
+            style="display:none;"
+        >
+            @csrf
+            @method('DELETE')
+        </form>
 
-        {{-- RIGHT INFORMATION PANEL --}}
+    </section>
 
-        @include('partials.sidebar')
-
-    </div>
-
+</div>
 </main>
 
 <script>
