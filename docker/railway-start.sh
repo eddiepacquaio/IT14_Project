@@ -83,6 +83,13 @@ if [ "$DB_CONNECTION" = "sqlite" ] && [ -n "${DB_DATABASE:-}" ]; then
   chown www-data:www-data "$(dirname "$DB_DATABASE")" 2>/dev/null || true
 fi
 
+# --- Apache MPM ---
+# On Railway the container's mods-enabled/ can contain mpm_event alongside
+# mpm_prefork even though the image build disabled it, which makes Apache exit
+# with "More than one MPM loaded". Enforce a single MPM at start-up.
+a2dismod -f mpm_event mpm_worker >/dev/null 2>&1 || true
+a2enmod mpm_prefork >/dev/null 2>&1 || true
+
 # --- Apache port binding (Railway provides PORT) ---
 if [ "$PORT" != "80" ]; then
   sed -i "s/^Listen 80$/Listen ${PORT}/" /etc/apache2/ports.conf 2>/dev/null || true
