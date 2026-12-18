@@ -106,4 +106,13 @@ APACHE
 fi
 
 echo "==> Track&Tally ready."
+echo "=== RUNTIME APACHE MPM MODULES ==="
+apache2ctl -M 2>&1 | grep -i mpm
+
+echo "=== ENABLED MPM FILES ==="
+ls -la /etc/apache2/mods-enabled | grep -i mpm
+
+echo "=== ALL MPM REFERENCES ==="
+grep -R "mpm_" /etc/apache2/ | grep -v mods-available
+
 exec "$@"
