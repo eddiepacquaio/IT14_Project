@@ -858,6 +858,7 @@
 
         <div class="menu-bottom">
 
+        @include('partials.debtor-user-card')
             <div class="help-card">
                 <i class="fa-solid fa-circle-info"></i>
                 <h4>Need help?</h4>

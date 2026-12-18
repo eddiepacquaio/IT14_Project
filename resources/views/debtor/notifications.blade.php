@@ -206,6 +206,7 @@ body.menu-open{overflow:hidden}
     </nav>
 
     <div class="menu-bottom">
+        @include('partials.debtor-user-card')
         <div class="help-card">
             <i class="fa-solid fa-circle-question"></i>
             <h4>Need help?</h4>
