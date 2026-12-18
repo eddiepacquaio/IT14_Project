@@ -75,13 +75,17 @@ COPY . .
 # Built frontend assets
 COPY --from=frontend /app/public/build ./public/build
 
-# Apache vhost (DocumentRoot -> /public) + startup script
+# Apache vhost (DocumentRoot -> /public) + host-specific startup scripts
 COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/railway-start.sh /usr/local/bin/railway-start.sh
+COPY docker/container-start.sh /usr/local/bin/container-start.sh
 
 RUN sed -i '1s/^\xEF\xBB\xBF//' /usr/local/bin/railway-start.sh \
+    && sed -i '1s/^\xEF\xBB\xBF//' /usr/local/bin/container-start.sh \
     && sed -i 's/\r$//' /usr/local/bin/railway-start.sh \
+    && sed -i 's/\r$//' /usr/local/bin/container-start.sh \
     && chmod +x /usr/local/bin/railway-start.sh \
+    && chmod +x /usr/local/bin/container-start.sh \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
@@ -89,5 +93,5 @@ RUN sed -i '1s/^\xEF\xBB\xBF//' /usr/local/bin/railway-start.sh \
 ENV PORT=8080
 EXPOSE 8080
 
-ENTRYPOINT ["sh", "/usr/local/bin/railway-start.sh"]
+ENTRYPOINT ["sh", "/usr/local/bin/container-start.sh"]
 CMD ["apache2-foreground"]

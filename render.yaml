@@ -9,3 +9,5 @@ services:
     envVars:
       - key: APP_KEY
         generateValue: true
+      - key: SESSION_DRIVER
+        value: file
