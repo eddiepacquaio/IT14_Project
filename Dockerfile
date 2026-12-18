@@ -48,7 +48,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
        pdo_sqlite \
        pdo_mysql \
        pdo_pgsql \
-    && a2enmod rewrite headers \
+    && a2dismod mpm_event mpm_worker || true \
+    && a2enmod mpm_prefork rewrite headers \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
