@@ -14,3 +14,15 @@ storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
+public/private
+public/storage
+public/hot
+storage/app
+storage/*.key
+bootstrap/cache/*.php
+database/**/*.sql
+database/*.sqbpro
+IT14_Project-main
+backup-views
+*.fig
+*.txt
