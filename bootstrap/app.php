@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -11,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Railway / other reverse proxies terminate TLS in front of the app.
+        // Trusting forwarded headers lets Laravel see the real HTTPS scheme and
+        // client IP, which prevents mixed-content URLs and session issues.
+        $middleware->trustProxies(at: '*');
+
         $middleware->validateCsrfTokens(except: ['logout', 'debtor/logout']);
         //
     })

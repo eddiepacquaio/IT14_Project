@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Behind Railway's proxy the app may see an internal HTTP request.
+        // Force generated URLs to HTTPS in production to avoid mixed content.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // tt-credit-limit
         \Illuminate\Support\Facades\Event::listen('eloquent.saving: *', function (string $event, array $data) {
             $model = $data[0];
