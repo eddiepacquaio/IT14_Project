@@ -2,7 +2,7 @@ services:
   app:
     build: .
     container_name: trackandtally
-    command: sh -c "php artisan storage:link --force; chown -R www-data:www-data database storage bootstrap/cache && exec apache2-foreground"
+    command: sh -c "php artisan migrate --force && php artisan storage:link --force && chown -R www-data:www-data database storage bootstrap/cache && exec apache2-foreground"
     ports:
       - "8080:80"
     environment:
