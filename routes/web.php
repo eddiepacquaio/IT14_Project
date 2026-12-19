@@ -340,3 +340,7 @@ Route::get('/inventory/categories',         [CategoryController::class, 'index']
 Route::post('/inventory/categories/rename', [CategoryController::class, 'rename'])->name('categories.rename');
 Route::post('/inventory/categories/delete', [CategoryController::class, 'delete'])->name('categories.delete');
 Route::post('/inventory/categories/assign', [CategoryController::class, 'assign'])->name('categories.assign');
+
+Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');

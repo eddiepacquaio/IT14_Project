@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,9 +54,31 @@
         .total {
             display: flex;
             justify-content: space-between;
-            padding: 20px 0;
+            padding: 20px 0 12px;
             font-size: 20px;
             font-weight: 800;
+        }
+
+        /* AMOUNT RECEIVED + CHANGE */
+        .payment-box {
+            border-top: 1px dashed #dce1e8;
+            padding: 12px 0 16px;
+            margin-bottom: 8px;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .payment-row.change {
+            font-size: 17px;
+            font-weight: 800;
+            color: #247346;
         }
 
         .footer {
@@ -92,6 +113,11 @@
 </head>
 
 <body>
+
+@php
+    $amountReceived = $sale->amount_received ?? $total;
+    $changeAmount   = $sale->change_amount ?? max(0, $amountReceived - $total);
+@endphp
 
 <div class="receipt">
 
@@ -139,6 +165,20 @@
         <span>Total</span>
         <span>₱{{ number_format($total, 2) }}</span>
     </div>
+
+    @if($sale->sale_type !== 'credit')
+        <div class="payment-box">
+            <div class="payment-row">
+                <span>Amount Received</span>
+                <span>₱{{ number_format($amountReceived, 2) }}</span>
+            </div>
+
+            <div class="payment-row change">
+                <span>Change</span>
+                <span>₱{{ number_format($changeAmount, 2) }}</span>
+            </div>
+        </div>
+    @endif
 
     @if($sale->sale_type === 'credit')
         <p><strong>Payment Status:</strong> Unpaid / Utang</p>

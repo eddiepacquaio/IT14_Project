@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,215 +35,35 @@
             padding: 0;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background: var(--cream);
             color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a, button {
+            -webkit-tap-highlight-color: transparent;
         }
 
         button, input, select {
             font: inherit;
         }
 
-        /* SIDEBAR */
-
-        .sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            width: 246px;
-            height: 100vh;
-            background: #192e50;
-            color: white;
-            padding: 26px 15px 28px;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-            border-right: 1px solid rgba(255,255,255,.08);
-            transition: transform .25s ease;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px;
-            margin-bottom: 36px;
-        }
-
-        /* WHITE LOGO COVER - MATCH APP */
-
-        .brand img {
-            width: 43px;
-            height: 43px;
-            object-fit: contain;
-            object-position: center;
-            background: #ffffff;
-            border-radius: 10px;
-            padding: 3px;
-            flex-shrink: 0;
-            display: block;
-        }
-
-        .brand-name {
-            font-size: 18px;
-            font-weight: 900;
-            letter-spacing: -.7px;
-            color: white;
-            white-space: nowrap;
-        }
-
-        .brand-name span {
-            color: var(--gold);
-        }
-
-        .menu-label {
-            color: #8497b4;
-            font-size: 10px;
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            padding: 0 12px;
-            margin-bottom: 13px;
-        }
-
-        .nav-list {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .nav-link {
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            min-height: 48px;
-            color: #d5ddec;
-            text-decoration: none;
-            padding: 13px 15px;
-            border-radius: 11px;
-            font-size: 13px;
-            font-weight: 700;
-            transition: all .2s ease;
-            overflow: hidden;
-        }
-
-        .nav-link i {
-            width: 19px;
-            text-align: center;
-            font-size: 14px;
-            color: #c3cee0;
-            transition: .2s;
-        }
-
-        .nav-link:hover {
-            color: white;
-            background: rgba(255,255,255,.07);
-        }
-
-        .nav-link:hover i {
-            color: var(--gold);
-        }
-
-        .nav-link.active {
-            color: white;
-            background: #344966;
-            box-shadow: inset 3px 0 var(--gold);
-        }
-
-        .nav-link.active i {
-            color: white;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-        }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 27px 10px 20px;
-            border-top: 1px solid rgba(255,255,255,.13);
-            margin-top: 20px;
-        }
-
-        .avatar {
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
-            border-radius: 12px;
-            background: var(--gold);
-            color: var(--navy);
-            display: grid;
-            place-items: center;
-            font-size: 15px;
-            font-weight: 900;
-        }
-
-        .profile-name {
-            font-size: 12px;
-            font-weight: 800;
-            color: white;
-        }
-
-        .profile-store {
-            font-size: 10px;
-            color: #9eafc8;
-            margin-top: 4px;
-        }
-
-        .logout-form {
-            padding: 0;
-        }
-
-        .logout-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            border: none;
-            background: #2a4162;
-            color: white;
-            width: 100%;
-            min-height: 40px;
-            padding: 11px;
-            border-radius: 11px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 800;
-            text-align: center;
-            transition: all .2s ease;
-        }
-
-        .logout-btn:hover {
-            background: #354f73;
-            color: white;
-            transform: translateY(-1px);
-        }
-
-        /* MAIN CONTENT */
+        /* MAIN CONTENT (sidebar styles live in partials/sidebar.blade.php) */
 
         .main {
-            margin-left: 246px;
+            margin-left: var(--sb-w, 245px);
+            width: calc(100% - var(--sb-w, 245px));
+            max-width: 1600px;
             min-height: 100vh;
             padding: 32px 38px 55px;
-        }
-
-        .mobile-top {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .menu-toggle {
-            border: 0;
-            background: var(--navy);
-            color: white;
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            cursor: pointer;
+            transition: margin .25s ease, width .25s ease;
         }
 
         .page-top {
@@ -682,6 +501,7 @@
             place-items: center;
             color: var(--gold-light);
             font-size: 20px;
+            flex-shrink: 0;
         }
 
         .outstanding-label {
@@ -853,21 +673,11 @@
             flex: 1;
         }
 
-        /* MOBILE OVERLAY */
-
-        .mobile-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.45);
-            z-index: 90;
-        }
-
         /* RESPONSIVE */
 
-        @media(max-width: 1100px) {
+        @media (min-width: 761px) and (max-width: 1100px) {
             .main {
-                padding: 28px 25px;
+                padding: 25px 23px 45px;
             }
 
             .metrics {
@@ -875,26 +685,19 @@
             }
         }
 
-        @media(max-width: 760px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .mobile-overlay.show {
-                display: block;
+        @media (max-width: 760px) {
+            body {
+                padding-bottom: 15px;
             }
 
             .main {
+                width: 100%;
                 margin-left: 0;
-                padding: 18px 15px 35px;
+                padding: 22px 17px 35px;
             }
 
-            .mobile-top {
-                display: flex;
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
             }
 
             .page-top {
@@ -945,7 +748,11 @@
             }
         }
 
-        @media(max-width: 420px) {
+        @media (max-width: 420px) {
+            .main {
+                padding: 19px 13px 35px;
+            }
+
             .metrics {
                 gap: 9px;
             }
@@ -966,8 +773,23 @@
                 padding: 16px;
             }
         }
+
+        @media (max-width: 340px) {
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
     </style>
-    @include('partials.sidebar-styles')
 </head>
 
 <body>
@@ -996,29 +818,18 @@
     $currentUser = auth()->user();
     $ownerName = $currentUser?->owner_name ?? $currentUser?->name ?? 'Store Owner';
     $storeName = $currentUser?->store_name ?? 'Susan Store';
+
+    // same variable names as the dashboard, in case the sidebar partial uses them
+    $displayName = $ownerName;
+    $displayStore = $storeName;
 @endphp
 
-<div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
-
-<!-- SIDEBAR -->
-
+{{-- SIDEBAR (shared with dashboard) --}}
 @include('partials.sidebar')
 
 <!-- MAIN CONTENT -->
 
 <main class="main">
-
-    <div class="mobile-top">
-
-        <button class="menu-toggle" onclick="openSidebar()" aria-label="Open menu">
-            <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <strong style="color:var(--navy)">
-            Track<span style="color:var(--gold)">&</span>Tally
-        </strong>
-
-    </div>
 
     <!-- PAGE HEADER -->
 
@@ -1816,16 +1627,6 @@
 
 <script>
 
-    function openSidebar() {
-        document.getElementById('sidebar').classList.add('open');
-        document.getElementById('mobileOverlay').classList.add('show');
-    }
-
-    function closeSidebar() {
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('mobileOverlay').classList.remove('show');
-    }
-
     function applyHistoryFilters() {
 
         const type = document.getElementById('typeFilter').value;
@@ -1860,47 +1661,6 @@
 
 </script>
 
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-window.addEventListener('load', () => {
-    const all = [...document.querySelectorAll('body *')];
-    const side = all.find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    if (side) side.style.setProperty('display', 'none', 'important');
-    document.querySelectorAll('.fa-bars').forEach(i => (i.closest('button, a') || i).style.setProperty('display', 'none', 'important'));
-    all.forEach(e => {
-        const s = getComputedStyle(e);
-        ['margin-left', 'padding-left'].forEach(p => {
-            const v = parseFloat(s.getPropertyValue(p));
-            if (v >= 200 && v <= 360) e.style.setProperty(p, p === 'padding-left' ? '24px' : '0', 'important');
-        });
-        if (s.display === 'grid' && side && e === side.parentElement) e.style.display = 'block';
-    });
-});
-</script>
-@endif
-@if(request()->is('inventory/restock', 'inventory/stock-history', 'inventory/*/edit'))
-<script>
-/* center-page */
-window.addEventListener('load', () => {
-    let node = [...document.querySelectorAll('body *')].find(e => /main menu/i.test(e.textContent) && ['fixed', 'sticky'].includes(getComputedStyle(e).position))
-        || document.querySelector('aside, .sidebar');
-    let main = null;
-    while (node && node !== document.body && !main) {
-        main = [...node.parentElement.children].find(e => e !== node && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.offsetWidth > 500);
-        node = node.parentElement;
-    }
-    if (!main) return;
-    const set = (p, v) => main.style.setProperty(p, v, 'important');
-    set('box-sizing', 'border-box');
-    set('width', '100%');
-    set('max-width', '1300px');
-    set('margin', '0 auto');
-    set('padding-left', '32px');
-    set('padding-right', '32px');
-});
-</script>
-@endif
 
 <style>
 /* table-align */
