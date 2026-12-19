@@ -973,8 +973,8 @@
         return (float) ($debtor->balance ?? $debtor->total_balance ?? 0) <= 0;
     })->count();
 
-    $userName = session('full_name') ?? 'Susan Mae';
-    $storeName = session('store_name') ?? 'Susan Store';
+    $userName = session('full_name') ?? 'Store Owner';
+    $storeName = session('store_name') ?? 'My Store';
 @endphp
 
 <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Open navigation">
