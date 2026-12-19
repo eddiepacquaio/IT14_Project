@@ -822,15 +822,11 @@
 
     $currentUser = auth()->user();
     $ownerName = $currentUser?->owner_name ?? $currentUser?->name ?? 'Store Owner';
-<<<<<<< HEAD
     $storeName = $currentUser?->store_name ?? 'Susan Store';
 
     // same variable names as the dashboard, in case the sidebar partial uses them
     $displayName = $ownerName;
     $displayStore = $storeName;
-=======
-    $storeName = $currentUser?->store_name ?? 'My Store';
->>>>>>> 19d2009d8643b52e587ecf6e8472e2b7ce08b880
 @endphp
 
 {{-- SIDEBAR (shared with dashboard) --}}
