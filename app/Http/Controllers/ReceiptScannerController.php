@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -31,7 +32,8 @@ class ReceiptScannerController extends Controller
 
             $ocr = new TesseractOCR($fullPath);
 
-            $text = $ocr->lang('eng')->run();
+            // psm(6) reads the receipt as one block of text, line by line (keeps columns on the same row)
+            $text = $ocr->lang('eng')->psm(6)->run();
 
             $items = $this->extractItems($text);
 
@@ -60,19 +62,34 @@ class ReceiptScannerController extends Controller
         $items = [];
         $skip = '/total|vat|tin\b|bill|date|payment|transaction|change|thank|come again|street|city|cash|receipt|invoice/i';
 
+        // Currency symbol / OCR junk before a price: ₱, P, PHP, £, ?, etc.
+        $cur = '[^\d\s]{0,3}';
+        $num = '(\d[\d,]*\.\d{2})';
+
         foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
             $line = trim($line);
             if ($line === '' || preg_match($skip, $line)) continue;
 
-            if (preg_match('/^(\d{1,3})\s+(.+?)\s+(\d[\d,]*\.\d{2})(?:\s+(\d[\d,]*\.\d{2}))?$/', $line, $m)) {
+            // Format 1: "2 Milk 1L 54.00 108.00"  (qty first)
+            if (preg_match('/^(\d{1,3})\s+(.+?)\s+' . $cur . $num . '(?:\s+' . $cur . $num . ')?$/u', $line, $m)) {
                 $qty = max(1, (int) $m[1]);
+                $name = $m[2];
                 $price = (float) str_replace(',', '', $m[3]);
                 if (!isset($m[4])) $price = round($price / $qty, 2);
-                $name = $m[2];
+
+            // Format 2: "Milk 1L   2   P54.00   P108.00"  (name first, like SM receipts)
+            } elseif (preg_match('/^(.+?)\s+(\d{1,3})\s+' . $cur . $num . '(?:\s+' . $cur . $num . ')?$/u', $line, $m)) {
+                $name = $m[1];
+                $qty = max(1, (int) $m[2]);
+                $price = (float) str_replace(',', '', $m[3]);
+                if (!isset($m[4])) $price = round($price / $qty, 2);
+
+            // Format 3: "2 Milk"  (qty + name only)
             } elseif (preg_match('/^(\d{1,3})\s+([A-Za-z].+)$/', $line, $m)) {
                 $qty = max(1, (int) $m[1]);
                 $price = 0;
                 $name = $m[2];
+
             } else {
                 continue;
             }
@@ -133,10 +150,18 @@ class ReceiptScannerController extends Controller
                             ]);
                         }
                         $target->increment('stock_quantity', (float) $item['quantity']);
+
+                        // Record in Stock History
+                        StockMovement::create([
+                            'product_id' => $target->id,
+                            'type'       => 'in',
+                            'quantity'   => (float) $item['quantity'],
+                            'note'       => 'Receipt scan import',
+                        ]);
                         continue;
                     }
 
-                    DB::table('products')->insert([
+                    $productId = DB::table('products')->insertGetId([
                         'user_id' => $userId,
                         'name' => $name,
                         'category' => $category,
@@ -147,6 +172,14 @@ class ReceiptScannerController extends Controller
                         'stock_quantity' => $item['quantity'],
                         'low_stock_threshold' => 5,
                         'created_at' => now(),
+                    ]);
+
+                    // Record in Stock History
+                    StockMovement::create([
+                        'product_id' => $productId,
+                        'type'       => 'in',
+                        'quantity'   => (float) $item['quantity'],
+                        'note'       => 'Receipt scan import',
                     ]);
                 }
             }, 3);
