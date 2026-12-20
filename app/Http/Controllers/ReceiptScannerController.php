@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use thiagoalessio\TesseractOCR\TesseractOCR;
 
@@ -98,47 +99,65 @@ class ReceiptScannerController extends Controller
         $userId = auth()->id() ?? session('user_id');
         abort_unless($userId, 403);
 
-        DB::transaction(function () use ($request, $userId) {
-            foreach ($request->items as $item) {
-                $name = trim($item['name']);
-                $category = trim($item['category']);
-                $price = round((float) $item['price'], 2);
-                $action = $item['action'] ?? '';
+        // FIX: make SQLite wait for a competing writer (up to 5s) instead of
+        // failing immediately with "database is locked". Must run outside the
+        // transaction. Harmless on other database drivers.
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            DB::statement('PRAGMA busy_timeout = 5000');
+        }
 
-                $matches = Product::where('user_id', $userId)
-                    ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
-                    ->whereRaw('LOWER(category) = ?', [mb_strtolower($category)])
-                    ->get();
+        try {
+            // FIX: retry up to 3 times if the database is still locked.
+            // Laravel treats "database is locked" as a retryable concurrency error.
+            DB::transaction(function () use ($request, $userId) {
+                foreach ($request->items as $item) {
+                    $name = trim($item['name']);
+                    $category = trim($item['category']);
+                    $price = round((float) $item['price'], 2);
+                    $action = $item['action'] ?? '';
 
-                $same = $matches->first(fn ($p) => abs($p->unit_price - $price) < 0.005);
-                $target = $same ?: (in_array($action, ['update', 'keep']) ? $matches->first() : null);
+                    $matches = Product::where('user_id', $userId)
+                        ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                        ->whereRaw('LOWER(category) = ?', [mb_strtolower($category)])
+                        ->get();
 
-                if ($target) {
-                    if (!$same && $action === 'update') {
-                        DB::table('products')->where('id', $target->id)->update([
-                            'unit_price' => $price,
-                            'item_price' => $item['package_price'],
-                            'measurement_value' => $item['per_pack'],
-                        ]);
+                    $same = $matches->first(fn ($p) => abs($p->unit_price - $price) < 0.005);
+                    $target = $same ?: (in_array($action, ['update', 'keep']) ? $matches->first() : null);
+
+                    if ($target) {
+                        if (!$same && $action === 'update') {
+                            DB::table('products')->where('id', $target->id)->update([
+                                'unit_price' => $price,
+                                'item_price' => $item['package_price'],
+                                'measurement_value' => $item['per_pack'],
+                            ]);
+                        }
+                        $target->increment('stock_quantity', (float) $item['quantity']);
+                        continue;
                     }
-                    $target->increment('stock_quantity', (float) $item['quantity']);
-                    continue;
-                }
 
-                DB::table('products')->insert([
-                    'user_id' => $userId,
-                    'name' => $name,
-                    'category' => $category,
-                    'unit' => 'pcs',
-                    'measurement_value' => $item['per_pack'],
-                    'item_price' => $item['package_price'],
-                    'unit_price' => $price,
-                    'stock_quantity' => $item['quantity'],
-                    'low_stock_threshold' => 5,
-                    'created_at' => now(),
-                ]);
-            }
-        });
+                    DB::table('products')->insert([
+                        'user_id' => $userId,
+                        'name' => $name,
+                        'category' => $category,
+                        'unit' => 'pcs',
+                        'measurement_value' => $item['per_pack'],
+                        'item_price' => $item['package_price'],
+                        'unit_price' => $price,
+                        'stock_quantity' => $item['quantity'],
+                        'low_stock_threshold' => 5,
+                        'created_at' => now(),
+                    ]);
+                }
+            }, 3);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // FIX: show a friendly message instead of a 500 error page.
+            Log::error('Receipt import failed: ' . $e->getMessage());
+
+            return back()
+                ->withInput()
+                ->withErrors(['items' => 'The database is busy. Please wait a moment and try again.']);
+        }
 
         return redirect()->route('inventory.index')->with('success', 'Receipt items imported!');
     }
