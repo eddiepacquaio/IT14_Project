@@ -127,6 +127,7 @@ class ReceiptScannerController extends Controller
                     $name = trim($item['name']);
                     $category = trim($item['category']);
                     $price = round((float) $item['price'], 2);
+                    $qty = (float) $item['quantity'];
                     $action = $item['action'] ?? '';
 
                     $matches = Product::where('user_id', $userId)
@@ -145,13 +146,17 @@ class ReceiptScannerController extends Controller
                                 'measurement_value' => $item['per_pack'],
                             ]);
                         }
-                        $target->increment('stock_quantity', (float) $item['quantity']);
+
+                        $before = (float) $target->stock_quantity;
+                        $target->increment('stock_quantity', $qty);
 
                         StockMovement::create([
-                            'product_id' => $target->id,
-                            'type'       => 'in',
-                            'quantity'   => (float) $item['quantity'],
-                            'note'       => 'Receipt scan import',
+                            'product_id'   => $target->id,
+                            'type'         => 'import',
+                            'quantity'     => $qty,
+                            'stock_before' => $before,
+                            'stock_after'  => $before + $qty,
+                            'note'         => 'Imported from receipt scan',
                         ]);
                         continue;
                     }
@@ -164,16 +169,18 @@ class ReceiptScannerController extends Controller
                         'measurement_value' => $item['per_pack'],
                         'item_price' => $item['package_price'],
                         'unit_price' => $price,
-                        'stock_quantity' => $item['quantity'],
+                        'stock_quantity' => $qty,
                         'low_stock_threshold' => 5,
                         'created_at' => now(),
                     ]);
 
                     StockMovement::create([
-                        'product_id' => $productId,
-                        'type'       => 'in',
-                        'quantity'   => (float) $item['quantity'],
-                        'note'       => 'Receipt scan import',
+                        'product_id'   => $productId,
+                        'type'         => 'import',
+                        'quantity'     => $qty,
+                        'stock_before' => 0,
+                        'stock_after'  => $qty,
+                        'note'         => 'Imported from receipt scan',
                     ]);
                 }
             }, 3);
@@ -181,8 +188,8 @@ class ReceiptScannerController extends Controller
             Log::error('Receipt import failed: ' . $e->getMessage());
 
             $msg = $e instanceof \Illuminate\Database\QueryException
-                ? 'The database is busy or rejected the data. Please try again. (' . $e->getMessage() . ')'
-                : 'Import failed: ' . $e->getMessage();
+                ? 'The database is busy or rejected the data. Please try again.'
+                : 'Import failed. Please check your items and try again.';
 
             if ($request->expectsJson()) {
                 return response()->json(['message' => $msg], 500);

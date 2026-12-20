@@ -2,180 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use thiagoalessio\TesseractOCR\TesseractOCR;
 
-class ReceiptScannerController extends Controller
+class StockHistoryController extends Controller
 {
-    // Display the receipt scanner
-    public function index()
+    public function index(Request $request)
     {
-        return view('receipts.scanner');
-    }
-
-    // Upload receipt and read it using OCR
-    public function scan(Request $request)
-    {
-        $request->validate([
-            'receipt' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
-        ]);
-
-        $path = $request->file('receipt')->store('receipts', 'public');
-
-        try {
-            $fullPath = Storage::disk('public')->path($path);
-
-            $ocr = new TesseractOCR($fullPath);
-
-            $text = $ocr->lang('eng')->run();
-
-            $items = $this->extractItems($text);
-
-            return view('receipts.review', [
-                'items' => $items,
-                'ocrText' => $text,
-                'receiptPath' => $path,
-            ]);
-
-        } catch (\Throwable $e) {
-            Storage::disk('public')->delete($path);
-
-            if ($request->ajax()) {
-                return response()->json(['message' => 'OCR failed: ' . $e->getMessage()], 422);
-            }
-
-            return back()->withErrors([
-                'receipt' => 'OCR failed: ' . $e->getMessage()
-            ]);
-        }
-    }
-
-    // Extract possible product names and quantities
-    private function extractItems($text)
-    {
-        $items = [];
-        $skip = '/total|vat|tin\b|bill|date|payment|transaction|change|thank|come again|street|city|cash|receipt|invoice/i';
-
-        foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
-            $line = trim($line);
-            if ($line === '' || preg_match($skip, $line)) continue;
-
-            if (preg_match('/^(\d{1,3})\s+(.+?)\s+(\d[\d,]*\.\d{2})(?:\s+(\d[\d,]*\.\d{2}))?$/', $line, $m)) {
-                $qty = max(1, (int) $m[1]);
-                $price = (float) str_replace(',', '', $m[3]);
-                if (!isset($m[4])) $price = round($price / $qty, 2);
-                $name = $m[2];
-            } elseif (preg_match('/^(\d{1,3})\s+([A-Za-z].+)$/', $line, $m)) {
-                $qty = max(1, (int) $m[1]);
-                $price = 0;
-                $name = $m[2];
-            } else {
-                continue;
-            }
-
-            $items[] = ['name' => trim($name), 'quantity' => $qty, 'price' => $price];
-        }
-
-        return $items;
-    }
-
-    // Import reviewed items into inventory
-    public function import(Request $request)
-    {
-        $request->validate([
-            'items' => 'required|array|min:1',
-            'items.*.name' => 'required|string|max:255',
-            'items.*.category' => 'required|string|max:255',
-            'items.*.quantity' => 'required|numeric|min:0.01',
-            'items.*.price' => 'required|numeric|min:0',
-            'items.*.package_price' => 'required|numeric|min:0',
-            'items.*.per_pack' => 'required|numeric|min:0.01',
-        ]);
-
         $userId = auth()->id() ?? session('user_id');
         abort_unless($userId, 403);
 
-        // FIX: make SQLite wait for a competing writer (up to 5s) instead of
-        // failing immediately with "database is locked". Must run outside the
-        // transaction. Harmless on other database drivers.
-        if (DB::connection()->getDriverName() === 'sqlite') {
-            DB::statement('PRAGMA busy_timeout = 5000');
-        }
+        $movements = StockMovement::with('product')
+            ->whereHas('product', fn ($q) => $q->where('user_id', $userId))
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->whereHas('product', fn ($p) =>
+                    $p->where('name', 'like', '%' . $request->search . '%'));
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
 
-        try {
-            // FIX: retry up to 3 times if the database is still locked.
-            // Laravel treats "database is locked" as a retryable concurrency error.
-            DB::transaction(function () use ($request, $userId) {
-                foreach ($request->items as $item) {
-                    $name = trim($item['name']);
-                    $category = trim($item['category']);
-                    $price = round((float) $item['price'], 2);
-                    $action = $item['action'] ?? '';
-
-                    $matches = Product::where('user_id', $userId)
-                        ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
-                        ->whereRaw('LOWER(category) = ?', [mb_strtolower($category)])
-                        ->get();
-
-                    $same = $matches->first(fn ($p) => abs($p->unit_price - $price) < 0.005);
-                    $target = $same ?: (in_array($action, ['update', 'keep']) ? $matches->first() : null);
-
-                    if ($target) {
-                        if (!$same && $action === 'update') {
-                            DB::table('products')->where('id', $target->id)->update([
-                                'unit_price' => $price,
-                                'item_price' => $item['package_price'],
-                                'measurement_value' => $item['per_pack'],
-                            ]);
-                        }
-                        $target->increment('stock_quantity', (float) $item['quantity']);
-
-                        // Record in Stock History
-                        StockMovement::create([
-                            'product_id' => $target->id,
-                            'type'       => 'in',
-                            'quantity'   => (float) $item['quantity'],
-                            'note'       => 'Receipt scan import',
-                        ]);
-                        continue;
-                    }
-
-                    $productId = DB::table('products')->insertGetId([
-                        'user_id' => $userId,
-                        'name' => $name,
-                        'category' => $category,
-                        'unit' => 'pcs',
-                        'measurement_value' => $item['per_pack'],
-                        'item_price' => $item['package_price'],
-                        'unit_price' => $price,
-                        'stock_quantity' => $item['quantity'],
-                        'low_stock_threshold' => 5,
-                        'created_at' => now(),
-                    ]);
-
-                    // Record in Stock History
-                    StockMovement::create([
-                        'product_id' => $productId,
-                        'type'       => 'in',
-                        'quantity'   => (float) $item['quantity'],
-                        'note'       => 'Receipt scan import',
-                    ]);
-                }
-            }, 3);
-        } catch (\Illuminate\Database\QueryException $e) {
-            // FIX: show a friendly message instead of a 500 error page.
-            Log::error('Receipt import failed: ' . $e->getMessage());
-
-            return back()
-                ->withInput()
-                ->withErrors(['items' => 'The database is busy. Please wait a moment and try again.']);
-        }
-
-        return redirect()->route('inventory.index')->with('success', 'Receipt items imported!');
+        return view('inventory.stock-history', compact('movements'));
     }
 }
