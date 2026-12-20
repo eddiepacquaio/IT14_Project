@@ -114,11 +114,6 @@
 
 <body>
 
-@php
-    $amountReceived = $sale->amount_received ?? $total;
-    $changeAmount   = $sale->change_amount ?? max(0, $amountReceived - $total);
-@endphp
-
 <div class="receipt">
 
     <div class="brand">
@@ -166,7 +161,8 @@
         <span>₱{{ number_format($total, 2) }}</span>
     </div>
 
-    @if($sale->sale_type !== 'credit')
+    {{-- Amount received and change (example: total 25, received 100, change 75) --}}
+    @if($sale->sale_type !== 'credit' && $amountReceived !== null)
         <div class="payment-box">
             <div class="payment-row">
                 <span>Amount Received</span>

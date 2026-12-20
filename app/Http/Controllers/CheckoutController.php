@@ -40,6 +40,7 @@ class CheckoutController extends Controller
             'payment_method' => 'nullable|string|max:50',
             'payment_provider' => 'nullable|string|max:100',
             'payment_reference' => 'nullable|string|max:255',
+            'amount_received' => 'nullable|numeric|min:0',
         ]);
 
         $cart = session()->get('sell_cart', []);
@@ -55,111 +56,153 @@ class CheckoutController extends Controller
             ])->withInput();
         }
 
-        $saleId = DB::transaction(function () use ($request, $cart) {
-            $userId = Auth::id() ?? session('user_id');
-            $total = 0;
+        // ---- Cash: validate the amount received (change is calculated on the receipt) ----
+        $cartTotal = collect($cart)->sum(fn ($i) => $i['unit_price'] * $i['quantity']);
+        $amountReceived = null;
 
-            foreach ($cart as $item) {
-                $total += $item['unit_price'] * $item['quantity'];
+        if ($request->sale_type === 'cash') {
+            $isCashPayment = strtolower($request->payment_method ?: 'cash') === 'cash';
+
+            if ($isCashPayment) {
+                $received = $request->input('amount_received',
+                    $request->input('cash_received', $request->input('amount_paid')));
+
+                if ($received === null || $received === '' || !is_numeric($received)) {
+                    return back()->withErrors([
+                        'amount_received' => 'Please enter the amount received.'
+                    ])->withInput();
+                }
+
+                $received = round((float) $received, 2);
+
+                if ($received + 0.005 < $cartTotal) {
+                    return back()->withErrors([
+                        'amount_received' => 'Amount received is less than the total.'
+                    ])->withInput();
+                }
+
+                $amountReceived = $received;
+            } else {
+                // GCash / e-wallet: paid exactly the total
+                $amountReceived = round((float) $cartTotal, 2);
             }
+        }
 
-            $debtor = null;
-            $currentBalance = 0;
+        try {
+            $saleId = DB::transaction(function () use ($request, $cart) {
+                $userId = Auth::id() ?? session('user_id');
+                $total = 0;
 
-            if ($request->sale_type === 'credit') {
-                $debtor = DB::table('debtors')
-                    ->where('id', $request->debtor_id)
-                    ->where('user_id', $userId)
-                    ->whereNull('deleted_at')
-                    ->first();
-
-                if (!$debtor) {
-                    throw new \RuntimeException('Selected debtor does not exist.');
+                foreach ($cart as $item) {
+                    $total += $item['unit_price'] * $item['quantity'];
                 }
 
-                $currentBalance = $this->getBalance($debtor->id, $userId);
+                $debtor = null;
+                $currentBalance = 0;
 
-                // Check the existing balance plus this sale against the limit
-                if (
-                    $debtor->credit_limit > 0 &&
-                    $currentBalance + $total > (float) $debtor->credit_limit
-                ) {
-                    throw new \RuntimeException('Sale exceeds the debtor credit limit.');
-                }
-            }
+                if ($request->sale_type === 'credit') {
+                    $debtor = DB::table('debtors')
+                        ->where('id', $request->debtor_id)
+                        ->where('user_id', $userId)
+                        ->whereNull('deleted_at')
+                        ->first();
 
-            $saleId = DB::table('sales')->insertGetId([
-                'user_id' => $userId,
-                'debtor_id' => $debtor->id ?? null,
-                'sale_type' => $request->sale_type,
-                'total_amount' => $total,
-                'customer_name' => $debtor->full_name ?? $request->customer_name,
-                'payment_method' => $request->sale_type === 'cash'
-                    ? ($request->payment_method ?: 'cash')
-                    : 'credit',
-                'payment_provider' => $request->payment_provider,
-                'payment_reference' => $request->payment_reference,
-                'created_at' => now(),
-            ]);
+                    if (!$debtor) {
+                        throw new \RuntimeException('Selected debtor does not exist.');
+                    }
 
-            $soldItems = [];
+                    $currentBalance = $this->getBalance($debtor->id, $userId);
 
-            foreach ($cart as $item) {
-                $product = DB::table('products')
-                    ->where('id', $item['product_id'])
-                    ->where('user_id', $userId)
-                    ->lockForUpdate()
-                    ->first();
-
-                if (!$product) {
-                    throw new \RuntimeException('A product in your cart no longer exists.');
+                    if (
+                        $debtor->credit_limit > 0 &&
+                        $currentBalance + $total > (float) $debtor->credit_limit
+                    ) {
+                        throw new \RuntimeException('Sale exceeds the debtor credit limit.');
+                    }
                 }
 
-                if ((int) $product->stock_quantity < (int) $item['quantity']) {
-                    throw new \RuntimeException('Insufficient stock for ' . $product->name);
-                }
-
-                DB::table('products')
-                    ->where('id', $product->id)
-                    ->decrement('stock_quantity', $item['quantity']);
-
-                DB::table('sale_items')->insert([
-                    'sale_id' => $saleId,
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'unit_price' => $item['unit_price'],
-                    'quantity' => $item['quantity'],
-                ]);
-
-                $soldItems[] = $product->name . ' x' . $item['quantity'];
-            }
-
-            // Record the utang in the debtor's transaction history
-            if ($debtor) {
-                $data = [
+                $saleData = [
                     'user_id' => $userId,
-                    'debtor_id' => $debtor->id,
-                    'sale_id' => $saleId,
-                    'type' => 'credit',
-                    'transaction_type' => 'credit_purchase',
-                    'amount' => $total,
-                    'balance' => $currentBalance + $total,
-                    'balance_after' => $currentBalance + $total,
-                    'description' => implode(', ', $soldItems),
+                    'debtor_id' => $debtor->id ?? null,
+                    'sale_type' => $request->sale_type,
+                    'total_amount' => $total,
+                    'customer_name' => $debtor->full_name ?? $request->customer_name,
+                    'payment_method' => $request->sale_type === 'cash'
+                        ? ($request->payment_method ?: 'cash')
+                        : 'credit',
+                    'payment_provider' => $request->payment_provider,
+                    'payment_reference' => $request->payment_reference,
                     'created_at' => now(),
-                    'updated_at' => now(),
                 ];
 
-                // Keep only the columns that the table actually has
-                $columns = Schema::getColumnListing('transactions');
-
-                DB::table('transactions')->insert(
-                    array_intersect_key($data, array_flip($columns))
+                $saleId = DB::table('sales')->insertGetId(
+                    array_intersect_key($saleData, array_flip(Schema::getColumnListing('sales')))
                 );
-            }
 
-            return $saleId;
-        });
+                $soldItems = [];
+
+                foreach ($cart as $item) {
+                    $product = DB::table('products')
+                        ->where('id', $item['product_id'])
+                        ->where('user_id', $userId)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$product) {
+                        throw new \RuntimeException('A product in your cart no longer exists.');
+                    }
+
+                    if ((int) $product->stock_quantity < (int) $item['quantity']) {
+                        throw new \RuntimeException('Insufficient stock for ' . $product->name);
+                    }
+
+                    DB::table('products')
+                        ->where('id', $product->id)
+                        ->decrement('stock_quantity', $item['quantity']);
+
+                    DB::table('sale_items')->insert([
+                        'sale_id' => $saleId,
+                        'product_id' => $product->id,
+                        'product_name' => $product->name,
+                        'unit_price' => $item['unit_price'],
+                        'quantity' => $item['quantity'],
+                    ]);
+
+                    $soldItems[] = $product->name . ' x' . $item['quantity'];
+                }
+
+                if ($debtor) {
+                    $data = [
+                        'user_id' => $userId,
+                        'debtor_id' => $debtor->id,
+                        'sale_id' => $saleId,
+                        'type' => 'credit',
+                        'transaction_type' => 'credit_purchase',
+                        'amount' => $total,
+                        'balance' => $currentBalance + $total,
+                        'balance_after' => $currentBalance + $total,
+                        'description' => implode(', ', $soldItems),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+
+                    $columns = Schema::getColumnListing('transactions');
+
+                    DB::table('transactions')->insert(
+                        array_intersect_key($data, array_flip($columns))
+                    );
+                }
+
+                return $saleId;
+            });
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['checkout' => $e->getMessage()])->withInput();
+        }
+
+        // Remember the amount received for this receipt (no database column needed)
+        if ($amountReceived !== null) {
+            session()->put('receipt_received.' . $saleId, $amountReceived);
+        }
 
         session()->forget('sell_cart');
 
@@ -184,7 +227,13 @@ class CheckoutController extends Controller
             return $item->unit_price * $item->quantity;
         });
 
-        return view('sell.receipt', compact('sale', 'items', 'total'));
+        // Amount received comes from the session; change is calculated right here
+        $amountReceived = session('receipt_received.' . $sale->id);
+        $changeAmount = $amountReceived !== null
+            ? max(0, round($amountReceived - $total, 2))
+            : null;
+
+        return view('sell.receipt', compact('sale', 'items', 'total', 'amountReceived', 'changeAmount'));
     }
 
     private function getBalance($debtorId, $userId): float
