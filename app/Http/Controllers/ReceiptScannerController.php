@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -32,7 +32,7 @@ class ReceiptScannerController extends Controller
 
             $ocr = new TesseractOCR($fullPath);
 
-            // psm(6) reads the receipt as one block of text, line by line (keeps columns on the same row)
+            // psm(6) reads the receipt as one block of text, line by line
             $text = $ocr->lang('eng')->psm(6)->run();
 
             $items = $this->extractItems($text);
@@ -62,7 +62,7 @@ class ReceiptScannerController extends Controller
         $items = [];
         $skip = '/total|vat|tin\b|bill|date|payment|transaction|change|thank|come again|street|city|cash|receipt|invoice/i';
 
-        // Currency symbol / OCR junk before a price: ₱, P, PHP, £, ?, etc.
+        // Currency symbol / OCR junk before a price: ₱, P, PHP, etc.
         $cur = '[^\d\s]{0,3}';
         $num = '(\d[\d,]*\.\d{2})';
 
@@ -100,7 +100,7 @@ class ReceiptScannerController extends Controller
         return $items;
     }
 
-    // Import reviewed items into inventory
+    // Import reviewed items into the products table, then go to Inventory
     public function import(Request $request)
     {
         $request->validate([
@@ -116,16 +116,12 @@ class ReceiptScannerController extends Controller
         $userId = auth()->id() ?? session('user_id');
         abort_unless($userId, 403);
 
-        // FIX: make SQLite wait for a competing writer (up to 5s) instead of
-        // failing immediately with "database is locked". Must run outside the
-        // transaction. Harmless on other database drivers.
+        // Make SQLite wait for a competing writer instead of "database is locked"
         if (DB::connection()->getDriverName() === 'sqlite') {
             DB::statement('PRAGMA busy_timeout = 5000');
         }
 
         try {
-            // FIX: retry up to 3 times if the database is still locked.
-            // Laravel treats "database is locked" as a retryable concurrency error.
             DB::transaction(function () use ($request, $userId) {
                 foreach ($request->items as $item) {
                     $name = trim($item['name']);
@@ -151,7 +147,6 @@ class ReceiptScannerController extends Controller
                         }
                         $target->increment('stock_quantity', (float) $item['quantity']);
 
-                        // Record in Stock History
                         StockMovement::create([
                             'product_id' => $target->id,
                             'type'       => 'in',
@@ -174,7 +169,6 @@ class ReceiptScannerController extends Controller
                         'created_at' => now(),
                     ]);
 
-                    // Record in Stock History
                     StockMovement::create([
                         'product_id' => $productId,
                         'type'       => 'in',
@@ -183,13 +177,22 @@ class ReceiptScannerController extends Controller
                     ]);
                 }
             }, 3);
-        } catch (\Illuminate\Database\QueryException $e) {
-            // FIX: show a friendly message instead of a 500 error page.
+        } catch (\Throwable $e) {
             Log::error('Receipt import failed: ' . $e->getMessage());
 
-            return back()
-                ->withInput()
-                ->withErrors(['items' => 'The database is busy. Please wait a moment and try again.']);
+            $msg = $e instanceof \Illuminate\Database\QueryException
+                ? 'The database is busy or rejected the data. Please try again. (' . $e->getMessage() . ')'
+                : 'Import failed: ' . $e->getMessage();
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $msg], 500);
+            }
+
+            return back()->withInput()->withErrors(['items' => $msg]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['redirect' => route('inventory.index')]);
         }
 
         return redirect()->route('inventory.index')->with('success', 'Receipt items imported!');
