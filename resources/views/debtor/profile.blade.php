@@ -147,6 +147,22 @@
         .welcome h1 { font-size:30px; }
         .bottom-nav { display:none; }
     }
+
+    /* ===== 11. MODALS ===== */
+    .modal-backdrop { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(10,20,35,.6); opacity:0; visibility:hidden; transition:.2s; }
+    .modal-backdrop.show { opacity:1; visibility:visible; }
+    .modal-box { width:100%; max-width:380px; padding:26px 22px 20px; border-radius:18px; background:#fff; text-align:center; box-shadow:0 20px 50px rgba(10,20,35,.35); transform:translateY(14px) scale(.97); transition:.2s; }
+    .modal-backdrop.show .modal-box { transform:none; }
+    .modal-icon { width:60px; height:60px; margin:0 auto 14px; display:grid; place-items:center; border-radius:50%; font-size:24px; }
+    .modal-icon.confirm { background:#fff5dc; color:#c39432; }
+    .modal-icon.warning { background:#fff0ef; color:#d64545; }
+    .modal-box h3 { font-size:18px; margin-bottom:8px; }
+    .modal-box p { color:var(--muted); font-size:14px; line-height:1.7; margin-bottom:20px; }
+    .modal-actions { display:flex; gap:10px; }
+    .modal-actions button { flex:1; padding:13px; border:0; border-radius:10px; font-size:14px; font-weight:800; cursor:pointer; }
+    .btn-cancel { background:#eef1f5; color:var(--navy); }
+    .btn-confirm { background:var(--gold); color:var(--navy); }
+    .btn-ok { background:var(--navy); color:#fff; }
 </style>
 </head>
 <body>
@@ -160,6 +176,9 @@
     $address = $debtor->address ?? null;
     $initial = strtoupper(substr(trim($debtorName), 0, 1));
     $createdAt = !empty($debtor->created_at) ? \Carbon\Carbon::parse($debtor->created_at) : null;
+
+    // Warning modal data sent from the controller
+    $passwordModal = session('password_modal');
 @endphp
 
 <div class="phone">
@@ -340,7 +359,7 @@
                 <i class="fa-solid fa-key"></i>
             </div>
 
-            <form action="{{ route('debtor.profile.password') }}" method="POST">
+            <form action="{{ route('debtor.profile.password') }}" method="POST" id="passwordForm">
                 @csrf
                 @method('PUT')
 
@@ -395,6 +414,31 @@
     <button type="button" class="active" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i><span>More</span></button>
 </nav>
 
+<!-- ===== CONFIRM MODAL ===== -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+        <div class="modal-icon confirm"><i class="fa-solid fa-key"></i></div>
+        <h3 id="confirmTitle">Update Password?</h3>
+        <p>Are you sure you want to change your password? You will use the new password the next time you log in.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeModal('confirmModal')">Cancel</button>
+            <button type="button" class="btn-confirm" id="confirmUpdate">Yes, Update</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== WARNING MODAL ===== -->
+<div class="modal-backdrop {{ $passwordModal ? 'show' : '' }}" id="warningModal" role="alertdialog" aria-modal="true" aria-labelledby="warningTitle" aria-describedby="warningMessage">
+    <div class="modal-box">
+        <div class="modal-icon warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3 id="warningTitle">{{ $passwordModal['title'] ?? 'Warning' }}</h3>
+        <p id="warningMessage">{{ $passwordModal['message'] ?? '' }}</p>
+        <div class="modal-actions">
+            <button type="button" class="btn-ok" onclick="closeModal('warningModal')">OK, Got It</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('overlay');
@@ -409,8 +453,58 @@
     function toggleMenu() { setMenu(!sidebar.classList.contains('show')); }
     function closeMenu() { setMenu(false); }
 
+    // ===== Modals =====
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function showWarning(title, message) {
+        document.getElementById('warningTitle').textContent = title;
+        document.getElementById('warningMessage').textContent = message;
+        openModal('warningModal');
+    }
+
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') closeMenu();
+        if (event.key === 'Escape') {
+            closeMenu();
+            closeModal('confirmModal');
+            closeModal('warningModal');
+        }
+    });
+
+    // Close a modal when clicking the dark background
+    document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (event) {
+            if (event.target === backdrop) backdrop.classList.remove('show');
+        });
+    });
+
+    // ===== Password form =====
+    const passwordForm = document.getElementById('passwordForm');
+
+    passwordForm.addEventListener('submit', function (event) {
+        event.preventDefault(); // wait for confirmation first
+
+        const current = document.getElementById('current_password').value;
+        const password = document.getElementById('password').value;
+        const confirmation = document.getElementById('password_confirmation').value;
+
+        if (password !== confirmation) {
+            showWarning('Passwords Do Not Match', 'Your new password and the confirmation password are not the same. Please check them again.');
+            return;
+        }
+
+        if (password === current) {
+            showWarning('Same Password', 'Your new password is the same as your current password. Please use a different password.');
+            return;
+        }
+
+        openModal('confirmModal');
+    });
+
+    document.getElementById('confirmUpdate').addEventListener('click', function () {
+        this.disabled = true;
+        this.textContent = 'Updating...';
+        passwordForm.submit(); // form.submit() skips the submit event, so no loop
     });
 
     // Show / hide password

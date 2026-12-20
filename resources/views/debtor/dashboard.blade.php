@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <meta name="theme-color" content="#172943">
     <meta name="description" content="Track&Tally Debtor Dashboard">
 
@@ -16,6 +15,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
+        /* =====================================================
+           1. BASE
+        ===================================================== */
         :root {
             --navy: #172943;
             --navy2: #233d5d;
@@ -45,10 +47,14 @@
             overflow-x: hidden;
         }
 
+        body.menu-open { overflow: hidden; }
+
         button, a { -webkit-tap-highlight-color: transparent; }
         button { font-family: inherit; }
 
-        /* BRAND */
+        /* =====================================================
+           2. BRAND + HEADER
+        ===================================================== */
         .brand {
             display: flex;
             align-items: center;
@@ -73,7 +79,6 @@
 
         .brand-name span { color: var(--gold); }
 
-        /* HEADER */
         .app-header {
             width: 100%;
             max-width: 1180px;
@@ -120,7 +125,9 @@
             font-size: 16px;
         }
 
-        /* MAIN */
+        /* =====================================================
+           3. MAIN + WELCOME BANNER
+        ===================================================== */
         .main {
             width: 100%;
             max-width: 1180px;
@@ -138,13 +145,12 @@
             gap: 8px;
         }
 
-        /* WELCOME */
         .welcome {
             position: relative;
             overflow: hidden;
             background: linear-gradient(135deg, #355779, #172943 80%);
             border-radius: 25px;
-            padding: 35px 35px;
+            padding: 35px;
             color: white;
             margin-bottom: 30px;
             box-shadow: 0 15px 35px rgba(23,41,67,.14);
@@ -219,7 +225,9 @@
             margin-top: 18px;
         }
 
-        /* SECTION HEADING */
+        /* =====================================================
+           4. SECTION HEADING + STATUS CARD
+        ===================================================== */
         .section-heading {
             display: flex;
             align-items: center;
@@ -250,7 +258,6 @@
             white-space: nowrap;
         }
 
-        /* STATUS CARD */
         .status-card {
             background: white;
             border: 1px solid var(--border);
@@ -304,7 +311,9 @@
             white-space: nowrap;
         }
 
-        /* INFO GRID */
+        /* =====================================================
+           5. SUMMARY CARDS (result only, no description)
+        ===================================================== */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -313,28 +322,66 @@
         }
 
         .info-card {
+            position: relative;
+            overflow: hidden;
             min-width: 0;
             background: white;
             border: 1px solid var(--border);
             border-radius: 18px;
-            padding: 22px 20px;
-            box-shadow: var(--shadow);
+            padding: 24px 20px 21px;
+            box-shadow: 0 8px 22px rgba(23,41,67,.06);
             transition: transform .2s, box-shadow .2s;
+        }
+
+        /* colored bar on top */
+        .info-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #355779, #6f93b8);
+        }
+
+        .info-card.card-gold::before {
+            background: linear-gradient(90deg, #c39432, #f1d48d);
+        }
+
+        /* soft circle in the corner */
+        .info-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            right: -32px;
+            bottom: -38px;
+            border-radius: 50%;
+            background: rgba(53,87,121,.07);
+        }
+
+        .info-card.card-gold::after {
+            background: rgba(195,148,50,.1);
         }
 
         .info-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 12px 28px rgba(23,41,67,.08);
+            box-shadow: 0 14px 28px rgba(23,41,67,.1);
+        }
+
+        .info-card > * {
+            position: relative;
+            z-index: 1;
         }
 
         .info-icon {
-            width: 43px;
-            height: 43px;
+            width: 46px;
+            height: 46px;
             display: grid;
             place-items: center;
-            border-radius: 13px;
-            margin-bottom: 15px;
-            font-size: 17px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            font-size: 18px;
         }
 
         .blue { background: #eaf1f9; color: #355779; }
@@ -344,25 +391,22 @@
             color: var(--muted);
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: .5px;
+            letter-spacing: .7px;
         }
 
         .info-value {
             margin-top: 9px;
-            font-size: 15px;
+            font-size: 22px;
             font-weight: 900;
+            letter-spacing: -.3px;
             overflow-wrap: anywhere;
-            line-height: 1.5;
+            line-height: 1.35;
+            color: var(--navy);
         }
 
-        .info-description {
-            color: #a2acb8;
-            font-size: 10px;
-            line-height: 1.6;
-            margin-top: 6px;
-        }
-
-        /* PANEL */
+        /* =====================================================
+           6. ACCOUNT INFORMATION PANEL
+        ===================================================== */
         .panel {
             background: white;
             border: 1px solid var(--border);
@@ -436,7 +480,11 @@
             line-height: 1.5;
         }
 
-        /* FOOTER */
+        .row-value.active-text { color: var(--green); }
+
+        /* =====================================================
+           7. FOOTER
+        ===================================================== */
         .footer {
             text-align: center;
             padding: 22px 0 10px;
@@ -450,7 +498,9 @@
             font-weight: 800;
         }
 
-        /* DEBTOR SLIDE MENU */
+        /* =====================================================
+           8. DEBTOR SIDEBAR
+        ===================================================== */
         .overlay {
             position: fixed;
             inset: 0;
@@ -594,7 +644,9 @@
 
         .logout-btn:hover { background: rgba(214,69,69,.25); }
 
-        /* BOTTOM NAV */
+        /* =====================================================
+           9. BOTTOM NAV
+        ===================================================== */
         .bottom-nav {
             position: fixed;
             z-index: 900;
@@ -630,7 +682,9 @@
         .bottom-nav i { font-size: 18px; }
         .bottom-nav .active { color: #bd9132; }
 
-        body.menu-open { overflow: hidden; }
+        /* =====================================================
+           10. RESPONSIVE
+        ===================================================== */
 
         /* SMALL MOBILE 320-399 */
         @media (max-width: 399px) {
@@ -645,8 +699,7 @@
             .welcome { padding: 19px 15px; border-radius: 17px; margin-bottom: 21px; }
             .welcome-tag { font-size: 8px; padding: 7px 10px; margin-bottom: 12px; }
             .welcome h1 { font-size: 20px; }
-            .welcome p { font-size: 10px; }
-            .welcome-contact { font-size: 10px; }
+            .welcome p, .welcome-contact { font-size: 10px; }
             .section-heading h2 { font-size: 14px; }
             .section-heading p { font-size: 9px; }
             .account-tag { font-size: 8px; padding: 7px; }
@@ -656,11 +709,10 @@
             .status-info p { font-size: 8px; }
             .active-badge { font-size: 7px; padding: 7px; }
             .info-grid { gap: 8px; }
-            .info-card { padding: 12px 10px; border-radius: 13px; }
-            .info-icon { width: 31px; height: 31px; font-size: 12px; margin-bottom: 10px; }
-            .info-label { font-size: 7px; }
-            .info-value { font-size: 10px; }
-            .info-description { font-size: 7px; }
+            .info-card { padding: 17px 10px 12px; border-radius: 13px; }
+            .info-icon { width: 34px; height: 34px; font-size: 13px; margin-bottom: 11px; }
+            .info-label { font-size: 8px; }
+            .info-value { font-size: 14px; }
             .panel { padding: 14px 11px; border-radius: 14px; }
             .panel-heading h3 { font-size: 12px; }
             .row-icon { width: 29px; height: 29px; min-width: 29px; font-size: 10px; }
@@ -680,12 +732,12 @@
             .main { max-width: 100%; padding: 5px 17px calc(92px + env(safe-area-inset-bottom)); }
             .welcome { padding: 23px 20px; border-radius: 19px; }
             .welcome h1 { font-size: 23px; }
-            .welcome p { font-size: 11px; }
-            .welcome-contact { font-size: 11px; }
+            .welcome p, .welcome-contact { font-size: 11px; }
             .section-heading h2 { font-size: 16px; }
             .status-card { padding: 14px; }
-            .info-card { padding: 15px 13px; }
-            .info-value { font-size: 12px; }
+            .info-card { padding: 19px 13px 15px; }
+            .info-icon { width: 40px; height: 40px; font-size: 16px; }
+            .info-value { font-size: 17px; }
             .panel { padding: 17px 14px; }
             .row-value { font-size: 8px; }
         }
@@ -700,14 +752,13 @@
             .date-label { font-size: 12px; margin-bottom: 20px; }
             .welcome { padding: 31px 28px; border-radius: 23px; }
             .welcome h1 { font-size: 30px; }
-            .welcome p { font-size: 12px; }
-            .welcome-contact { font-size: 12px; }
+            .welcome p, .welcome-contact { font-size: 12px; }
             .section-heading h2 { font-size: 19px; }
             .section-heading p { font-size: 11px; }
             .status-card { padding: 18px; }
             .info-grid { gap: 13px; }
-            .info-card { padding: 19px; }
-            .info-value { font-size: 14px; }
+            .info-card { padding: 22px 19px 19px; }
+            .info-value { font-size: 20px; }
             .panel { padding: 21px; }
             .panel-heading h3 { font-size: 15px; }
             .row-info h4 { font-size: 11px; }
@@ -722,8 +773,8 @@
             .welcome { padding: 34px; }
             .welcome h1 { font-size: 32px; }
             .info-grid { gap: 17px; }
-            .info-card { padding: 22px; }
-            .info-value { font-size: 15px; }
+            .info-card { padding: 26px 22px 22px; }
+            .info-value { font-size: 23px; }
             .panel { padding: 24px; }
             .bottom-nav { display: none; }
         }
@@ -738,8 +789,8 @@
             .section-heading h2 { font-size: 21px; }
             .status-card { padding: 21px; }
             .info-grid { gap: 18px; }
-            .info-card { padding: 24px; }
-            .info-value { font-size: 16px; }
+            .info-card { padding: 27px 24px 24px; }
+            .info-value { font-size: 25px; }
             .panel { padding: 25px; }
             .panel-heading h3 { font-size: 17px; }
             .account-row { padding: 18px 0; }
@@ -771,11 +822,10 @@
             .status-info p { font-size: 12px; }
             .active-badge { font-size: 11px; padding: 10px 15px; }
             .info-grid { gap: 20px; margin-bottom: 30px; }
-            .info-card { padding: 28px; border-radius: 21px; }
-            .info-icon { width: 48px; height: 48px; font-size: 19px; }
+            .info-card { padding: 31px 28px 27px; border-radius: 21px; }
+            .info-icon { width: 52px; height: 52px; font-size: 21px; }
             .info-label { font-size: 11px; }
-            .info-value { font-size: 18px; }
-            .info-description { font-size: 11px; }
+            .info-value { font-size: 28px; }
             .panel { padding: 29px; border-radius: 22px; margin-bottom: 22px; }
             .panel-heading h3 { font-size: 19px; }
             .panel-heading i { font-size: 21px; }
@@ -795,7 +845,29 @@
             .help-card { margin: 12px 0; }
         }
 
-        /* REDUCED MOTION */
+        /* =====================================================
+           11. READABLE TEXT (tablet and mobile)
+        ===================================================== */
+        @media screen and (max-width: 1024px) {
+            img { max-width: 100%; }
+
+            input, select, textarea, button {
+                font-size: 16px !important;
+                min-height: 44px;
+            }
+
+            table {
+                display: block;
+                max-width: 100%;
+                overflow-x: auto;
+            }
+
+            th, td { white-space: nowrap; }
+        }
+
+        /* =====================================================
+           12. ACCESSIBILITY
+        ===================================================== */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 scroll-behavior: auto !important;
@@ -811,7 +883,7 @@
     <!-- MENU OVERLAY -->
     <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-    <!-- DEBTOR SLIDE-OUT MENU (own sidebar, NOT the store owner's) -->
+    <!-- DEBTOR SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar-top">
@@ -863,7 +935,8 @@
 
         <div class="menu-bottom">
 
-        @include('partials.debtor-user-card')
+            @include('partials.debtor-user-card')
+
             <div class="help-card">
                 <i class="fa-solid fa-circle-info"></i>
                 <h4>Need help?</h4>
@@ -911,7 +984,7 @@
             {{ now()->format('l, F d, Y') }}
         </div>
 
-        <!-- WELCOME -->
+        <!-- WELCOME BANNER -->
         <section class="welcome">
 
             <div class="welcome-content">
@@ -955,7 +1028,7 @@
 
         </div>
 
-        <!-- STATUS -->
+        <!-- ACCOUNT STATUS -->
         <div class="status-card">
 
             <div class="status-left">
@@ -978,48 +1051,28 @@
 
         </div>
 
-        <!-- PERSONAL INFORMATION -->
+        <!-- SUMMARY CARDS (result only, no description) -->
         <section class="info-grid">
 
             <div class="info-card">
-
                 <div class="info-icon blue">
                     <i class="fa-solid fa-user"></i>
                 </div>
-
                 <div class="info-label">DEBTOR NAME</div>
-
-                <div class="info-value">
-                    {{ $debtor->full_name }}
-                </div>
-
-                <div class="info-description">
-                    Registered account name
-                </div>
-
+                <div class="info-value">{{ $debtor->full_name }}</div>
             </div>
 
-            <div class="info-card">
-
+            <div class="info-card card-gold">
                 <div class="info-icon gold">
                     <i class="fa-solid fa-phone"></i>
                 </div>
-
                 <div class="info-label">CONTACT NUMBER</div>
-
-                <div class="info-value">
-                    {{ $debtor->contact_number }}
-                </div>
-
-                <div class="info-description">
-                    Registered phone number
-                </div>
-
+                <div class="info-value">{{ $debtor->contact_number }}</div>
             </div>
 
         </section>
 
-        <!-- ACCOUNT DETAILS -->
+        <!-- ACCOUNT INFORMATION -->
         <section class="panel">
 
             <div class="panel-heading">
@@ -1028,94 +1081,59 @@
             </div>
 
             <div class="account-row">
-
-                <div class="row-icon">
-                    <i class="fa-solid fa-user"></i>
-                </div>
-
+                <div class="row-icon"><i class="fa-solid fa-user"></i></div>
                 <div class="row-info">
                     <h4>Full Name</h4>
                     <p>Registered debtor name</p>
                 </div>
-
-                <div class="row-value">
-                    {{ $debtor->full_name }}
-                </div>
-
+                <div class="row-value">{{ $debtor->full_name }}</div>
             </div>
 
             <div class="account-row">
-
-                <div class="row-icon">
-                    <i class="fa-solid fa-phone"></i>
-                </div>
-
+                <div class="row-icon"><i class="fa-solid fa-phone"></i></div>
                 <div class="row-info">
                     <h4>Phone Number</h4>
                     <p>Contact information</p>
                 </div>
-
-                <div class="row-value">
-                    {{ $debtor->contact_number }}
-                </div>
-
+                <div class="row-value">{{ $debtor->contact_number }}</div>
             </div>
 
             <div class="account-row">
-
-                <div class="row-icon">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-
+                <div class="row-icon"><i class="fa-solid fa-shield-halved"></i></div>
                 <div class="row-info">
                     <h4>Account Status</h4>
                     <p>Current account status</p>
                 </div>
-
-                <div class="row-value" style="color:#219653;">
-                    Active
-                </div>
-
+                <div class="row-value active-text">Active</div>
             </div>
 
             <div class="account-row">
-
-                <div class="row-icon">
-                    <i class="fa-solid fa-calendar"></i>
-                </div>
-
+                <div class="row-icon"><i class="fa-solid fa-calendar"></i></div>
                 <div class="row-info">
                     <h4>Registered Date</h4>
                     <p>Registration date</p>
                 </div>
-
                 <div class="row-value">
                     {{ $debtor->created_at ? \Carbon\Carbon::parse($debtor->created_at)->format('M d, Y') : 'Not available' }}
                 </div>
-
             </div>
 
         </section>
 
         <!-- FOOTER -->
         <footer class="footer">
-
             © {{ date('Y') }} <span>Track&Tally</span>. All rights reserved.
-
             <br>
-
             Debtor Portal
-
             <i class="fa-solid fa-shield-halved" style="color:#d5aa48;"></i>
-
         </footer>
 
     </main>
 
-    <!-- PHONE / TABLET BOTTOM NAVIGATION -->
-    <nav class="bottom-nav">
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
 
-        <a href="{{ route('debtor.dashboard') }}" class="active">
+        <a href="{{ route('debtor.dashboard') }}" class="active" aria-current="page">
             <i class="fa-solid fa-house"></i>
             <span>Home</span>
         </a>
@@ -1142,6 +1160,7 @@
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('overlay');
 
+        // OPEN / CLOSE MENU
         function toggleMenu() {
             const isOpen = sidebar.classList.toggle('show');
 
@@ -1155,32 +1174,31 @@
             document.body.classList.remove('menu-open');
         }
 
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeMenu();
-            }
+        // ESCAPE KEY
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeMenu();
+        });
+
+        // MAKE SMALL TEXT READABLE (minimum 14px)
+        window.addEventListener('load', function () {
+            const grow = function () {
+                document.querySelectorAll('body *').forEach(function (e) {
+                    if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
+
+                    const hasText = [...e.childNodes].some(function (n) {
+                        return n.nodeType === 3 && n.textContent.trim();
+                    });
+
+                    if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) {
+                        e.style.setProperty('font-size', '14px', 'important');
+                    }
+                });
+            };
+
+            grow();
+            setTimeout(grow, 800);
         });
     </script>
 
-<style>
-/* readable-text */
-@media screen and (max-width:1024px){
-    img{max-width:100%}
-    input,select,textarea,button{font-size:16px!important;min-height:44px}
-    table{display:block;max-width:100%;overflow-x:auto}
-    th,td{white-space:nowrap}
-}
-</style>
-<script>
-window.addEventListener('load', () => {
-    const grow = () => document.querySelectorAll('body *').forEach(e => {
-        if (['SCRIPT', 'STYLE', 'I', 'svg'].includes(e.tagName) || e.closest('#sidebar, .sb-mobile-toggle')) return;
-        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-        if (hasText && parseFloat(getComputedStyle(e).fontSize) < 14) e.style.setProperty('font-size', '14px', 'important');
-    });
-    grow();
-    setTimeout(grow, 800);
-});
-</script>
 </body>
 </html>

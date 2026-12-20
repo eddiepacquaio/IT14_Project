@@ -20,16 +20,13 @@
 
         if ($selectedType === 'credit') {
             $summaryTitle = 'CREDIT TRANSACTIONS';
-            $summaryDescription = 'Total recorded credit transactions';
             $amountTitle = 'TOTAL CREDIT AMOUNT';
         } elseif ($selectedType === 'payment') {
             $summaryTitle = 'PAYMENT TRANSACTIONS';
-            $summaryDescription = 'Total recorded payment transactions';
             $amountTitle = 'TOTAL PAYMENT AMOUNT';
         } else {
-            $summaryTitle = 'ALL TRANSACTIONS';
-            $summaryDescription = 'Total recorded transactions';
-            $amountTitle = 'TOTAL TRANSACTION AMOUNT';
+            $summaryTitle = 'TOTAL TRANSACTIONS';
+            $amountTitle = 'TOTAL AMOUNT';
         }
     @endphp
 
@@ -260,37 +257,75 @@
             flex-shrink: 0;
         }
 
-        /* SUMMARY */
+        /* SUMMARY CARDS */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 11px;
+            gap: 12px;
             margin-bottom: 22px;
         }
 
         .info-card {
+            position: relative;
+            overflow: hidden;
             min-width: 0;
             background: white;
             border: 1px solid var(--border);
-            border-radius: 15px;
-            padding: 16px 14px;
-            box-shadow: 0 5px 18px rgba(23,41,67,.035);
+            border-radius: 17px;
+            padding: 20px 15px 17px;
+            box-shadow: 0 8px 22px rgba(23,41,67,.06);
             transition: transform .2s, box-shadow .2s;
         }
 
+        /* colored bar on top */
+        .info-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #355779, #6f93b8);
+        }
+
+        .info-card.amount::before {
+            background: linear-gradient(90deg, #219653, #6fcf97);
+        }
+
+        /* soft circle in the corner */
+        .info-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -30px;
+            bottom: -35px;
+            border-radius: 50%;
+            background: rgba(53,87,121,.07);
+        }
+
+        .info-card.amount::after {
+            background: rgba(33,150,83,.08);
+        }
+
         .info-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 9px 22px rgba(23,41,67,.07);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(23,41,67,.1);
+        }
+
+        .info-card > * {
+            position: relative;
+            z-index: 1;
         }
 
         .info-icon {
-            width: 37px;
-            height: 37px;
+            width: 42px;
+            height: 42px;
             display: grid;
             place-items: center;
-            border-radius: 11px;
-            margin-bottom: 12px;
-            font-size: 15px;
+            border-radius: 13px;
+            margin-bottom: 14px;
+            font-size: 17px;
         }
 
         .blue { background: #eaf1f9; color: #355779; }
@@ -299,25 +334,22 @@
 
         .info-label {
             color: var(--muted);
-            font-size: 8px;
+            font-size: 9px;
             font-weight: 800;
-            letter-spacing: .5px;
+            letter-spacing: .7px;
         }
 
         .info-value {
-            margin-top: 7px;
-            font-size: 18px;
+            margin-top: 8px;
+            font-size: 26px;
             font-weight: 900;
+            letter-spacing: -.5px;
             overflow-wrap: anywhere;
-            line-height: 1.5;
+            line-height: 1.3;
+            color: var(--navy);
         }
 
-        .info-description {
-            color: #a2acb8;
-            font-size: 8px;
-            line-height: 1.6;
-            margin-top: 5px;
-        }
+        .info-card.amount .info-value { color: var(--green); }
 
         /* PANELS */
         .panel {
@@ -864,8 +896,8 @@
             .welcome h1 { font-size: 30px; }
             .welcome p { font-size: 12px; max-width: 75%; }
             .info-grid { gap: 15px; }
-            .info-card { padding: 20px; }
-            .info-value { font-size: 21px; }
+            .info-card { padding: 24px 20px 20px; }
+            .info-value { font-size: 30px; }
             .panel { padding: 21px; }
             .transaction-details h4 { font-size: 12px; }
             .transaction-details p { font-size: 10px; }
@@ -886,8 +918,8 @@
             .welcome-icon { width: 75px; height: 75px; font-size: 30px; }
             .section-heading h2 { font-size: 18px; }
             .info-grid { gap: 16px; }
-            .info-card { padding: 21px; }
-            .info-value { font-size: 22px; }
+            .info-card { padding: 26px 22px 22px; }
+            .info-value { font-size: 32px; }
             .panel { padding: 22px; border-radius: 18px; }
             .panel-heading h3 { font-size: 15px; }
             .transaction-details h4 { font-size: 13px; }
@@ -910,11 +942,10 @@
             .welcome-icon { width: 85px; height: 85px; font-size: 34px; right: 35px; bottom: 30px; }
             .section-heading h2 { font-size: 19px; }
             .info-grid { gap: 18px; margin-bottom: 27px; }
-            .info-card { padding: 24px; border-radius: 18px; }
-            .info-icon { width: 43px; height: 43px; font-size: 17px; }
-            .info-label { font-size: 9px; }
-            .info-value { font-size: 25px; }
-            .info-description { font-size: 9px; }
+            .info-card { padding: 28px 24px 24px; border-radius: 19px; }
+            .info-icon { width: 48px; height: 48px; font-size: 19px; }
+            .info-label { font-size: 10px; }
+            .info-value { font-size: 36px; }
             .panel { padding: 26px; border-radius: 19px; margin-bottom: 17px; }
             .panel-heading h3 { font-size: 16px; }
             .transaction-item { padding: 20px 0; }
@@ -940,12 +971,10 @@
             .welcome h1 { font-size: 21px; }
             .welcome p { font-size: 10px; }
             .welcome-icon { width: 48px; height: 48px; right: 16px; bottom: 17px; font-size: 19px; border-radius: 14px; }
-            .section-heading h2 { font-size: 14px; }
-            .section-heading p { font-size: 9px; }
-            .info-grid { gap: 9px; margin-bottom: 18px; }
-            .info-card { padding: 13px 11px; border-radius: 13px; }
-            .info-icon { width: 33px; height: 33px; font-size: 13px; margin-bottom: 10px; }
-            .info-value { font-size: 15px; }
+            .info-grid { gap: 10px; margin-bottom: 18px; }
+            .info-card { padding: 18px 12px 14px; border-radius: 15px; }
+            .info-icon { width: 38px; height: 38px; font-size: 15px; margin-bottom: 12px; }
+            .info-value { font-size: 22px; }
             .panel { padding: 15px 13px; border-radius: 14px; }
             .panel-heading h3 { font-size: 12px; }
             .panel-heading p { font-size: 8px; }
@@ -971,14 +1000,11 @@
             .welcome h1 { font-size: 19px; }
             .welcome p { font-size: 9px; }
             .welcome-icon { width: 40px; height: 40px; right: 12px; bottom: 14px; font-size: 16px; }
-            .info-grid { gap: 7px; }
-            .info-card { padding: 11px 9px; }
-            .info-value { font-size: 13px; }
-            .info-label { font-size: 7px; }
-            .account-tag { font-size: 8px; padding: 6px 7px; }
+            .info-grid { gap: 8px; }
+            .info-card { padding: 16px 10px 12px; }
+            .info-value { font-size: 19px; }
+            .info-label { font-size: 8px; }
             .panel { padding: 13px 11px; }
-            .section-heading h2 { font-size: 13px; }
-            .section-heading p { font-size: 8px; }
             .transaction-amount { font-size: 9px; }
             .bottom-nav a, .bottom-nav button { font-size: 7px; }
             .bottom-nav i { font-size: 15px; }
@@ -1007,7 +1033,7 @@
     <!-- MENU OVERLAY -->
     <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
-    <!-- DEBTOR SIDEBAR (own sidebar, NOT the store owner's) -->
+    <!-- DEBTOR SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar-top">
@@ -1166,7 +1192,7 @@
 
         </div>
 
-        <!-- SUMMARY CARDS -->
+        <!-- SUMMARY CARDS (result only, no description) -->
         <section class="info-grid">
 
             <div class="info-card">
@@ -1183,13 +1209,9 @@
                     {{ number_format($totalTransactions ?? 0) }}
                 </div>
 
-                <div class="info-description">
-                    {{ $summaryDescription }}
-                </div>
-
             </div>
 
-            <div class="info-card">
+            <div class="info-card amount">
 
                 <div class="info-icon green">
                     <i class="fa-solid fa-peso-sign"></i>
@@ -1201,10 +1223,6 @@
 
                 <div class="info-value">
                     ₱{{ number_format((float) ($totalAmount ?? 0), 2) }}
-                </div>
-
-                <div class="info-description">
-                    Total amount based on your selected filter
                 </div>
 
             </div>
