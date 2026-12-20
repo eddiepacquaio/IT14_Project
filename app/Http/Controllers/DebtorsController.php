@@ -53,6 +53,17 @@ class DebtorsController extends Controller
     }
 
     // ==========================================
+    // DIRECTORY HELPER
+    // Creates a folder only when it is really needed.
+    // ==========================================
+    private function ensureDirectory(string $path): void
+    {
+        if (!is_dir($path) && !mkdir($path, 0755, true) && !is_dir($path)) {
+            throw new \RuntimeException('Unable to create directory: ' . $path);
+        }
+    }
+
+    // ==========================================
     // DISPLAY DEBTORS
     // ==========================================
     public function index(Request $request)
@@ -234,32 +245,9 @@ class DebtorsController extends Controller
 
         try {
             // ======================================
-            // CREATE PHOTO DIRECTORIES
-            // ======================================
-
-            $profileDirectory = public_path('private/profiles');
-            $idDirectory = public_path('private/ids');
-
-            if (!is_dir($profileDirectory)) {
-                if (!mkdir($profileDirectory, 0755, true) && !is_dir($profileDirectory)) {
-                    throw new \RuntimeException(
-                        'Unable to create the profile photo directory.'
-                    );
-                }
-            }
-
-            if (!is_dir($idDirectory)) {
-                if (!mkdir($idDirectory, 0755, true) && !is_dir($idDirectory)) {
-                    throw new \RuntimeException(
-                        'Unable to create the ID photo directory.'
-                    );
-                }
-            }
-
-            // ======================================
             // SAVE PROFILE PHOTO
+            // (folder is created only if a photo was uploaded)
             // ======================================
-
             if ($request->hasFile('profile_photo')) {
                 $file = $request->file('profile_photo');
 
@@ -268,6 +256,9 @@ class DebtorsController extends Controller
                         'The uploaded profile photo is invalid.'
                     );
                 }
+
+                $profileDirectory = public_path('private/profiles');
+                $this->ensureDirectory($profileDirectory);
 
                 $extension = strtolower(
                     $file->getClientOriginalExtension()
@@ -284,8 +275,8 @@ class DebtorsController extends Controller
 
             // ======================================
             // SAVE ID PHOTO
+            // (folder is created only if a photo was uploaded)
             // ======================================
-
             if ($request->hasFile('id_photo')) {
                 $file = $request->file('id_photo');
 
@@ -294,6 +285,9 @@ class DebtorsController extends Controller
                         'The uploaded ID photo is invalid.'
                     );
                 }
+
+                $idDirectory = public_path('private/ids');
+                $this->ensureDirectory($idDirectory);
 
                 $extension = strtolower(
                     $file->getClientOriginalExtension()
@@ -311,7 +305,6 @@ class DebtorsController extends Controller
             // ======================================
             // PREPARE DEBTOR DATA
             // ======================================
-
             $debtorData = [
                 'user_id' => $userId,
 
@@ -364,7 +357,6 @@ class DebtorsController extends Controller
             // ======================================
             // INSERT INTO SQLITE
             // ======================================
-
             DB::table('debtors')->insert($debtorData);
 
             return redirect()
@@ -376,7 +368,6 @@ class DebtorsController extends Controller
             // ======================================
             // DELETE PHOTOS IF INSERT FAILS
             // ======================================
-
             if (
                 $profilePhotoPath &&
                 file_exists(public_path($profilePhotoPath))
@@ -521,16 +512,6 @@ class DebtorsController extends Controller
             // ======================================
             if ($request->hasFile('profile_photo')) {
 
-                if ($profilePhotoPath) {
-                    $oldPhotos[] = $profilePhotoPath;
-                }
-
-                $directory = public_path('private/profiles');
-
-                if (!is_dir($directory)) {
-                    mkdir($directory, 0755, true);
-                }
-
                 $file = $request->file('profile_photo');
 
                 if (!$file->isValid()) {
@@ -538,6 +519,15 @@ class DebtorsController extends Controller
                         'Invalid profile photo upload.'
                     );
                 }
+
+                // Remember the previous photo so it can be deleted
+                // after the database update succeeds.
+                if ($profilePhotoPath) {
+                    $oldPhotos[] = $profilePhotoPath;
+                }
+
+                $directory = public_path('private/profiles');
+                $this->ensureDirectory($directory);
 
                 $extension = strtolower(
                     $file->getClientOriginalExtension()
@@ -571,16 +561,6 @@ class DebtorsController extends Controller
             // ======================================
             if ($request->hasFile('id_photo')) {
 
-                if ($idPhotoPath) {
-                    $oldPhotos[] = $idPhotoPath;
-                }
-
-                $directory = public_path('private/ids');
-
-                if (!is_dir($directory)) {
-                    mkdir($directory, 0755, true);
-                }
-
                 $file = $request->file('id_photo');
 
                 if (!$file->isValid()) {
@@ -588,6 +568,13 @@ class DebtorsController extends Controller
                         'Invalid ID photo upload.'
                     );
                 }
+
+                if ($idPhotoPath) {
+                    $oldPhotos[] = $idPhotoPath;
+                }
+
+                $directory = public_path('private/ids');
+                $this->ensureDirectory($directory);
 
                 $extension = strtolower(
                     $file->getClientOriginalExtension()
@@ -657,7 +644,7 @@ class DebtorsController extends Controller
             // ======================================
             // DELETE REPLACED OR REMOVED OLD PHOTOS
             // ======================================
-            foreach ($oldPhotos as $oldPhoto) {
+            foreach (array_unique($oldPhotos) as $oldPhoto) {
                 $oldPath = public_path($oldPhoto);
 
                 if (is_file($oldPath)) {
