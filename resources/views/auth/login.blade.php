@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,10 +83,10 @@
             grid-template-columns: 1fr 1fr;
             overflow: hidden;
             border-radius: 30px;
-            background: rgba(160, 180, 244, 0.56);
+            background: rgba(184, 197, 240, 0.56);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(179, 130, 130, 0.85);
+            border: 1px solid rgba(129, 2, 2, 0.85);
             box-shadow:
                 0 25px 75px rgba(35, 49, 67, .13),
                 inset 0 1px 0 rgba(255, 255, 255, .9);
