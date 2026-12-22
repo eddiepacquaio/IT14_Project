@@ -523,7 +523,7 @@
             border-radius: 12px;
             text-decoration: none;
             color: #26364d;
-            background: linear-gradient(135deg, #acaa53d7, #d7980f);
+            background: linear-gradient(135deg, #2117a9d7, #b1975c);
             font-size: 11px;
             font-weight: 900;
             letter-spacing: .4px;
