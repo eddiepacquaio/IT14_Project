@@ -467,7 +467,7 @@
         }
 
         .debtor .account-icon svg {
-            stroke: #294363;
+            stroke: #0b3a74;
         }
 
         .account-card h2 {
