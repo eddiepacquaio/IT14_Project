@@ -523,7 +523,12 @@
             border-radius: 12px;
             text-decoration: none;
             color: #26364d;
+<<<<<<< HEAD
             background: linear-gradient(135deg, #ffd700, #d4a017);
+=======
+            background: linear-gradient(135deg, #f1b341d7, #b1975c);
+ track
+>>>>>>> 5eec1a22fc9a4c83c02349e030c946eb56c778c3
             font-size: 11px;
             font-weight: 900;
             letter-spacing: .4px;
@@ -547,8 +552,13 @@
 
         .debtor .account-btn {
             color: white;
+<<<<<<< HEAD
             background: linear-gradient(135deg, #153acd, #123566);
             box-shadow: 0 8px 20px rgba(23,41,67,.18);
+=======
+            background: linear-gradient(135deg, #115026, #172943);
+            box-shadow: 0 8px 20px rgba(54, 74, 102, 0.18);
+>>>>>>> 5eec1a22fc9a4c83c02349e030c946eb56c778c3
         }
 
         .debtor .account-btn:hover {
