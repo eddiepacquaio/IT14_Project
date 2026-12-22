@@ -522,13 +522,9 @@
             padding: 16px 18px;
             border-radius: 12px;
             text-decoration: none;
-<<<<<<< Updated upstream
-            color: #e9ebef;
-            background: linear-gradient(135deg, #bcb308, #808829);
-=======
             color: #26364d;
             background: linear-gradient(135deg, #f1b341d7, #b1975c);
->>>>>>> Stashed changes
+ track
             font-size: 11px;
             font-weight: 900;
             letter-spacing: .4px;
