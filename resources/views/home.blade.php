@@ -547,7 +547,7 @@
 
         .debtor .account-btn {
             color: white;
-            background: linear-gradient(135deg, #153acd, #172943);
+            background: linear-gradient(135deg, #153acd, #123566);
             box-shadow: 0 8px 20px rgba(23,41,67,.18);
         }
 
