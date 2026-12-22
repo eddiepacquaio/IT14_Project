@@ -440,7 +440,7 @@
             align-items: center;
             margin: 0 auto 22px;
             border-radius: 29px;
-            background: linear-gradient(145deg, #fff8e7, #f2e4c1);
+            background: linear-gradient(145deg, #fff8e7, #c9a343);
             border: 1px solid rgba(213,170,72,.18);
             box-shadow: 0 12px 25px rgba(177,135,45,.12);
             transition: transform .4s;
@@ -523,7 +523,7 @@
             border-radius: 12px;
             text-decoration: none;
             color: #26364d;
-            background: linear-gradient(135deg, #ffd700, #c79109);
+            background: linear-gradient(135deg, #092ccb, #3857e0);
             font-size: 11px;
             font-weight: 900;
             letter-spacing: .4px;
@@ -547,7 +547,7 @@
 
         .debtor .account-btn {
             color: white;
-            background: linear-gradient(135deg, #153acd, #123566);
+            background: linear-gradient(135deg, #4fa90a, #95ca04);
             box-shadow: 0 8px 20px rgba(23,41,67,.18);
         }
 
