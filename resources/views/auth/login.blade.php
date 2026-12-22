@@ -89,7 +89,7 @@
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(129, 2, 2, 0.85);
             box-shadow:
-                0 25px 75px rgba(35, 49, 67, .13),
+                0 25px 75px rgba(56, 89, 134, 0.13),
                 inset 0 1px 0 rgba(255, 255, 255, .9);
             animation: appear .8s ease both;
         }
