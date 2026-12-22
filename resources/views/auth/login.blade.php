@@ -84,7 +84,7 @@
             grid-template-columns: 1fr 1fr;
             overflow: hidden;
             border-radius: 30px;
-            background: rgba(235, 50, 50, 0.56);
+            background: rgba(184, 197, 240, 0.56);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, .85);
