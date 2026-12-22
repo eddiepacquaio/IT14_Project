@@ -523,11 +523,11 @@
             border-radius: 12px;
             text-decoration: none;
             color: #26364d;
-            background: linear-gradient(135deg, #7d8135d7, #b1975c);
+            background: linear-gradient(135deg, #ffd700, #d4a017);
             font-size: 11px;
             font-weight: 900;
             letter-spacing: .4px;
-            box-shadow: 0 8px 20px rgba(177,135,45,.19);
+            box-shadow: 0 8px 20px rgba(212,160,23,.3);
             transition: .3s;
         }
 
