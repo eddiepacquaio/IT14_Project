@@ -527,7 +527,7 @@
             font-size: 11px;
             font-weight: 900;
             letter-spacing: .4px;
-            box-shadow: 0 8px 20px rgba(212,160,23,.3);
+            box-shadow: 0 8px 20px rgba(255, 183, 0, 0.3);
             transition: .3s;
         }
 
