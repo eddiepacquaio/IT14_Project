@@ -65,7 +65,7 @@
         .ambient.three {
             width: 120px;
             height: 120px;
-            background: rgba(255, 255, 255, .65);
+            background: rgba(245, 239, 239, 0.65);
             top: 65%;
             left: 10%;
             filter: blur(15px);
