@@ -119,7 +119,7 @@
                 linear-gradient(
                     145deg,
                     rgba(19, 37, 62, .96),
-                    rgba(49, 96, 150, 0.91)
+                    rgba(37, 62, 91, .91)
                 );
             border-right: 1px solid rgba(255, 255, 255, .2);
         }
